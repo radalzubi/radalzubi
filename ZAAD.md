@@ -30,6 +30,6 @@ Engineering validation uses synthetic and demo-scale scenarios, with some experi
 
 ## Repository access
 
-The implementation is maintained in `radalzubi/harvestmind`, named before the product became ZAAD. This public overview can be read without access to that repository. The source is currently private while publication readiness is resolved.
+The implementation is public at **[radalzubi/harvestmind](https://github.com/radalzubi/harvestmind)**, named before the product became ZAAD. Start with its architecture map, release ledger and validation tests.
 
 [Rad's profile and selected builds](README.md)

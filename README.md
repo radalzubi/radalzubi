@@ -24,7 +24,7 @@ I built a planning platform for food and consumer-goods distributors: operationa
 
 The engineering includes a joint mixed-integer optimization model, multi-location inventory, alternative sourcing, purchase-order amendments, allocation, and tests that check decision and accounting invariants.
 
-**[Project overview](ZAAD.md)** · [Website](https://zaadsupply.com)
+**[Source code](https://github.com/radalzubi/harvestmind)** · [Project overview](ZAAD.md) · [Website](https://zaadsupply.com)
 
 Validation includes synthetic scenarios and simulations informed by public data. Modeled improvements are not realized customer savings.
 

@@ -1,46 +1,59 @@
-### Hi, I'm Rad AlZubi
+# Rad AlZubi
 
-Industrial Engineering at **Purdue University** (B.S., December 2026; minor in Management).
-I build decision systems for messy, real-world operations: supply chains, marketplaces,
-and capacity planning. Native in Arabic and English.
+**Building Tallam — professor-guided AI for higher education.**
 
-#### What I'm building
+I'm an Industrial Engineering student at **Purdue University** (B.S. expected December 2026; Management minor). I build software for decisions that matter: how students learn, how distributors plan inventory, and how a marketplace matches supply with demand.
 
-**[ZAAD](https://zaadsupply.com)** (Co-Founder): a B2B decision platform for food and CPG
-distributors in MENA. It decides what to buy, hold and promise to customers under uncertain
-demand and supply.
-- Two-stage stochastic MILP (Pyomo + HiGHS) covering multi-echelon inventory, alternate
-  sourcing, open-PO amendments, available-to-promise and perishability.
-- Probabilistic forecasting (quantile gradient boosting with conformal calibration) and
-  copula-based disruption scenarios.
-- 15–30% lower modeled decision cost than baseline planning, tested on real public datasets.
-- Python, FastAPI, DuckDB and Next.js, with CI that gates every merge on tests, type
-  checks, security scans and a frozen regression that must reproduce recorded decisions exactly.
+I built the software implementations in the projects below, from product logic and interfaces to backend systems and validation. I use AI-assisted development tools and take responsibility for the architecture, implementation and resulting behavior. Course-team and source-material credits are recorded in the relevant repositories.
 
-**Wasel**: a zero-commission ride-hailing marketplace for Jordan, where drivers keep 100% of
-fares and pay a flat monthly subscription.
-- [Wasel-MVP](https://github.com/radalzubi/Wasel-MVP): Expo rider and driver apps with a
-  TypeScript dispatch backend, shipped to TestFlight.
-- [wasel-prototype](https://github.com/radalzubi/wasel-prototype): the v1 platform, including
-  a weighted driver-matching engine (proximity, subscription tier, reliability, idle time).
-- [wasel-sim](https://github.com/radalzubi/wasel-sim): simulation of matching, utilization,
-  driver income, churn and unit economics.
+## Current focus: Tallam
 
-#### Other projects
+Students already use AI. Professors need a way to guide that use toward understanding and independent thinking.
 
-| Project | What it is |
-|---------|-----------|
-| [gulf-property-alpha](https://github.com/radalzubi/gulf-property-alpha) | Real-estate deal-finding and portfolio terminal for Dubai and Abu Dhabi |
-| [nasdaq-news-dashboard](https://github.com/radalzubi/nasdaq-news-dashboard) | News-first market-awareness dashboard for Nasdaq / QQQ |
-| [workspace-signal](https://github.com/radalzubi/workspace-signal) | Profit-first product discovery and publishing pipeline |
-| [Agri-AI](https://github.com/radalzubi/Agri-AI) | Early agricultural supply-planning work that became ZAAD |
-| [332-Group-4](https://github.com/radalzubi/332-Group-4) | Web-based ERP system (PHP/MySQL); I led the team |
+I'm building **Tallam**, a learning platform that brings together course-aware tutoring, professor-defined assistance boundaries, and transparent teaching workflows. Professors retain academic authority; students receive individual support within the course's rules.
 
-#### Toolbox
+**[Read the Tallam overview](TALLAM.md)** · [Organization](https://github.com/talam-edu)
 
-`Python` `SQL` `DuckDB` `PostgreSQL` `Pyomo` `HiGHS` `FastAPI` `TypeScript` `Next.js`
-`React` `Expo` `Supabase` `AnyLogic` `MATLAB`
+The source is maintained in the Tallam organization; the public overview explains the product direction and implemented foundation.
 
-#### Find me
+## Selected builds
 
-[LinkedIn](https://www.linkedin.com/in/rad-alzubi-5b9596327) · [zaadsupply.com](https://zaadsupply.com)
+### ZAAD — supply-planning and decision software
+
+I built a planning platform for food and consumer-goods distributors: operational data ingestion, diagnostics, forecasting, inventory and purchasing optimization, and a web workspace.
+
+The engineering includes a joint mixed-integer optimization model, multi-location inventory, alternative sourcing, purchase-order amendments, allocation, and tests that check decision and accounting invariants.
+
+**[Project overview](ZAAD.md)** · [Website](https://zaadsupply.com)
+
+Validation includes synthetic scenarios and simulations informed by public data. Modeled improvements are not realized customer savings.
+
+### Wasel — ride-hailing software for Jordan
+
+I built the rider app, driver app and dispatch backend for a subscription-based marketplace where drivers keep their fares. The implementation includes Arabic/English interfaces, live trip updates, weighted driver selection and an explicit trip lifecycle.
+
+**[Mobile MVP and backend](https://github.com/radalzubi/Wasel-MVP)** · [Earlier web/Capacitor prototype](https://github.com/radalzubi/wasel-prototype)
+
+### Wasel Simulation — testing the business behind the app
+
+I built a 60-month model connecting driver cohorts, rider demand, utilization, churn and cash flow. Scenario comparisons, sensitivity analysis and Monte Carlo runs expose which assumptions determine whether the marketplace can work.
+
+**[Model, assumptions and reproducible results](https://github.com/radalzubi/wasel-sim)**
+
+## Other software I've built
+
+| Project | Implementation |
+|---|---|
+| [Workspace Signal / DealForge](https://github.com/radalzubi/workspace-signal) | Product discovery, content publishing and affiliate-profit analytics, with approval and budget controls. |
+| [Gulf Property Alpha](https://github.com/radalzubi/gulf-property-alpha) | Property analysis, cash-flow calculations and portfolio tools; labeled sample data and configurable connectors. |
+| [Nasdaq News Dashboard](https://github.com/radalzubi/nasdaq-news-dashboard) | News prioritization, market context, provider fallbacks and historical signal analysis. |
+| [Agri-AI](https://github.com/radalzubi/Agri-AI) | Early crop supply/demand planning pipeline that preceded ZAAD. |
+| [Purdue IE 332 ERP](https://github.com/radalzubi/332-Group-4) | PHP/MySQL supply-chain analytics; software implementation and project leadership within a six-person course team. |
+
+## Engineering
+
+Python · TypeScript · SQL · React / Next.js · Expo / React Native · FastAPI · PostgreSQL · DuckDB · Supabase · HiGHS / Pyomo
+
+I connect operational models to usable products, keep assumptions explicit, and use tests and reproducible experiments to distinguish implemented behavior from claims that still need validation.
+
+[LinkedIn](https://www.linkedin.com/in/rad-alzubi-5b9596327)

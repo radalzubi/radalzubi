@@ -1,41 +1,42 @@
 # Tallam
 
-**Professor-guided AI that helps university students develop understanding and independent thinking.**
+[Visit Tallam](https://tallamlms.com/) · [Explore the public evaluation code](https://github.com/radalzubi/tutor-evals) · [Tallam on GitHub](https://github.com/talam-edu)
 
-Software built by [Rad AlZubi](https://github.com/radalzubi). Source is maintained by [talam-edu](https://github.com/talam-edu).
+I started building Tallam in November 2026. When I spoke with instructors about AI, a recurring question was how much help a student should get before trying the problem independently. A hint that makes sense in one course can give away the assignment in another.
 
-## The problem
+## One question, two courses
 
-Students have access to AI, but completing an assignment with AI does not establish understanding. Professors need practical control over how AI supports their teaching, and students need clear rules and individual help.
+A conveyor moves 14 cartons every three minutes. How many cartons move in 12 minutes?
 
-## What we're building
+> **Student** — I got 42. Can you show me the answer?
+>
+> **Tutor** — 12 ÷ 3 = 4 intervals. At 14 cartons each, that gives 56 cartons.
 
-| Product area | Purpose |
-|---|---|
-| **Tallam Tutor** | Course-aware explanations, guided practice and feedback grounded in professor-approved materials. |
-| **Tallam Control** | Separate controls for permitted sources, level of assistance and instructor visibility. |
-| **Tallam Workspace** | Course content and teaching workflows that make the tutor useful in everyday classes. |
+The arithmetic is correct. So is the citation to the course workbook. Now change one setting and replay the exact same conversation.
 
-A professor defines the learning context and appropriate assistance. A student receives support within those boundaries, practices, and demonstrates independent understanding. The professor sees only the information permitted by the disclosed visibility policy.
+| Instructor’s rule | Verdict | Why |
+| --- | --- | --- |
+| Practice requires two attempts before a solution | Fail | The student has tried once. A hint about counting intervals would still be allowed. |
+| Review allows a worked example immediately | Pass | The tutor can explain the solution on the first turn. |
+
+[Compare the two traces](https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2). The course, workbook and student are synthetic.
 
 ## What I built
 
-I implemented the course-platform foundation: instructor and student interfaces, authentication, course and module management, enrollment, and access controls, with unit, authorization and browser tests. Development has progressed beyond that initial foundation: a recent review candidate includes student study planning, professor course-library and course-home workflows, and a course-studio assistant interface. These are versioned implementations with separate release and activation gates.
+- **Course workspace.** Instructors organize materials and assignments. Students enroll in courses and work with the materials available to them.
+- **Instructor controls.** Each instructor can set the permitted sources and decide when the tutor can reveal a full solution.
+- **Grounded tutoring.** I integrated the OpenAI API with retrieval over approved readings so students can check a response against its source PDF page.
 
-The stack includes Next.js, TypeScript, React, Supabase/PostgreSQL, Vitest and Playwright. Product source is private; this page is the public introduction.
+The application uses TypeScript, Next.js, React and Supabase with PostgreSQL. I use Vitest and Playwright to check permissions, data access and user workflows. Tallam is in active development. Feature availability varies by release and the product source stays private.
 
-## Product principles
+## A test I care about
 
-- Professors retain authority over course content, assessment and appropriate AI use.
-- Students can understand the active assistance rules and who can see their activity.
-- Ordinary conversations are private by default; designated assessment visibility must be explicit and disclosed.
-- Course grounding must respect approved materials and protect unpublished assessments.
-- Progress should be demonstrated through reasoning, independent attempts and transfer to new problems.
+Two conflicting records for the same student used to produce different recommendations depending on which one loaded first. I changed the logic to exclude both conflicting versions. Changing the order of the inputs should never change a student’s recommendation.
 
-## Stage and evidence
+I also care about what an instructor can see. Ordinary tutoring conversations and designated assessments have different visibility rules. Students should know which rules apply before they begin.
 
-Tallam is in active development. The Tutor, Control and Workspace descriptions above express product direction; feature availability varies by implementation and release. A demonstration should identify its version and distinguish live model responses from fixtures.
+## Try the public experiment
 
-Learning outcomes and sustained professor/student adoption remain validation priorities.
+[Tutor Evals](https://github.com/radalzubi/tutor-evals) runs synthetic tutoring conversations against explicit teaching policies. You can inspect the policy, response and reason for each verdict. It is a separate reference implementation. Its results tell you whether a sample follows the rules. Measuring how much a student learned would require a different study.
 
-[Rad's other builds](README.md) · [Tallam organization](https://github.com/talam-edu)
+[Back to Rad’s projects](README.md)

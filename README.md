@@ -1,59 +1,48 @@
 # Rad AlZubi
 
-**Building Tallam — professor-guided AI for higher education.**
+**AI & software engineer · Purdue University · Open to roles in New York City**
 
-I'm an Industrial Engineering student at **Purdue University** (B.S. expected December 2026; Management minor). I build software for decisions that matter: how students learn, how distributors plan inventory, and how a marketplace matches supply with demand.
+“Can you show me the last time this went wrong?” That’s where I like to start with the people who use my software. I’m looking for an engineering team in New York where I can ask that question, ship a fix and see whether it helped.
 
-I built the software implementations in the projects below, from product logic and interfaces to backend systems and validation. I use AI-assisted development tools and take responsibility for the architecture, implementation and resulting behavior. Course-team and source-material credits are recorded in the relevant repositories.
+I graduated from Purdue in December 2026 with a B.S. in Industrial Engineering and a minor in Management.
 
-## Current focus: Tallam
+[Portfolio](https://rad-alzubi.snugcactus.chatgpt.site) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/)
 
-Students already use AI. Professors need a way to guide that use toward understanding and independent thinking.
+## Two places to start
 
-I'm building **Tallam**, a learning platform that brings together course-aware tutoring, professor-defined assistance boundaries, and transparent teaching workflows. Professors retain academic authority; students receive individual support within the course's rules.
+### Tallam · What should a tutor say on the first try?
 
-**[Read the Tallam overview](TALLAM.md)** · [Organization](https://github.com/talam-edu)
+*November 2026 – present*
 
-The source is maintained in the Tallam organization; the public overview explains the product direction and implemented foundation.
+I’m building a learning platform where instructors choose the readings an AI tutor can cite and when it can give a full answer. A student can open the PDF page that supports a response. In the public evaluation, the same correct answer passes in review mode and fails in practice because the student has only tried once.
 
-## Selected builds
+[Visit Tallam](https://tallamlms.com/) · [How it works](TALLAM.md) · [Try the evaluation harness](https://github.com/radalzubi/tutor-evals) · [Tallam organization](https://github.com/talam-edu)
 
-### ZAAD — supply-planning and decision software
+### ZAAD · What if the upload worked but the confirmation never arrived?
 
-I built a planning platform for food and consumer-goods distributors: operational data ingestion, diagnostics, forecasting, inventory and purchasing optimization, and a web workspace.
+*Indiana · October 2025 – October 2026*
 
-The engineering includes a joint mixed-integer optimization model, multi-location inventory, alternative sourcing, purchase-order amendments, allocation, and tests that check decision and accounting invariants.
+I built purchasing software for three distributors. I owned the ERP imports, the mixed-integer planning model and the screen where buyers reviewed each proposal. One of my favorite tests sends a 1,200-unit plan twice. The second request has to return the original plan ID.
 
-**[Source code](https://github.com/radalzubi/harvestmind)** · [Project overview](ZAAD.md) · [Website](https://zaadsupply.com)
+[Read the retry test](https://github.com/radalzubi/harvestmind/blob/main/tests/integration/test_shadow_comparison_api.py#L58-L68) · [Source](https://github.com/radalzubi/harvestmind) · [Model and limits](ZAAD.md) · [Run a purchasing experiment](https://github.com/radalzubi/commitment-lab) · [Visit ZAAD](https://zaadsupply.com/)
 
-Validation includes synthetic scenarios and simulations informed by public data. Modeled improvements are not realized customer savings.
+## More work
 
-### Wasel — ride-hailing software for Jordan
+| Project | Question I wanted to answer |
+| --- | --- |
+| [Personal Quant](https://github.com/radalzubi/personal-quant) | Can I replay a forecast using only the evidence available that day? |
+| [Wasel](https://github.com/radalzubi/Wasel-MVP) · [Early prototype](https://github.com/radalzubi/wasel-prototype) | How can dispatch resume a pending ride offer after a restart? I built bilingual rider and driver apps for Jordan. |
+| [Wasel Simulation](https://github.com/radalzubi/wasel-sim) | Which assumptions about utilization and churn make a subscription model viable over 60 months? |
+| [Supply chain ERP](https://github.com/radalzubi/332-Group-4) | How can managers trace a delayed shipment to a supplier disruption? I led software development on a six-person Purdue team. |
 
-I built the rider app, driver app and dispatch backend for a subscription-based marketplace where drivers keep their fares. The implementation includes Arabic/English interfaces, live trip updates, weighted driver selection and an explicit trip lifecycle.
+<details>
+<summary>Earlier projects</summary>
 
-**[Mobile MVP and backend](https://github.com/radalzubi/Wasel-MVP)** · [Earlier web/Capacitor prototype](https://github.com/radalzubi/wasel-prototype)
+- [Workspace Signal / DealForge](https://github.com/radalzubi/workspace-signal) tracks content, approvals, budgets and affiliate revenue.
+- [Gulf Property Alpha](https://github.com/radalzubi/gulf-property-alpha) models rental cash flow and portfolio scenarios.
+- [Nasdaq News Dashboard](https://github.com/radalzubi/nasdaq-news-dashboard) prioritizes news with market context and provider fallbacks.
+- [Agri-AI](https://github.com/radalzubi/Agri-AI) was my first pass at crop supply and demand planning.
 
-### Wasel Simulation — testing the business behind the app
+</details>
 
-I built a 60-month model connecting driver cohorts, rider demand, utilization, churn and cash flow. Scenario comparisons, sensitivity analysis and Monte Carlo runs expose which assumptions determine whether the marketplace can work.
-
-**[Model, assumptions and reproducible results](https://github.com/radalzubi/wasel-sim)**
-
-## Other software I've built
-
-| Project | Implementation |
-|---|---|
-| [Workspace Signal / DealForge](https://github.com/radalzubi/workspace-signal) | Product discovery, content publishing and affiliate-profit analytics, with approval and budget controls. |
-| [Gulf Property Alpha](https://github.com/radalzubi/gulf-property-alpha) | Property analysis, cash-flow calculations and portfolio tools; labeled sample data and configurable connectors. |
-| [Nasdaq News Dashboard](https://github.com/radalzubi/nasdaq-news-dashboard) | News prioritization, market context, provider fallbacks and historical signal analysis. |
-| [Agri-AI](https://github.com/radalzubi/Agri-AI) | Early crop supply/demand planning pipeline that preceded ZAAD. |
-| [Purdue IE 332 ERP](https://github.com/radalzubi/332-Group-4) | PHP/MySQL supply-chain analytics; software implementation and project leadership within a six-person course team. |
-
-## Engineering
-
-Python · TypeScript · SQL · React / Next.js · Expo / React Native · FastAPI · PostgreSQL · DuckDB · Supabase · HiGHS / Pyomo
-
-I connect operational models to usable products, keep assumptions explicit, and use tests and reproducible experiments to distinguish implemented behavior from claims that still need validation.
-
-[LinkedIn](https://www.linkedin.com/in/rad-alzubi-5b9596327)
+I work mostly in Python, TypeScript and SQL, using FastAPI, React, Next.js, React Native, PostgreSQL, DuckDB and HiGHS. I use AI tools when I code and take responsibility for design, implementation and testing. The purchasing experiment and tutor evaluations use synthetic examples, separate from customer systems and course data.

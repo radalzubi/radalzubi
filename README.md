@@ -2,13 +2,24 @@
 
 **AI & software engineer · Purdue University · Open to roles in New York City**
 
-“Can you show me the last time this went wrong?” That’s where I like to start with the people who use my software. I’m looking for an engineering team in New York where I can ask that question, ship a fix and see whether it helped.
-
-I graduated from Purdue in December 2026 with a B.S. in Industrial Engineering and a minor in Management.
+“Can you walk me through the last time this went wrong?” That’s my favorite way to start a project. I studied Industrial Engineering at Purdue because I wanted to understand how things work. I learned to write software because I kept wanting to change them.
 
 [Portfolio](https://rad-alzubi.snugcactus.chatgpt.site) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/)
 
-## Two places to start
+## Try a project in your browser
+
+If you only have a minute, **[send the spare bus to DUMBO at 7:33](https://rad-alzubi.snugcactus.chatgpt.site/metropolis/)**. Then follow rider R021. They miss the bus by two minutes and still get to work ten minutes earlier.
+
+| Demo | What to try | Code and checks |
+| --- | --- | --- |
+| [Metropolis](https://rad-alzubi.snugcactus.chatgpt.site/metropolis/) | Dispatch one bus for 156 simulated riders. Change the delay and see who misses the shift. | [Planner](https://github.com/radalzubi/metropolis) · [Ferry timetable test](https://github.com/radalzubi/metropolis/blob/main/EXTERNAL.md) |
+| [Hindsight](https://rad-alzubi.snugcactus.chatgpt.site/hindsight/) | Move the memo to September. Withdraw the survey that five citations depend on. | [Evidence engine](https://github.com/radalzubi/hindsight) · [550 months of revisions](https://github.com/radalzubi/hindsight/blob/main/EXTERNAL.md) |
+| [Imprint](https://rad-alzubi.snugcactus.chatgpt.site/imprint/) | Approve an invoice for 96 units. Would you still pay if 95 arrived? Teach the rule and export it. | [Rule search](https://github.com/radalzubi/imprint) · [Scripted lessons](https://github.com/radalzubi/imprint/blob/main/vendor_lessons.py) |
+| [Trial](https://rad-alzubi.snugcactus.chatgpt.site/trial/) | Compare two distributors. The same change corrects three decisions for one and breaks three for the other. | [Replay engine](https://github.com/radalzubi/trial) · [Quantity checks](https://github.com/radalzubi/trial/blob/main/EXTERNAL.md) |
+
+The demos run in your browser with public data and simulated cases. Each repository includes the Python implementation and instructions for reproducing the results.
+
+## Products I’ve built
 
 ### Tallam · What should a tutor say on the first try?
 

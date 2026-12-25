@@ -1,6 +1,6 @@
 # ZAAD · Purchase planner
 
-Open index.html locally. Pick a rush quantity and choose **Show both truck outcomes**. The doors start closed with no answer selected. Open **Test a scanner, change order costs or add a shared cash limit**. In the separate planner, drag the order slider, select **Use best order**, then reveal arrivals and inspect the two pending rows at the highest demand. They have identical rush decisions but different final balances. Inspect each bill. Set receipt posting to 100% to remove this uncertainty.
+Open index.html locally. The matrix, budget arithmetic, benchmark and retry example are readable without JavaScript. Add the shared budget, move it to $1,350, then remove it to restore the independent groups. Open **Choose rush stock before learning whether the truck arrived**. Pick a rush quantity and choose **Show both truck outcomes**. The doors start closed with no answer selected. Open **Replan the regular order and price earlier truck check-in**. In the separate planner, drag the order slider, select **Use best order**, then reveal arrivals and inspect the two pending rows at the highest demand. They have identical rush decisions but different final balances. Inspect each bill. Set receipt posting to 100% to remove this uncertainty.
 
 ## Public scope
 

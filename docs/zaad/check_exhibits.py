@@ -14,6 +14,20 @@ Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM', '/usr/bin/chromium'))
     print(browser.version)
+    for width in [320,1024]:
+        offline=browser.new_page(java_script_enabled=False,viewport={'width':width,'height':900})
+        for name, facts in [('tallam',['16 of 24','0 of 24','page 4','different wrong answers']),
+                            ('zaad',['48 candidates','4,096 candidates','$1,350','784 to 158 seconds','1,200','plan_id'])]:
+            offline.goto(f'http://127.0.0.1:{server.server_port}/{name}/index.html')
+            for fact in facts:
+                assert fact in offline.inner_text('main'),fact
+            assert offline.locator('button:visible,select:visible,input:visible').count()==0
+            assert offline.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            if name=='zaad':
+                assert offline.locator('#coefficients .nonzero').count()==6
+            else:
+                assert offline.locator('a[href*="policy.test.js#L"]').count()==1
+        offline.close()
     for width in [320, 390, 1024, 1440]:
         page = browser.new_page(viewport={'width': width, 'height': 900}, has_touch=True, reduced_motion='reduce')
         page.set_default_timeout(5000)
@@ -61,6 +75,7 @@ with sync_playwright() as p:
                 page.tap('[value=rates-4]')
                 assert 'Refusal' in page.text_content('#stage')
             else:
+                page.locator("#orderStudy > summary").press("Enter")
                 assert page.locator("#floor [data-rush][aria-pressed=true]").count()==0
                 assert page.is_disabled("#lock")
                 for fact in ["27 units short","48 units","48.28%","51.72%","$210 fixed","$51 per case","$9 per unit","$0.80 per unit"]:
@@ -145,6 +160,7 @@ with sync_playwright() as p:
                 assert page.locator("#graph .edge").count()==6
                 assert "3 connected" in page.inner_text("#counts")
                 assert "16 + 16 + 16 = 48" in page.inner_text("#work")
+                page.tap("#math > summary")
                 page.tap("#benchmark")
                 page.wait_for_function("()=>!document.querySelector('#benchmark').disabled")
                 assert "Local median" in page.inner_text("#timing")
@@ -155,10 +171,20 @@ with sync_playwright() as p:
                 assert "1 connected" in page.inner_text("#counts")
                 assert "90 of 300" in page.inner_text("#finding")
                 assert page.locator("#plans tr").count()==10
+                assert page.locator("#coefficients .nonzero").count()==12
+                assert "4,096" in page.inner_text("#work")
                 page.locator("#limit").press("Home")
                 assert "Infeasible" in page.inner_text("#finding")
                 page.locator("#limit").press("End")
                 assert "300 of 300" in page.inner_text("#finding")
+                assert "1 connected" in page.inner_text("#counts")
+                assert "4,096" in page.inner_text("#work")
+                page.tap("#cashSwitch")
+                assert page.locator("#coefficients .nonzero").count()==6
+                assert page.is_hidden("#limit")
+                page.tap("#cashSwitch")
+                assert page.input_value("#limit")=="825"
+                page.locator("#limit").press("End")
                 assert page.locator("#plans tr").count()==64
                 assert not page.evaluate("document.getAnimations().length")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")

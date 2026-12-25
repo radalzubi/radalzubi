@@ -1,10 +1,12 @@
 # Engineering lab · release and review
 
-[Open the six experiments](https://radalzubi.github.io/radalzubi/) or [run a local copy](#run-a-local-copy). Each experiment offers a decision, a way to challenge it and a path to the calculation. These are local simulations. No payment, order, student record or hiring decision leaves the browser. Replay links can contain synthetic evidence in their URL fragments, visible in browser history. Keep real records out of the lab.
+[Open the portfolio](https://radalzubi.github.io/radalzubi/) or [run a local copy](#run-a-local-copy). Each experiment offers a decision, a way to challenge it and a path to the calculation. These are local simulations. No payment, order, student record or hiring decision leaves the browser. Replay links can contain synthetic evidence in their URL fragments, visible in browser history. Keep real records out of the lab.
 
 ## Metropolis · when does the recommendation change?
 
-On the home page, drag the East River view or focus it and use the arrow keys. Home resets the camera. Choose **Close the Brooklyn Bridge** to open [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) at 08:00 with only the Brooklyn Bridge closed. The closure displaces 25,305 modeled crossings over six hours. Move the hour slider or select **Jump to reopening** to reach 14:00. If you open Metropolis directly, turn off **Also suspend the L** to isolate the bridge. Compare **Try bus lanes** with the shock alone, then select **District map** to inspect the map. The skyline uses simplified NYC building footprints, roof heights, shoreline, piers and bridge geometry. Lighting, bridge details and water motion are illustrative. The scene runs from bundled geometry. In the [Metropolis repository](https://github.com/radalzubi/metropolis), inspect `public/geometry.py` for the conversion and `lab/skyline.js` for the renderer.
+Start at [Bedford Avenue](docs/metropolis/trip.html). The departure table uses the same time-stamped queue records as the rider clock. The clock shows the state after events at that second. Each departure counts the people ready just before boarding. Timeouts span the interval after the previous departure through this one, starting at noon. A passenger can board exactly at the deadline. The 90-minute case gives 470 timeouts and the 30-minute case gives 552, with 1,141 modeled trips in each.
+
+Open [the city model](docs/metropolis/index.html#city) for the separate 59-district experiment. The skyline is optional. Use the arrow keys to move, Home to reset and the motion control to start or stop. The bridge link on the home page loads 08:00 with only the bridge closed. The closure displaces 25,305 modeled crossings over six hours. Toggle **Also suspend the L** to compare responses. See [the geometry pipeline](https://github.com/radalzubi/metropolis/blob/main/public/GEOMETRY.md).
 
 ### [Noon crossing v1](docs/metropolis/trip.html) · follow trip 854
 
@@ -64,11 +66,16 @@ Adding transfers increased the terminal miss by about 454 entries. The first res
 
 [Second-window design, results and reproduction](https://github.com/radalzubi/metropolis/tree/main/public/gcheck) · [Failure tests](https://github.com/radalzubi/metropolis/blob/main/public/gcheck/test_gcheck.py)
 
-## More experiments
+## Product work and engineering studies
+
+### [Wasel](docs/wasel/index.html) · ride dispatch
+
+The static case follows a sample offer against the public mobile MVP at f46dff1. With activity 0.8, idle time 15 minutes and rating 4.6, [the matching code](https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/scoring.ts#L32-L52) gives Silver 0.685 and Gold 0.725 at the stated distances. The browser check recomputes every weighted term. The [poller](https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L373-L402) checks a conditional update before retrying. No ride or notification is sent.
+
 
 ### [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · trust the first release?
 
-Start with July 2024. The fictional hiring rule expands only above 100,000 jobs. Choose **Expand hiring** on the first release, then **Hold steady** on the second. Both votes lock before you see the next estimate. The rule reverses twice even though the first and third calls agree.
+Open the replay for July 2024. The fictional hiring rule expands only above 100,000 jobs. Choose **Expand hiring** on the first release, then **Hold steady** on the second. Both votes lock before you see the next estimate. The rule reverses twice even though the first and third calls agree.
 
 | Publication date | July payroll growth | Rule |
 |---|---:|---|
@@ -111,7 +118,7 @@ Reset and try **Both at once**. Each worker opens its own IndexedDB connection. 
 
 The [SQLite reproduction](https://github.com/radalzubi/trial/blob/main/reservations.py) locks before reading capacity. Its [failure tests](https://github.com/radalzubi/trial/blob/main/test_reservations.py) cover simultaneous connections, customer isolation, repeated requests, revised invoices, transaction rollback and child-process exit 86 after commit. The [browser checks](https://github.com/radalzubi/trial/blob/main/test_race_browser.py) also exercise both arrival orders and concurrent workers.
 
-**Would a stricter rule help both customers?** Open **Test an Imprint rule on 24 other invoices**. An approved Imprint handoff opens this section automatically. The portable workflow.v2 still evaluates one line. The shared-pallet experiment never changes the frozen holdout. Choose **Test a worker crash** to inspect the imported rule on a single invoice. Changed bills and other customers are blocked. An unchanged retry reads the original result. This separate worker demonstration uses page memory, which clears on reload. A browser without workers labels its in-thread fallback. [Reproduce that single-invoice failure in SQLite](https://github.com/radalzubi/trial/blob/main/replay_worker.py).
+**Would a stricter rule help both customers?** Open **Compare a rule across two customers and 24 invoices**. An approved Imprint handoff opens this section automatically. The portable workflow.v2 still evaluates one line. The shared-pallet experiment never changes the frozen holdout. Choose **Test a worker crash** to inspect the imported rule on a single invoice. Changed bills and other customers are blocked. An unchanged retry reads the original result. This separate worker demonstration uses page memory, which clears on reload. A browser without workers labels its in-thread fallback. [Reproduce that single-invoice failure in SQLite](https://github.com/radalzubi/trial/blob/main/replay_worker.py).
 
 Load the zero-allowance sample. It fixes eight North cases and creates eight South regressions. Adjust costs, abstain on disagreements, roll back and undo. Matching teaching examples are excluded. The other customer’s comparison is hypothetical. Public cases cannot establish generalization after tuning. [Scoring and recovery checks](https://github.com/radalzubi/trial/blob/main/LAB.md)
 
@@ -125,7 +132,7 @@ With demand of 123 and seven regular cases, lock two rush cases. The same action
 
 In the separate three-product example, leave shared cash off. Full enumeration tries 4,096 purchase and shortage vectors. The component solver finds three independent blocks, searches 16 vectors in each and combines their feasible sets. Both yield 64 feasible purchase plans. A third check prices all 64 purchase combinations directly in units, independent of the matrix and graph. The [planner](docs/zaad/planner.js) checks exact plan equality and compares service objectives.
 
-Choose **Add shared cash** at $825. One row joins all six columns, so the component solver also tries 4,096 vectors. All three searches find ten feasible plans. Any one product can reach 70% service, but the joint maximum is 90 units out of 300. At $600 no plan covers even the $675 minimum penalty. Use **Time both searches** to measure the full and component methods locally. The tiny synthetic case provides no production speedup or customer savings estimate. [Search, benchmark sources and tests](docs/zaad/README.md)
+Choose **Add a shared $825 budget**. One row joins all six columns, so the component solver also tries 4,096 vectors. All three searches find ten feasible plans. Any one product can reach 70% service, but the joint maximum is 90 units out of 300. At $600 no plan covers even the $675 minimum penalty. Use **Time both searches** to measure the full and component methods locally. The tiny synthetic case provides no production speedup or customer savings estimate. [Search, benchmark sources and tests](docs/zaad/README.md)
 
 ### New adversarial cases
 
@@ -140,11 +147,11 @@ From the profile checkout, serve the bundled site and open [localhost](http://12
 python3 -m http.server 8235 --bind 127.0.0.1 --directory docs
 ```
 
-The six exercises use local scripts and data. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a [1200 × 630 preview](https://radalzubi.github.io/radalzubi/lab-preview.png).
+All seven studies use local assets. Wasel is a static source walkthrough. The other six include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a [1200 × 630 preview](https://radalzubi.github.io/radalzubi/lab-preview.png).
 
 ## Build and verify
 
-[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam and ZAAD live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. With Python Playwright and Chromium installed, run `python3 preview.py` from the profile root to capture the home. Review the diff before publishing.
+[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam, ZAAD and Wasel live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. With Python Playwright and Chromium installed, run `python3 preview.py` from the profile root to capture the home. Review the diff before publishing.
 
 ### Returning visitors and cached scripts
 
@@ -162,6 +169,7 @@ node docs/metropolis/test.cjs
 node docs/metropolis/geometry.test.cjs
 node docs/metropolis/decision.test.cjs
 node docs/metropolis/corridor.test.cjs
+node docs/metropolis/ledger.test.cjs
 node docs/metropolis/advice.test.cjs
 (cd ../metropolis && python3 -B public/check_advice.py)
 node docs/tallam/policy.test.js

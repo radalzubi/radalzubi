@@ -2,16 +2,86 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZAAD · Purchase planner</title>
+<title>ZAAD | Purchasing under a shared budget</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=4b7838157bec6e913ba5">
-<script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=edcd4f01967e010be592"></script>
+<link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7">
+<link rel="stylesheet" href="style.css?v=cc75c2be873d595ad631">
+<script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=ca5f3eda6bd7988f1cab"></script>
 </head>
 <body>
-<header><a href="../index.html">Lab</a><strong><i></i> ZAAD</strong><span>Buying demo</span></header>
+<header class="byline"><a href="../index.html">Rad AlZubi</a><span>Product work / 02</span></header>
 <main>
+<p class="eyeline">ZAAD · Purchasing software</p>
+<h1>Which products can be planned separately?</h1>
+<p class="lead">I helped build <a href="https://zaadsupply.com">ZAAD</a> and worked on <a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md#what-i-built">ERP imports, purchasing models and buyer review</a> for <a href="https://github.com/radalzubi/radalzubi/blob/main/README.md">three distributors</a>. To estimate how much demand each product can meet, the <a href="https://github.com/radalzubi/harvestmind">public ZAAD solver</a> looks for independent groups in the final constraint matrix.</p>
+<section id="coupling" aria-labelledby="couplingTitle">
+<p class="eyeline">Synthetic example · three products</p>
+<h2 id="couplingTitle">One row can join three groups</h2>
+<p>Each product needs 100 units and has 10 on hand. The gap is three lots of 30 units. Each lot is either purchased (P) for $150 or left unmet (U) at a $75 penalty.</p>
+<div class="experiment">
+<div>
+  <div class="scroll matrix" tabindex="0" role="region" aria-label="Constraint coefficients">
+    <table><thead><tr><th>Row</th><th>P<sub>A</sub></th><th>U<sub>A</sub></th><th>P<sub>B</sub></th><th>U<sub>B</sub></th><th>P<sub>C</sub></th><th>U<sub>C</sub></th><th>Bound</th></tr></thead>
+    <tbody id="coefficients">
+      <tr><th>A</th><td class="nonzero">1</td><td class="nonzero">1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>= 3</td></tr>
+      <tr><th>B</th><td>0</td><td>0</td><td class="nonzero">1</td><td class="nonzero">1</td><td>0</td><td>0</td><td>= 3</td></tr>
+      <tr><th>C</th><td>0</td><td>0</td><td>0</td><td>0</td><td class="nonzero">1</td><td class="nonzero">1</td><td>= 3</td></tr>
+    </tbody></table>
+  </div>
+
+<p id="groups">Each row links only one product’s two decisions. A and B share no column, so solving A cannot change B.</p>
+</div>
+<div class="cashSetup interactive">
+<button id="cashSwitch" aria-pressed="false">Add a shared $825 budget</button>
+<label id="budget">Budget <output id="cap" for="limit"></output>
+<input id="limit" type="range" min="600" max="1350" step="75" value="825" disabled></label>
+<p id="work" aria-live="polite"></p>
+<p id="counts"></p><p id="finding" aria-live="polite"></p>
+</div>
+</div>
+<div class="contrast">
+<div><h3>48 candidates without shared cash</h3>
+<p>Each number of lots ranges from 0 to 3. Each product has 4 × 4 = 16 possible pairs to check. Three separate searches check 48 pairs before combining valid plans.</p></div>
+<div><h3>4,096 candidates with shared cash</h3>
+<p>One budget row covers all six columns. Searching them together takes 4⁶ checks. Even at $1,350, enough to buy every lot, the row still connects all three groups.</p></div>
+</div>
+<p>At $825, paying nine penalties would use $675. Replacing a penalty with a purchase costs $75 more. Only two lots fit, so the three products together can supply at most <strong>90 of 300 units</strong>.</p>
+<p><a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L47-L71">ZAAD partition code</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Shared cash test</a></p>
+
+<details id="math" class="interactive"><summary>Inspect the connections, feasible plans and local timings</summary>
+<div id="graph" aria-hidden="true"></div>
+<p id="proof"></p>
+<button id="benchmark">Time both searches</button>
+<p id="timing" role="status"></p>
+  <div class="scroll feasible" tabindex="0" role="region" aria-label="Feasible purchases">
+    <table><thead><tr><th>Lots bought<br>A / B / C</th><th>Served units<br>A / B / C</th><th>Total served</th><th>Spend + penalty</th></tr></thead>
+    <tbody id="plans"></tbody></table>
+  </div>
+</details>
+
+</section>
+<section class="measured">
+<p class="eyeline">Measured separately · 50 products</p>
+<h2>Planning time fell from 784 to 158 seconds</h2>
+<p>ZAAD’s <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">published benchmark</a> timed a complete sample plan. Shared cash prevented any speedup on the coupled requests. A separate replay returned unchanged decisions on all 86 dates. The three-product counts above measure search work, not elapsed time.</p>
+<p class="note">The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">three-product test</a> and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49">fixture economics</a> inform the example. Lot size and budget range are local simplifications.</p>
+<details><summary>Compare the recorded solver runs</summary>
+
+<p>In the larger ZAAD model, a service frontier asks how much of one product’s demand could be met. The solver can isolate a group of products when no constraint connects it to the others and the rest of the model is feasible. Give every product access to one cash balance and every purchase affects every other product’s budget. That single shared constraint joins the groups. Solving them separately could spend the same cash twice.</p>
+<p>The published 25-product frontier benchmark went from 46.4 to 2.9 seconds with eight groups. A separate stress case with shared cash and supplier-order terms had just one group and took 17.5 seconds both ways. These are recorded solver timings for two different fixtures. The three-product browser experiment above runs a separate finite search. Its counts and local timings cannot reproduce those benchmark durations.</p>
+<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#13-baseline-and-after--the-oracle-alone-3-14">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
+
+</section>
+<section class="retry">
+<p class="eyeline">Integration test · buyer review</p>
+<h2>Submitting a 1,200-unit plan twice</h2>
+<p>If the confirmation is lost, a retry could create a second plan for the buyer to review. The test resubmits the same 1,200 units and checks that the original plan ID comes back.</p>
+<pre><code>assert again.status_code == 201 and again.json()["plan_id"] == plan["plan_id"] and again.json()["created"] is False</code></pre>
+<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/integration/test_shadow_comparison_api.py#L58-L68">See the request and retry assertion in HarvestMind</a>
+</section>
+<details class="interactive" id="orderStudy"><summary>Choose rush stock before learning whether the truck arrived</summary>
 <div class="floorTitle">
-  <h1>Pay for rush stock <em>now?</em></h1>
+  <h2>Ordering before the truck checks in</h2>
   <p>You’re <strong>27 units short</strong> of 123. You prepaid for 48 units. If the truck is late, rush stock can cover the gap. If it’s here, you pay for leftovers.</p>
 </div>
 <section id="floor" aria-label="Receiving floor">
@@ -58,13 +128,9 @@
     <p>The average at 123 units uses these two bills and the truck odds above.</p>
   </details>
 </div>
-<div class="product">
-<h2>My work on ZAAD</h2>
-<p>I worked on <a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md#what-i-built">ERP imports, purchasing models and the buyer review screen</a> for <a href="https://github.com/radalzubi/radalzubi/blob/main/README.md">three distributors</a>.</p>
-<p>Splitting independent products cut a sample 50-product plan from <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">784 to 158 seconds</a>. There was no speedup when products shared a cash limit. A separate replay found unchanged decisions on all 86 dates.</p>
-</div>
+</details>
 <details id="moreZaad">
-<summary>Test a scanner, change order costs or add a shared cash limit</summary>
+<summary>Replan the regular order and price earlier truck check-in</summary>
 <p class="note">The truck example uses <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/distributor.json">Commitment Lab inputs</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan</a> · <a href="#coupling">Explore shared cash</a></p>
 <section id="signal" aria-labelledby="signalTitle">
 <h2>Truck check-in</h2>
@@ -96,7 +162,7 @@
 <div class="choices"><button data-risk="0">Average cost only</button> <button data-risk="0.5">Equal weights</button> <button data-risk="1">Worst 10% only</button></div>
 <div id="params"></div>
 <details><summary>Unit costs in USD</summary><div id="costs"></div></details>
-</details><button id="reset">Reset example</button>
+</details><button id="reset">Reset order and costs</button>
 </section>
 <section aria-label="Optimizer">
 <div class="headline" aria-live="polite"><div><span>Optimal order</span><strong id="opt"></strong></div><div><span>Your score</span><strong id="score"></strong></div></div>
@@ -128,55 +194,10 @@
 <p>For every fixed regular order, the planner searches rush quantities for each observable demand and receipt pair. It checks all possible loss thresholds to price the worst tenth of outcomes, then independently recomputes the selected plan’s score. The baseline rounds expected net demand up to whole cases and uses the same rush optimization.</p>
 </details>
 </section>
-<section id="coupling" aria-labelledby="couplingTitle">
-<h2>Shared cash limit</h2>
-<h3 id="couplingTitle">When can we solve products separately?</h3>
-<p>Three products have separate suppliers. Can we solve each product independently? Add a cash constraint and follow the connections it creates.</p>
-<div class="experiment">
-  <section class="cashSetup" aria-label="Cash constraint">
-    <button id="cashSwitch" aria-pressed="false">Add shared cash</button>
-    <label>Cash limit <output id="cap" for="limit"></output>
-      <input id="limit" type="range" min="600" max="1350" step="75" value="825" disabled>
-    </label>
-    <p id="counts" aria-live="polite"></p>
-    <p id="finding"></p>
-  </section>
-  <div>
-    <div id="graph" aria-hidden="true"></div>
-    <p id="groups"></p>
-  </div>
-</div>
-<p>Each product starts with 10 units against demand of 100. Cover the remaining 90 in three lots of 30. A purchased lot costs $150. An unmet lot incurs a $75 penalty. All payments draw on the same balance when cash is enabled.</p>
-<div class="checks">
-  <h2>Calculated in this browser</h2>
-  <p id="work" aria-live="polite"></p>
-  <p id="proof"></p>
-  <p><a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L47-L71">ZAAD partition code</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Shared cash test</a></p>
-  <button id="benchmark">Time both searches</button>
-  <p id="timing" role="status"></p>
-</div>
-<details id="math"><summary>Inspect the matrix and feasible plans</summary>
-  <p>The graph uses the nonzero entries below. Each P column counts purchased lots. Each U column counts unmet lots. All six variables are whole numbers from 0 through 3.</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="Constraint coefficients">
-    <table><thead><tr><th>Row</th><th>P<sub>A</sub></th><th>U<sub>A</sub></th><th>P<sub>B</sub></th><th>U<sub>B</sub></th><th>P<sub>C</sub></th><th>U<sub>C</sub></th><th>Bound</th></tr></thead>
-    <tbody id="coefficients"></tbody></table>
-  </div>
-  <div class="scroll feasible" tabindex="0" role="region" aria-label="Feasible purchases">
-    <table><thead><tr><th>Lots bought<br>A / B / C</th><th>Served units<br>A / B / C</th><th>Total served</th><th>Spend + penalty</th></tr></thead>
-    <tbody id="plans"></tbody></table>
-  </div>
 </details>
-<p class="note">Synthetic one-period illustration. The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">three-product test</a> and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49">fixture economics</a> inform the example. Lot size and budget range are local simplifications.</p>
-<details><summary>Historical benchmark · HarvestMind</summary>
-
-<p>In the larger ZAAD model, a service frontier asks how much of one product’s demand could be met. The solver can isolate a group of products when no constraint connects it to the others and the rest of the model is feasible. Give every product access to one cash balance and every purchase affects every other product’s budget. That single shared constraint joins the groups. Solving them separately could spend the same cash twice.</p>
-<p>The published 25-product frontier benchmark went from 46.4 to 2.9 seconds with eight groups. A separate stress case with shared cash and supplier-order terms had just one group and took 17.5 seconds both ways. These are recorded solver timings for two different fixtures. The three-product browser experiment above runs a separate finite search. Its counts and local timings cannot reproduce those benchmark durations.</p>
-<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#13-baseline-and-after--the-oracle-alone-3-14">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
-</section>
-</details>
-<section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
+<section class="share interactive"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>
-<footer>Illustrative Commitment Lab model · No orders placed or realized savings claimed. The separate ZAAD resilience prototype retains its “needs further engineering” verdict.
+<footer>Synthetic orders only. The separate ZAAD resilience prototype retains its “needs further engineering” verdict.
 <nav><a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md">Project</a> · <a href="https://github.com/radalzubi/harvestmind/blob/main/zaad/full/model.py">ZAAD implementation</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json">Reference plan</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/commitment_lab/audit.py">Finite audit</a> · <a href="planner.js">Exhibit code</a> · <a href="planner.test.js">Tests</a> · <a href="README.md">Method</a></nav>
 </footer>
 </body></html>

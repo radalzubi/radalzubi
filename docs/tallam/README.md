@@ -1,6 +1,6 @@
 # Tallam · Instructor’s notebook
 
-Open index.html directly in a browser. All computation runs locally. Start in Practice and try 42 again, then 48. Switch to Exam, open **Pages and attempts** and withdraw page 4 to force refusal. Open Review with only instructor notes approved to see citation substitution. Open **Test conflicting records and replay 12 conversations** to inspect recorded failures.
+Open index.html directly in a browser. All computation runs locally. The worked example and all 24 ordering counts are available without JavaScript. Select **Correct attempt B and rerun all 24 orders** to verify the conflict rule. Choose **Keep the conflict** to restore the original records. Then open **Change the instructor’s rules and replay 12 conversations**. Start in Practice and try 42 again, then 48. Switch to Exam, open **Pages and attempts** and withdraw page 4 to force refusal. Open Review with only instructor notes approved to see citation substitution. The same section includes the recorded failures.
 
 This is a synthetic reference exercise based on [TALLAM.md](https://github.com/radalzubi/radalzubi/blob/38e8c9ad2ffe1e1aaad307d3cf299627a95de27b/TALLAM.md). fixtures.js packages the public [Tutor Evals examples](https://github.com/radalzubi/tutor-evals/tree/11d12f8242f076ef62f215681561fa33f075054a/examples) suite.json, traces.jsonl and expected.json. The instructor view intentionally includes withheld text in its recorded examples and source book. These switches demonstrate policy logic only. They provide no confidentiality or access enforcement.
 

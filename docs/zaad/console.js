@@ -39,14 +39,14 @@ function draw(curve,best,actual){
     return `<path d="M64 ${y(val)}h512" stroke="#34455c" stroke-dasharray="3 5"/><text x="0" y="${y(val)+5}">$${Math.round(val)}</text>`;
   }).join("");
   el("plot").innerHTML=`<svg viewBox="0 0 608 240" role="img" aria-label="Cost scores by regular order. Best ${money(low)} at ${best.q} cases. Use your order slider for all scores.">
-  <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#c9ff65" stop-opacity=".25"/><stop offset="1" stop-color="#c9ff65" stop-opacity="0"/></linearGradient></defs>
+  <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#00685f" stop-opacity=".25"/><stop offset="1" stop-color="#00685f" stop-opacity="0"/></linearGradient></defs>
   ${ticks}
   <polygon points="64,210 ${line} 576,210" fill="url(#fade)"/>
-  <polyline points="${line}" fill="none" stroke="#c9ff65" stroke-width="3"/>
-  ${curve.map(c=>`<circle cx="${x(c.q)}" cy="${y(c.score)}" r="${c===best?8:3}" fill="#c9ff65"><title>${c.q} cases · ${money(c.score)}</title></circle>
+  <polyline points="${line}" fill="none" stroke="#00685f" stroke-width="3"/>
+  ${curve.map(c=>`<circle cx="${x(c.q)}" cy="${y(c.score)}" r="${c===best?8:3}" fill="#00685f"><title>${c.q} cases · ${money(c.score)}</title></circle>
     ${c.q%2===0?`<text x="${x(c.q)}" y="232" text-anchor="middle">${c.q}</text>`:""}`).join("")}
-  <path d="M${x(actual.q)} ${y(actual.score)}V210" stroke="#8addff" stroke-dasharray="4 4"/>
-  <path d="M${x(actual.q)} ${y(actual.score)-13}l13 13 -13 13 -13 -13Z" fill="none" stroke="#8addff" stroke-width="4"/>
+  <path d="M${x(actual.q)} ${y(actual.score)}V210" stroke="#92441c" stroke-dasharray="4 4"/>
+  <path d="M${x(actual.q)} ${y(actual.score)-13}l13 13 -13 13 -13 -13Z" fill="none" stroke="#92441c" stroke-width="4"/>
   </svg>`;
 }
 function render(){
@@ -157,7 +157,7 @@ function warehouse(){
       <rect x="62" y="29" width="142" height="6" rx="3" fill="#e6faff"/>
       <rect x="-17" y="204" width="14" height="51" fill="url(#hazard)"/>
       <rect x="269" y="204" width="14" height="51" fill="url(#hazard)"/>
-      <rect x="112" y="43" width="42" height="8" rx="3" fill="${!locked?"#ffbf59":i?"#f98f74":"#c9ff65"}"/>
+      <rect x="112" y="43" width="42" height="8" rx="3" fill="${!locked?"#ffbf59":i?"#f98f74":"#00685f"}"/>
       <path d="M5 260l-32 95M261 260l32 95" stroke="#69839b" stroke-width="3"/>
       <path d="M8 268h250" stroke="#edc265" stroke-width="5" stroke-dasharray="22 8"/>
       <path d="M115 292l18-8 18 8M115 301l18-8 18 8" stroke="#597289" stroke-width="4" fill="none"/>
@@ -267,7 +267,7 @@ el("other").onchange=()=>{
 
 function drawMatrix(model){
   const {edges,labels,rows}=model;
-  const palette=["#c9ff65","#8addff","#ffa578"];
+  const palette=["#00685f","#92441c","#405b86"];
   const x=col=>52+col*94, center=i=>99+i*188;
   const links=edges.map(({row,column})=>{
     const shared=row===3;
@@ -283,11 +283,11 @@ function drawMatrix(model){
     const shared=i===3, cx=shared?287:center(i), cy=shared?260:37;
     const color=palette[labels[shared?0:2*i]];
     return `<g><rect x="${cx-75}" y="${cy-22}" width="150" height="44" rx="6" fill="${color}"/>
-     <text x="${cx}" y="${cy+7}" fill="#091322" font-size="21" font-weight="bold">${shared?"Cash limit":"Balance "+label}</text></g>`;
+     <text x="${cx}" y="${cy+7}" fill="#fff" font-size="21" font-weight="bold">${shared?"Cash limit":"Balance "+label}</text></g>`;
   }).join("");
   el("graph").innerHTML=`<svg viewBox="0 0 574 300" text-anchor="middle" focusable="false">
     ${links}${cols}${blocks}
-    ${sharedCash?"":'<text x="287" y="261" fill="#b1c3dc" font-size="20">No shared row</text>'}
+    ${sharedCash?"":'<text x="287" y="261" fill="#485e69" font-size="20">No shared row</text>'}
   </svg>`;
 }
 let timingRun=0;
@@ -299,7 +299,8 @@ function renderCash(){
   const budget=sharedCash?Number(el("limit").value):null;
   const model=planner.frontier(budget);
   el("cashSwitch").setAttribute("aria-pressed",String(sharedCash));
-  el("cashSwitch").textContent=sharedCash?"Remove shared cash":"Add shared cash";
+  el("cashSwitch").textContent=sharedCash?"Remove shared budget":"Add a shared $825 budget";
+  el("budget").hidden=!sharedCash;
   el("limit").disabled=!sharedCash;
   el("cap").textContent=sharedCash?"$"+budget:"Off";
   const {plans,count,edges,maxima,joint,rows}=model;
@@ -310,15 +311,15 @@ function renderCash(){
     ". Together you can serve at most "+joint+" of 300 units."+
     (joint<maxima.reduce((a,b)=>a+b,0)?" The individual bests cannot all happen at once.":"");
   el("groups").textContent=sharedCash?
-    "One cash row connects every product. Even a generous cap still joins the columns.":
-    "Each balance links one product’s purchased lots (P) and unmet lots (U). The three pairs are independent.";
+    "The cash row touches every column. Solving separately could spend the same dollar twice.":
+    "The highlighted entries in each row link just one pair of decisions. No product shares a column with another.";
   el("coefficients").innerHTML=rows.map(row=>
     `<tr><th>${row.label}</th>${row.coeff.map(c=>`<td class="${c?"nonzero":""}">${c}</td>`).join("")}<td>${row.op} ${row.rhs}</td></tr>`
   ).join("");
   const format=n=>n.toLocaleString("en-US");
   const effort=model.blocks.map(b=>format(b.tried)).join(" + ");
-  el("work").textContent="Full search checked "+format(model.fullTried)+" vectors. Component search checked "+
-    effort+(count>1?" = "+format(model.tried)+" local vectors.":" vectors. There is no split to exploit.");
+  el("work").textContent=count>1?effort+" = "+format(model.tried)+" candidates checked separately.":
+    format(model.fullTried)+" candidates checked together. There is no split.";
   el("proof").textContent="Both searches found the same "+plans.length+" feasible plans. "+
     "A third check priced all 64 purchase combinations directly and verified each plan and service maximum. "+
     "The local count excludes joining the feasible sets. A smaller count alone does not establish a speedup.";
@@ -353,7 +354,11 @@ async function timeSearches(model,runId){
     split.toFixed(2)+" ms. "+note+" Seven paired batches of five after two warmups. Includes joining results, excludes painting. Device load and clock precision affect timings.";
   el("benchmark").disabled=false;
 }
-el("cashSwitch").onclick=()=>{sharedCash=!sharedCash;renderCash();};
+el("cashSwitch").onclick=()=>{
+  sharedCash=!sharedCash;
+  if(!sharedCash) el("limit").value=825;
+  renderCash();
+};
 el("limit").oninput=renderCash;
 
 function renderSignal(open){
@@ -383,14 +388,16 @@ el("priceSignal").onclick=()=>renderSignal(el("signalAudit").hidden);
 el("fee").oninput=()=>renderSignal(true);
 
 function saveState(){
-  return new URLSearchParams({...params,more:Number(el("moreZaad").open),scanner:Number(!el("signalAudit").hidden),fee:el("fee").value,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
+  return new URLSearchParams({...params,order:Number(el("orderStudy").open),more:Number(el("moreZaad").open),scanner:Number(!el("signalAudit").hidden),fee:el("fee").value,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
     rushCases:rush??"",locked:Number(locked),alternative,cash:Number(sharedCash),limit:el("limit").value});
 }
 function loadReplay(){
   const args=new URLSearchParams(location.hash.slice(1));
+  el("orderStudy").open=args.get("order")==="1" || (!args.has("order") && /^[0-4]$/.test(args.get("rushCases"))) ||
+    ["#floor","#settlement","#orderStudy"].includes(location.hash);
   el("moreZaad").open=args.get("more")==="1" || args.get("scanner")==="1" ||
-    args.get("reveal")==="1" || args.get("cash")==="1" ||
-    ["#planning","#coupling","#signal"].includes(location.hash);
+    args.get("reveal")==="1" ||
+    ["#planning","#signal","#moreZaad"].includes(location.hash);
   const smallInt=(key,fallback)=>/^[0-4]$/.test(args.get(key))?Number(args.get(key)):fallback;
   rush=smallInt("rushCases",null);
   locked=rush!==null && args.get("locked")==="1";
@@ -422,7 +429,7 @@ window.addEventListener("hashchange",()=>{
 });
 loadReplay();
 
-el("moreZaad").ontoggle=clearShare;
+el("orderStudy").ontoggle=el("moreZaad").ontoggle=clearShare;
 el("share").onclick=async()=>{
   const link=new URL(location.href);
   link.hash=saveState().toString();
@@ -436,3 +443,5 @@ el("share").onclick=async()=>{
     el("status").textContent="Select and copy this replay link.";
   }
 };
+
+document.documentElement.classList.add("running");

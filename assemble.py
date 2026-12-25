@@ -15,7 +15,7 @@ for name in ['metropolis','hindsight','imprint','trial']:
     dest.mkdir(exist_ok=True)
     for asset in git('ls-tree','--name-only',sha+':lab').decode().splitlines():
         data=git('show',sha+':lab/'+asset)
-        if asset=='index.html':
+        if asset in ('index.html','trip.html'):
             s=data.decode()
             if name=='metropolis':
                 if not (dest/'shift.html').exists():

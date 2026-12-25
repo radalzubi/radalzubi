@@ -191,7 +191,7 @@ function renderBatch(open){
   invalidateLink();
   el("batch").hidden=!open;
   el("auditOrder").setAttribute("aria-expanded",String(open));
-  el("auditOrder").textContent=open?"Close arrival test":"Test all 24 arrival orders";
+  el("auditOrder").textContent=open?"Close correction test":"Correct attempt B and rerun all 24 orders";
   if(!open) return;
   const {runs}=tutor.auditOrder(el("repair").value);
   el("orderPlot").replaceChildren();
@@ -231,14 +231,15 @@ function loadReplay() {
     hint=args.get("hint")==="1";
     el("trace").value=trace;
   }
-  el("moreTallam").open=args.get("more")==="1"||args.get("diff")==="1"||!!args.get("repair");
+  el("moreTallam").open=args.get("more")==="1"||args.get("diff")==="1"||
+    (!args.has("more") && args.has("course")) || ["#student","#instructor","#sources","#auditTitle"].includes(location.hash);
   const repair=args.get("repair");
   el("repair").value=["42","48"].includes(repair)?repair:"conflict";
   renderBatch(["42","48","conflict"].includes(repair));
   compare(args.get("diff")==="1");
   update();
 }
-window.addEventListener("hashchange",loadReplay);
+window.addEventListener("hashchange",()=>{if(location.hash.includes("=")) loadReplay();});
 loadReplay();
 
 el("moreTallam").ontoggle=invalidateLink;
@@ -255,3 +256,5 @@ el("share").onclick=async()=>{
     el("status").textContent="Select and copy this replay link.";
   }
 };
+
+document.documentElement.classList.add("running");

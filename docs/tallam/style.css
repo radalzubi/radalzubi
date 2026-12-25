@@ -1,129 +1,66 @@
-*{box-sizing:border-box}
-:root{--ink:#27203b;--purple:#5635ac;--paper:#f5f1e5}
-body{margin:0 auto;width:min(1140px,92%);background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;padding:1.25rem 0;font-size:.9rem}
-header{border-bottom:1px solid #bdb6a8}
-header strong{font:bold 1.65rem Georgia,serif;letter-spacing:-1px}
-header span,.caption,legend{font:bold .81rem/1.6 monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--purple)}
-a{color:var(--purple);text-underline-offset:.22em}
-h1,h2,#response{font:normal clamp(2.6rem,6vw,5.8rem)/1.06 Georgia,serif;letter-spacing:-.045em;margin:.44em 0 .22em}
-em{color:var(--purple);background:linear-gradient(transparent 77%,#f5d267 77% 91%,transparent 91%)}
-.intro{font-size:1.1rem;margin:0 0 2rem}
-.desk{display:grid;grid-template-columns: minmax(320px, .85fr) 1.55fr;gap:3%;align-items:start}
-fieldset{min-width:0;padding:0 0 .6rem;border:none;border-bottom:1px solid #c6bfb0;margin:0 0 1.1rem}
-legend{margin-bottom:.7rem;padding:0}
-fieldset p,#reason{font-size:.92rem;color:#534d61;margin:.6rem 0}
-button,select,label{cursor:pointer;font:inherit;color:inherit}
-button,select,.tabs label{border:1px solid var(--ink);border-radius:.55rem;background:transparent;padding:.6rem .75rem;min-height:44px}
-select{max-width:100%;background:white}
-.buttons,.tabs{display:flex;gap:.35rem}
-.tabs label,.buttons button{flex:auto;text-align:center;padding:.57rem .4rem}
-.tabs input{position:absolute;opacity:0;width:1px}
-.tabs label:has(:checked),button:hover{background:var(--purple);color:white;border-color:var(--purple)}
-:focus-visible,.tabs label:focus-within{outline:3px solid #bd5409;outline-offset:3px}
-fieldset>label{display:flex;align-items:center;gap:.5rem;min-height:44px}
-input{accent-color:var(--purple);height:20px;width:20px;margin:0}
-small{margin-left:auto;color:#5d5570}
-article{background:repeating-linear-gradient(#fffefa 0 31px,#e7e5f4 31px 32px);padding:clamp(1rem,2.5vw,2.4rem);box-shadow:0 3px #fffefa,0 4px #cdc5b8,0 7px #fffefa,0 9px 15px #38230817;border:1px solid #e2decf;position:relative}
-article:before{content:"";position:absolute;width:8rem;height:2rem;background:#f5ce57aa;left:40%;top:-.95rem;transform:rotate(-4deg)}
-h2,#response{font-size:clamp(1.55rem,2.4vw,2.25rem);line-height:1.2;letter-spacing:-.02em}
-.student{padding:.85rem 1rem;background:#efeaff;border-radius:.8rem .8rem 0 .8rem;margin:1.25rem 0 1.25rem auto;width:fit-content;max-width:95%}
-.student p{margin:.2rem 0}
-#intent{font-size:.9rem;text-decoration:underline;color:var(--purple);border:none;padding:0;min-height:32px}
-#intent:hover{color:var(--ink);background:none}
-
-#instructor h2{margin:0 0 1rem}
-#instructor legend{color:#514b61;font-weight:normal}
-.threshold{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
-.threshold select{font-size:.95rem}
-.review{padding:1rem 1.2rem;background:#e8e1f8;border-left:3px solid var(--purple)}
-#decision{font:bold 1.25rem Georgia,serif;margin:.4rem 0}
-#reason{margin-bottom:0}
-#student fieldset{border:0;margin:1.4rem 0 0;padding:0}
-.buttons button{background:#fffefa}
-.buttons button:hover{background:var(--purple)}
-#log{margin-bottom:0}
-.citation{margin:1rem 0;border-left:3px solid var(--purple);padding-left:.8rem;color:var(--purple)}
-.citation summary span{font:.9rem monospace;text-decoration:underline;text-underline-offset:3px}
-summary{cursor:pointer}
-.citation q{display:block;margin-top:.3rem}
-.citation[open] q{background:#fcedb8;color:var(--ink)}
-.excerpt{padding:.75rem 0;color:var(--ink)}
-.excerpt mark{color:var(--ink);background:#fcedb8}
-.excerpt a{font-size:.9rem}
-.audit,.diff{margin:2.5rem 0 1rem;padding:1.2rem 0;border-top:1px solid #bdb6a8}
-.traceTools{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
-.traceTools select{max-width:min(22rem,100%);font-size:.96rem}
-.turn{margin:1.7rem 0}
-.turn h3{font:normal 1.35rem Georgia,serif}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
-.pair section{padding:1.25rem;background:#fffefa;border-top:2px solid var(--purple)}
-.pair .recorded{background:#eee8fa}
-.pair section>p:first-of-type{font:normal 1.4rem/1.3 Georgia,serif}
-.fail{color:#992d17}
-.pass{color:#115940}
-#compare{background:var(--purple);color:white}
-.tableScroll{overflow:auto}
-table{border-collapse:collapse;width:100%;text-align:left}
-th,td{font-weight:normal;border-bottom:1px solid #c6bfb0;padding:.35rem .6rem}
-thead th{font:bold .9rem monospace;color:var(--purple);white-space:nowrap}
-tbody th{min-width:13rem}
-tbody button{text-align:left;padding:0;border:0;text-decoration:underline;text-underline-offset:.2em}
-tbody button:hover{color:var(--purple);background:none}
-tr.changed{background:#fcedb8}
-.share{padding:1rem 0}
-.share input{display:block;width:100%;height:42px;font:1rem monospace}
-.share input[hidden]{display:none}
-@media(max-width:760px){
-  .desk,.pair{grid-template-columns:1fr;gap:.7rem}
-  header span{font-size:.68rem}
-  h1{margin-top:.8em}
-  article{padding-top:1.85rem}
-  header strong{font-size:1.35rem}
-  fieldset{margin-bottom:.7rem}
-  legend{margin-bottom:.35rem}
-  .review{margin-bottom:1rem}
-  .buttons button{font-size:.94rem}
-}
-.traceTools label{min-width:0;max-width:100%}
-@media(max-width:760px){
-  .desk{grid-template-columns:minmax(0,1fr)}
-  .intro{font-size:1rem;margin-bottom:1rem}
-  .traceTools select{display:block}
-  .pair section{padding:1rem}
-  .pair section>p:first-of-type{font-size:1.15rem}
-  article:before{left:calc(50% - 4rem)}
-  .buttons button{font-size:.88rem;padding:.4rem .3rem}
-  .threshold select{padding:.4rem}
-}
-
-.intro{margin-bottom:.35rem}
-.scope{font-size:.94rem;color:#534d61;margin:.3rem 0 1.85rem}
-#student .citation summary,.permitted .citation summary{padding:.5rem 0;min-height:40px}
-#student .citation,.permitted .citation{margin:.75rem 0}
-@media(max-width:760px){.scope{margin-bottom:1rem;font-size:.89rem}}
-#repair{margin:.4rem 0}
-.orderRows{max-width:46rem;margin-top:1rem}
+html:not(.running) .interactive,[hidden]{display:none!important}
+main>.eyeline{margin:2rem 0 0}
+p{max-width:79ch;margin:.65rem 0}
+.lead{font-size:1.1em;margin-bottom:1.65rem}
+h2,h3{margin:.45rem 0 .85rem}
+.example,.comparison,.desk,.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,4.5rem)}
+.example>* , .comparison>*, .pair>*, .desk>*{min-width:0}
+.example,.audit,.diff,.desk{border-top:1px solid var(--rule);padding:1.4rem 0}
+.example{align-items:center}
+.eyeline,.caption,figcaption,legend{font:600 12px/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase;color:var(--teal);margin:0 0 .5rem}
+.source,.citation,.review,#witness{margin:.5rem 0;padding:.35rem 0 .35rem 1.25rem;border-left:2px solid var(--teal)}
+.source p,.source a,.proof,.comparison,.review nav,#reason,#log,#rule,.citation,.traceTools,footer{font-size:.92em}
+blockquote,#response,#decision{font:normal clamp(21px,2.2vw,26px)/1.3 var(--serif);margin:.45rem 0}
+.comparison{margin:1.2rem 0 0}
+table{width:100%;text-align:left}
+th,td{padding:.44rem .18rem;border-block:1px solid var(--rule)}
+th{font-weight:500}
+.copies th{font-size:.94em}
+.copies td,.rates td{font:22px var(--serif)}
+.rates td{text-align:right;white-space:nowrap;color:var(--teal)}
+.rates tr:first-child td{color:var(--rust)}
+button,select,.tabs label{min-height:44px;padding:.5rem .8rem;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:2px;font-size:.94rem;cursor:pointer;max-width:100%}
+button:hover,.tabs label:has(:checked),[data-try="42"]{background:var(--teal);color:white}
+.experiment,.share{margin:1rem 0}
+summary{padding:.85rem 0;min-height:44px;color:var(--teal);font-weight:600}
+.more{border-block:1px solid var(--rule)}
+fieldset{border:0;margin:0 0 1rem;padding:0;min-width:0}
+fieldset>label,.threshold,.traceTools,.buttons,.tabs{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+fieldset>label,.threshold{min-height:44px;cursor:pointer}
+fieldset>label small,.threshold select{margin-left:auto}
+input[type=checkbox]{width:20px;height:20px}
+.tabs input{opacity:0;position:absolute;width:1px}
+.tabs label:focus-within{outline:3px solid #b4561f;outline-offset:3px}
+.tabs label,.buttons button{flex:auto;text-align:center}
+#sources,.student,.turn{border-block:1px solid var(--rule);margin:1rem 0}
+.student,.turn{padding:.9rem 0}
+.student p{margin-top:0}
+#prompt{font-size:1.45rem}
+.citation{margin-top:1rem}
+.citation summary{padding:.55rem 0}
+.citation q,.excerpt{display:block;margin:.5rem 0}
+mark,tr.changed{color:var(--ink);background:var(--wash)}
+.traceTools label{max-width:100%;min-width:0}
+.traceTools select{display:block}
+.pass{color:var(--teal)}.fail{color:var(--rust)}
+.tableScroll{overflow:auto;font-size:.92rem}
+.tableScroll button{text-align:left;border:0;text-decoration:underline}
 .orderStrip{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:.3rem 0 .9rem}
-.orderStrip span{background:#edbb34;height:1.35rem;border-radius:2px}
-.orderStrip .solve{background:var(--purple)}
-#witness{background:#fffefa;border-left:3px solid var(--purple);padding:.8rem}
+.orderStrip span{height:1.2rem;border:1px solid var(--teal)}
+.orderStrip .solve{background:var(--teal)}
+.orderRows{max-width:39rem;margin:1rem 0}
 .screenOnly{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-.more{margin:2rem 0 .4rem;border-block:1px solid #bdb6a8}
-.more>summary,#sources>summary{font-weight:600;color:var(--purple);padding:.8rem 0;min-height:44px}
-.more .audit{margin-top:0}
-#sources{margin:-.9rem 0 .7rem}
-#sources .threshold{margin-bottom:.8rem}
-#instructor [data-try="42"]{background:var(--purple);color:white;border-color:var(--purple)}
-#instructor [data-try="42"]:hover{background:var(--ink)}
-#instructor fieldset:first-child legend{font-weight:700;color:var(--purple)}
-#log{min-height:1.5rem}
-#response{margin:.27em 0}
-.review nav{font-size:.9rem;margin-top:.6rem}
-@media(max-width:760px){
-  .scope{font-size:.94rem}
-  .desk{gap:1.3rem}
-  .buttons button{padding:.5rem .3rem;font-size:.9rem}
-  h1{font-size:clamp(2.25rem,8vw,2.7rem)}
-  #instructor h2{margin-bottom:.3rem}
+#url{width:100%;padding:.5rem}
+footer{width:min(1040px,90%);margin:1.5rem auto;padding:1rem 0;border-top:1px solid var(--ink)}
+footer nav{line-height:2}
+@media(max-width:740px){
+ .example,.comparison,.desk,.pair{grid-template-columns:minmax(0,1fr);gap:1rem}
+ main>.eyeline{margin-top:1.25rem}
+ .example,.audit,.diff{padding:1rem 0}
+ .tabs,.buttons{gap:.3rem}
+ .tabs label,.buttons button{padding:.45rem .24rem;font-size:.89rem}
+ .source{margin:0}
+ .source p,.comparison{font-size:1rem}
+ .copies th{font-size:.83rem}
+ .tableScroll th:first-child{min-width:9rem}
 }

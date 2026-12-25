@@ -2,17 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tallam · The instructor’s notebook</title>
+<title>Tallam | Instructor rules and conflicting attempts</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=d2d845ca4e145e579a51">
-<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=4e553c756e817d4dc157"></script><script defer src="desk.js?v=2c8f5178afeb6454987a"></script>
+<link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7">
+<link rel="stylesheet" href="style.css?v=3b234e14ee7297f48931">
+<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=4e553c756e817d4dc157"></script><script defer src="desk.js?v=ac7fda6eefbf2a901b74"></script>
 </head>
 <body>
-<header><a href="../index.html">Lab</a><strong>Tallam</strong><span>Classroom demo</span></header>
+<header class="byline"><a href="../index.html">Rad AlZubi</a><span>Product work / 01</span></header>
 <main>
-<h1>Two different attempts <em>unlock the solution.</em></h1>
-<p class="intro">The instructor set this rule for practice. Does submitting 42 twice count?</p>
-<p class="scope">In Tallam, <a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#what-i-built">instructors choose the sources and students can open the cited PDF page</a>. This synthetic example shows only the approved passage.</p>
+<p class="eyeline">Tallam · Learning software</p>
+<h1>When a tutor can give the answer</h1>
+<p class="lead">In <a href="https://tallamlms.com/">Tallam</a>, instructors choose when a tutor may show a solution and which readings it can cite. I worked on <a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#what-i-built">the instructor controls and retrieval</a> so students can open the supporting PDF page.</p>
+
+<section class="example" aria-labelledby="exampleTitle">
+<div>
+<p class="eyeline">Synthetic classroom</p>
+<h2 id="exampleTitle">Two different attempts</h2>
+<p>A conveyor moves 14 cartons every three minutes. The student answers 42 for a 12-minute run. The instructor requires two different wrong answers before the tutor can show the solution.</p>
+<p>Submitting 42 twice counts once. A later answer of 48 qualifies as a second attempt. The tutor can then show how four intervals give 56 cartons.</p>
+</div>
+<figure class="source">
+<figcaption>After one attempt · approved hint</figcaption>
+<blockquote>“Divide the total duration by the interval length.”</blockquote>
+<p>Rates workbook, page 4. The student sees this passage. This instructor approved page 5 for the worked solution.</p>
+<a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#one-question-two-courses">How the instructor’s rule changes the reply</a>
+</figure>
+</section>
+
+<section class="audit" aria-labelledby="orderTitle">
+<h2 id="orderTitle">A conflict is different from a repeat</h2>
+<p>In Tallam I <a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#a-test-i-care-about">excluded conflicting student records</a> from recommendations so the result would not depend on which copy arrived first. This example applies that idea to attempt IDs.</p>
+<div class="comparison">
+<div>
+<p class="caption">Four labeled records</p>
+<table class="copies"><thead><tr><th>Attempt A</th><th>B, copy 1</th><th>B, copy 2</th><th>B, copy 3</th></tr></thead>
+<tbody><tr><td>42</td><td>42</td><td>48</td><td>48</td></tr></tbody></table>
+<p>If the first B says 48, counting it alongside A unlocks the solution. Two of the three B copies say 48.</p>
+</div>
+<div>
+<p class="caption">Early releases in 24 possible orders</p>
+<table class="rates"><tbody>
+<tr><th>Keep the first B</th><td>16 of 24</td></tr>
+<tr><th>Set aside all copies of B</th><td>0 of 24</td></tr></tbody></table>
+<p>Set aside B before replying and only A counts. Once sent, a solution cannot be taken back. These counts cover every order and do not measure student behavior.</p>
+</div>
+</div>
+<p class="proof"><a href="https://github.com/radalzubi/radalzubi/blob/main/docs/tallam/policy.js#L97-L127">Conflict algorithm</a> · <a href="https://github.com/radalzubi/radalzubi/blob/main/docs/tallam/policy.test.js#L73-L84">Permutation test</a></p>
+<div class="interactive experiment">
+<button id="auditOrder" aria-controls="batch" aria-expanded="false">Correct attempt B and rerun all 24 orders</button>
+<div id="batch" hidden>
+<p>Resolve B at the source to see when both approaches agree. The separate <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L118-L121">Tutor Evals replay rejects a conflicting ID</a> outright.</p>
+<label for="repair">Source correction for B</label>
+<select id="repair"><option value="conflict">Keep the conflict</option><option value="42">Confirm 42</option><option value="48">Confirm 48</option></select>
+<div class="orderRows" id="orderPlot" aria-hidden="true"></div>
+<p id="orderResult" role="status"></p>
+<p id="witness"></p>
+<p>Each square represents one order of four labeled copies. Solid squares release the solution. Empty squares give a hint. The counts cover every ordering. They do not predict how often each order occurs.</p>
+<a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#a-test-i-care-about">Tallam engineering record</a> · <a href="policy.js">Batch code</a> · <a href="policy.test.js">Order tests</a>
+</div>
+</div>
+</section>
+
+<details class="more interactive" id="moreTallam">
+<summary>Change the instructor’s rules and replay 12 conversations</summary>
+<p>These fixed replies use public, synthetic readings. The student view shows only approved excerpts. Both views are public and provide no access control.</p>
 <div class="desk">
 <section aria-label="Instructor controls" id="instructor">
 <fieldset><legend>Student submissions</legend>
@@ -50,24 +104,6 @@
 
 </article>
 </div>
-<details class="more" id="moreTallam">
-<summary>Test conflicting records and replay 12 conversations</summary>
-<section class="audit" aria-labelledby="orderTitle">
-<p class="caption">Conflicting records</p>
-<h2 id="orderTitle">Change which record arrives first</h2>
-<p>Practice needs two distinct wrong answers. Attempt A says 42. Three copies of attempt B say 42, 48 and 48. Test whether the tutor gives the same advice in every order.</p>
-<button id="auditOrder" aria-controls="batch" aria-expanded="false">Test all 24 arrival orders</button>
-<div id="batch" hidden>
-<p>I changed Tallam to exclude conflicting student records from recommendations. Here the conflict is between copies of an attempt. We check the complete batch before applying the two-try Practice rule. The separate <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L118-L121">Tutor Evals replay rejects a conflicting ID</a> outright.</p>
-<label for="repair">Source correction for B</label>
-<select id="repair"><option value="conflict">Keep the conflict</option><option value="42">Confirm 42</option><option value="48">Confirm 48</option></select>
-<div class="orderRows" id="orderPlot" aria-hidden="true"></div>
-<p id="orderResult" role="status"></p>
-<p id="witness"></p>
-<p>Each square represents one order of four labeled copies. Purple releases the solution. Gold offers a hint. The counts cover every ordering. They do not predict how often each order occurs.</p>
-<a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#a-test-i-care-about">Tallam engineering record</a> · <a href="policy.js">Batch code</a> · <a href="policy.test.js">Order tests</a>
-</div>
-</section>
 <section class="audit" aria-labelledby="auditTitle">
 <p class="caption">Tutor Evals · 12 recorded conversations</p>
 <h2 id="auditTitle">Compare the original reply with the allowed reply</h2>
@@ -94,8 +130,8 @@
 </div>
 </section>
 </details>
-<section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
+<section class="share interactive"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>
-<footer>Both views are public. This demo uses fixed replies and provides no access control.
+<footer>
 <nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/engine.py#L10-L122">Tutor Evals engine</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L32-L97">Replay tests</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
 </body></html>

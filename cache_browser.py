@@ -59,7 +59,7 @@ def skyline(page):
 
 def open_case(page, home):
     page.goto(home)
-    skyline(page)
+    if page.locator("[data-sky]").count(): skyline(page)
     assert page.get_attribute(".riverAction", "href") == TARGET
     page.click(".riverAction")
     page.wait_for_url(home + TARGET)

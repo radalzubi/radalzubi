@@ -7,6 +7,15 @@ from urllib.parse import urljoin
 base = os.getenv("URL", "http://127.0.0.1:8235/")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
+    # A reader without scripts should still get a concrete worked case.
+    reader=browser.new_page(java_script_enabled=False,viewport=dict(width=320,height=850))
+    for path,term in [("","What I’ve built"),("metropolis/","13,030"),("metropolis/trip.html","12:02:30"),
+                      ("hindsight/","114"),("imprint/","41"),("trial/","$800"),
+                      ("tallam/","16"),("zaad/","4,096"),("wasel/","0.725")]:
+        reader.goto(urljoin(base,path if path.endswith(".html") else path+"index.html"))
+        assert term in reader.inner_text("body"), path
+        assert reader.evaluate("document.documentElement.scrollWidth<=innerWidth"),path
+    reader.close()
     for width in (320, 390, 1024, 1440):
         page = browser.new_page(viewport=dict(width=width,height=900),
                                 has_touch=True,reduced_motion="reduce")
@@ -20,12 +29,20 @@ with sync_playwright() as pw:
             if name:
                 assert page.locator('a[href="../index.html"]').count()
         visit("")
-        assert page.locator(".list .case").count()==6
-        page.wait_for_selector("[data-sky][data-ready]")
         assert page.inner_text("h1")=="Rad AlZubi"
-        for name in ("tallam","zaad"):
-            assert page.locator(f'.products [href="{name}/index.html"]').bounding_box()["y"] < 720
-        assert page.locator('.products article').last.locator('a[href*="ZAAD_RELEASE_LEDGER"]').count()==1
+        assert page.locator("canvas, #conveyor").count()==0
+        assert page.locator(".products article").count()==3
+        assert page.locator(".projects article").count()==4
+        assert page.locator('.products article a[href*="ZAAD_RELEASE_LEDGER"]').count()==1
+        page.locator('.story').press("Enter")
+        expect(page.locator("#departures tr:first-child")).to_contain_text("#100")
+        assert page.locator("#departures tr:first-child td").all_inner_texts()[:5]==["121","14","14","107","4"]
+        page.select_option("#limit","30")
+        expect(page.locator("#patience")).to_contain_text("552")
+        page.tap("#reset")
+        expect(page.locator("#location")).to_contain_text("#104")
+        page.tap(".byline a")
+        page.wait_for_url("**/index.html")
         page.tap(".riverAction")
         page.wait_for_url("**/metropolis/index.html#**")
         expect(page.locator("#riverImpact")).to_contain_text("25,305")
@@ -63,9 +80,22 @@ with sync_playwright() as pw:
         page.tap("#back")
         expect(page.locator("#riverTime")).to_have_value("14")
         visit("")
-        page.tap("#beltControl")
-        assert page.get_attribute("#beltControl","aria-pressed")=="true"
+        page.tap('a[href="wasel/index.html"]')
+        expect(page.locator("tfoot")).to_contain_text("0.725")
+        # Recompute contributions independently with decimal inputs.
+        from decimal import Decimal as D
+        for col,distance,radius,tier in [(2,"1.4",7,"0.4"),(3,"3",10,"0.7")]:
+            terms=[(1-D(distance)/radius)*D(".35"),D(tier)*D(".25"),
+                   D(".8")*D(".15"),D(15)/30*D(".10"),(D("4.6")-1)/4*D(".15")]
+            cells=page.locator(f"tbody tr td:nth-child({col})").all_inner_texts()
+            assert list(map(D,cells[1:]))==terms
+            assert D(page.inner_text(f"tfoot td:nth-child({col})"))==sum(terms)
+        assert ".eq('status', 'pending')" in page.inner_text("pre")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert page.locator('a[href*="/Wasel-MVP/blob/f46dff1"]').count()>=10
         visit("metropolis")
+        assert not page.locator("#city").evaluate("el=>el.open")
+        page.tap("#city > summary")
         assert "302 → 103 → 101" in page.inner_text("#route")
         assert "6.3 mph" in page.text_content("#bus")
         assert page.locator("#district option").count()==59
@@ -86,6 +116,9 @@ with sync_playwright() as pw:
         page.locator("#run").press("Enter")
         assert "105" in page.inner_text("#parsed") and "Unsupported" in page.inner_text("#parsed")
         visit("hindsight")
+        assert page.is_visible("#caseStudy") and page.locator("#julyTrace a").count()==3
+        page.tap("#openReplay")
+        page.wait_for_selector("#expand")
         assert page.is_hidden("#history")
         assert "+114,000" in page.inner_text("#number")
         page.locator("#expand").press("Enter")
@@ -114,6 +147,7 @@ with sync_playwright() as pw:
         page.locator("#hold").press("Enter")
         expect(page.locator("#number")).to_have_text("+104,000")
         visit("imprint")
+        page.tap("#experiment > summary")
         assert page.locator("#matrix span").count()==42
         assert "32 kept" in page.text_content("#counts")
         page.locator("#pallet").press("ArrowUp")
@@ -165,6 +199,7 @@ with sync_playwright() as pw:
         page.tap("#small")
         assert "42, so hold" in page.inner_text("#limits")
         visit("trial")
+        page.tap("#experiment > summary")
         assert page.is_checked("#crashRace") and page.input_value("#arrival")=="simultaneous"
         page.tap("#raceSettings > summary")
         page.select_option("#arrival","B")
@@ -198,6 +233,7 @@ with sync_playwright() as pw:
         page.tap("#isolate")
         assert "Denied" in page.inner_text("#log")
         visit("imprint")
+        page.tap("#experiment > summary")
         assert "Pay the whole" not in page.inner_text("body")
         page.tap("#actions button:first-child")
         assert "All 42" in page.inner_text("#candidates")
@@ -219,6 +255,7 @@ with sync_playwright() as pw:
         assert "8 fixed" in page.inner_text("#delta")
         # The only new evidence is the visitor's answer to each suggested bill.
         visit("imprint")
+        page.tap("#experiment > summary")
         page.tap("#lessonSettings > summary")
         page.fill("#tolerance","4")
         for _ in range(2):
@@ -256,6 +293,7 @@ with sync_playwright() as pw:
         assert page.locator("#results .changed").count()==2
         assert "3 → 5" in page.inner_text("#summary")
         visit("zaad")
+        page.tap("#orderStudy > summary")
         assert "48 arrived" not in page.locator("#floor").aria_snapshot()
         assert page.is_disabled("#lock")
         page.tap('[data-rush="2"]')
@@ -277,5 +315,5 @@ with sync_playwright() as pw:
         page.tap("#reveal")
         assert page.locator("#ledger tr").count()==9
         assert not errors,errors
-        print(width,"six interactive flows passed",flush=True)
+        print(width,"six interactive flows and Wasel passed",flush=True)
         page.close()

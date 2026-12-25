@@ -4,27 +4,31 @@
 
 **Software engineer · Purdue Industrial Engineering · Open to roles in New York City**
 
-## Products I helped build
+## What I’ve built
 
 ### Tallam · November 2026 to present
 
-I built [controls for professors](TALLAM.md#what-i-built) to choose which PDF pages an AI tutor can cite and when it can show a solution. Students can open the page behind an answer.
+I built [controls for professors](TALLAM.md#what-i-built) to choose which PDF pages an AI tutor can cite and when it can show a solution.
 
-[Test the tutor](https://radalzubi.github.io/radalzubi/tallam/index.html) with a repeated submission. [Compare two tutor traces](https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2) where the same answer passes in review but comes too early in practice.
+[Test the tutor](https://radalzubi.github.io/radalzubi/tallam/index.html) with a retry. [Compare two tutor traces](https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2) where the same answer passes in review but comes too early in practice.
 
 ### ZAAD · Indiana · October 2025 to October 2026
 
 I built ERP imports, the [order planner](ZAAD.md#what-i-built) and the buyer review screen for three distributors.
 
-Solving independent groups separately cut the [50-product benchmark](https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48) from **784 to 158 seconds** with the same orders. When all products shared one budget, the speedup disappeared.
+Independent planning cut the [50-product benchmark](https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48) from **784 to 158 seconds** with the same orders. Shared cash erased the gain.
 
-[Plan an order](https://radalzubi.github.io/radalzubi/zaad/index.html) before a delivery is confirmed. [See the retry test](https://github.com/radalzubi/harvestmind/blob/main/tests/integration/test_shadow_comparison_api.py#L58-L68) that sends a 1,200-unit plan twice and checks for the original ID.
+[Plan an order](https://radalzubi.github.io/radalzubi/zaad/index.html) before a delivery is confirmed. [See the retry test](https://github.com/radalzubi/harvestmind/blob/main/tests/integration/test_shadow_comparison_api.py#L58-L68) for a 1,200-unit plan.
 
-Both demos use fictional cases.
+Tallam and ZAAD demos use fictional cases.
+
+### Wasel · Jordan
+
+I built bilingual rider and driver apps and TypeScript dispatch. [Follow a ride through a restart](https://radalzubi.github.io/radalzubi/wasel/index.html) · [Mobile MVP](https://github.com/radalzubi/Wasel-MVP) · [Market simulation](https://github.com/radalzubi/wasel-sim)
 
 ## Engineering projects
 
-- [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) · [Close the Brooklyn Bridge](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302) and suspend the L. Bus lanes go from costing riders time to saving it. [Follow one commuter](https://radalzubi.github.io/radalzubi/metropolis/trip.html).
+- [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) · [Follow rider 854 at Bedford](https://radalzubi.github.io/radalzubi/metropolis/trip.html) as a shorter wait limit leads to more abandoned trips. [Close the bridge](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302).
 - [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · Make a hiring decision before the jobs report changes twice.
 - [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · Teach a payment rule for partial shipments. Send it to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) to compare customer outcomes. A separate crash test pits two invoices against one $800 delivery.
 
@@ -45,7 +49,7 @@ Both demos use fictional cases.
 <summary>Earlier work and tools</summary>
 
 - [Personal Quant](https://github.com/radalzubi/personal-quant) · forecast replay
-- [Wasel](https://github.com/radalzubi/Wasel-MVP) · bilingual ride apps for Jordan · [Prototype](https://github.com/radalzubi/wasel-prototype) · [Simulation](https://github.com/radalzubi/wasel-sim)
+- [Wasel prototype](https://github.com/radalzubi/wasel-prototype)
 - [Supply chain ERP](https://github.com/radalzubi/332-Group-4) · I led software development on a six-person Purdue team.
 - [Workspace Signal / DealForge](https://github.com/radalzubi/workspace-signal) · [Gulf Property Alpha](https://github.com/radalzubi/gulf-property-alpha) · [Nasdaq News Dashboard](https://github.com/radalzubi/nasdaq-news-dashboard) · [Agri-AI](https://github.com/radalzubi/Agri-AI)
 

@@ -25,9 +25,9 @@ with sync_playwright() as p:
         fits()
         # An exam hint used to send learners to the entire instructor bundle.
         # Exercise both rendered student paths, including the recorded example.
-        page.tap('label:has([value=exam])')
         assert not page.locator("#moreTallam").evaluate("el=>el.open")
         page.locator("#moreTallam > summary").press("Enter")
+        page.tap('label:has([value=exam])')
         page.tap("#sources > summary")
         current_url=page.url
         for target in ["#student",".permitted"]:

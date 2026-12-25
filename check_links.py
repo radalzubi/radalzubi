@@ -11,7 +11,7 @@ class Links(HTMLParser):
             target=page.parent/url.path
             if target.is_dir(): target=target/'index.html'
             assert target.is_file(), (page,target)
-for name in ['','metropolis','hindsight','imprint','trial','tallam','zaad']:
+for name in ['','metropolis','hindsight','imprint','trial','tallam','zaad','wasel']:
     page=Path('docs')/name/'index.html'
     Links().feed(page.read_text())
 

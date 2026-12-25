@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasel · Ride dispatch after a restart | Rad AlZubi</title>
+<meta name="description" content="How Wasel chooses a driver, records a 15-second offer and recovers an unanswered ride request.">
+<link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="dispatch.css?v=4481fee7c362bbecd6d5"></head>
+<body>
+<header class="byline"><a href="../index.html">Rad AlZubi</a><span>Product work / 03</span></header>
+<main>
+<article>
+<p class="eyeline">Wasel · Ride hailing in Jordan</p>
+<h1>A ride offer that survives a restart</h1>
+<p class="lead">A rider has booked. A driver has 15 seconds to answer. If the server restarts halfway through, an <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L258-L270">in-memory timer disappears</a>. The rider could wait indefinitely.</p>
+<p>I started with a <a href="https://github.com/radalzubi/wasel-prototype/blob/a88ea6cb08d0b9f978ff3ba144c87e166632b56d/README.md#L5-L9">React and Capacitor prototype</a>. I built separate Arabic and English rider and driver experiences in two Expo React Native apps, with TypeScript dispatch and Supabase updates. The <a href="https://github.com/radalzubi/Wasel-MVP">mobile MVP</a> records the deadline in the database so another process can resume the search.</p>
+<p class="note">Public implementation for Jordan. The drivers and times below are illustrative. No operating fleet or pickup performance is assumed.</p>
+<h2>From quote to pickup</h2>
+<ol>
+<li>The rider app requests a <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/rider/app/(app)/home.tsx#L399-L423">fare estimate</a> and sends the <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/rider/app/(app)/home.tsx#L986-L1015">booking</a>. The server calculates the fare, records the trip and <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/routes/trips.ts#L87-L150">starts dispatch</a>.</li>
+<li>The backend considers approved, online, available drivers. It excludes anyone already offered this trip, checks distance against each tier’s radius and ranks the remaining drivers. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/driver/app/(app)/dashboard.tsx#L917-L965">driver app</a> lets the winner accept or decline.</li>
+<li>Acceptance moves the trip through <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/routes/trips.ts#L19-L27">accepted, en route, arrived, in progress and completed</a>. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/driver/app/(app)/dashboard.tsx#L154-L158">driver controls</a> advance the trip. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/rider/app/(app)/home.tsx#L578-L613">rider app subscribes to changes</a>. A <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/routes/trips.ts#L355-L391">decline</a> triggers another search immediately.</li>
+</ol>
+<h2>Why the nearer driver can lose</h2>
+<p>Both drivers have 0.8 activity, 15 idle minutes and a 4.6 rating. The subscription affects both eligibility and score. Distance is measured relative to the driver’s own radius.</p>
+<table><caption>Weighted contributions to the first offer</caption>
+<thead><tr><th>Term</th><th>Silver</th><th>Gold</th></tr></thead>
+<tbody>
+<tr><th>Distance / radius</th><td>1.4 / 7 km</td><td>3 / 10 km</td></tr>
+<tr><th>Proximity · 35%</th><td>0.280</td><td>0.245</td></tr>
+<tr><th>Subscription · 25%</th><td>0.100</td><td>0.175</td></tr>
+<tr><th>Activity · 15%</th><td>0.120</td><td>0.120</td></tr>
+<tr><th>Idle time · 10%</th><td>0.050</td><td>0.050</td></tr>
+<tr><th>Rating · 15%</th><td>0.135</td><td>0.135</td></tr>
+</tbody><tfoot><tr><th>Total score</th><td>0.685</td><td>0.725</td></tr></tfoot></table>
+<p>Silver retains 80% of the proximity points and Gold retains 70%. Gold’s subscription advantage of 0.075 outweighs a proximity loss of 0.035. The offer goes to a driver 1.6 km farther away. That can cost the rider time. The formula doesn’t estimate travel time through traffic.</p>
+<p class="note">Idle time reaches full weight at 30 minutes. Ratings of 1 to 5 map to 0 to 1. <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/scoring.ts#L22-L52">Scoring function</a> · <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L61-L140">Eligibility and ranking</a></p>
+<h2 id="restart">An unanswered offer</h2>
+<dl>
+<div><dt>+0 s</dt><dd>The server <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L164-L177">writes a pending offer</a> for Gold with an expiry 15 seconds away.</dd></div>
+<div><dt>+8 s</dt><dd>The process stops. The offer and its deadline persist.</dd></div>
+<div><dt>+18 s</dt><dd>Outside waitlist mode, a replacement process <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/index.ts#L136-L147">starts the poller</a>. It checks every five seconds for pending offers past their deadlines.</dd></div>
+<div><dt>+23 s</dt><dd>On this illustrative tick, the worker expires Gold’s offer. If the trip is still dispatching, Silver can get the next offer. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L395-L405">expiry path</a> cancels once it counts five offers, including the first.</dd></div>
+</dl>
+<h3>Two workers can see the same expired offer</h3>
+<pre><code>const { data: updatedRows } = await supabase
+  .from('trip_offers')
+  .update({ status: 'expired' })
+  .eq('id', offer.id)
+  .eq('status', 'pending')
+  .select('id');</code></pre>
+<p>Only the worker that changes a still-pending row receives its ID. A second poller gets no row and skips that offer. Without the status check, both could retry the same trip. <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L373-L401">Dispatch code and guard</a></p>
+<p class="note">This protects one state change. Expiry and redispatch are separate writes. A crash between them can still delay a request. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L325-L370">recovery scan</a> looks for dispatching trips with no pending offer. The five-offer check is specific to expiry, not a global guarantee across every decline or race.</p>
+<h2>Testing the marketplace assumption</h2>
+<p>Would enough drivers stay if they paid a monthly subscription? My separate <a href="https://github.com/radalzubi/wasel-sim">Python simulation</a> advances 60 months. Demand and driver capacity limit completed rides. Utilization affects recruitment and churn, changing next month’s supply. Subscription fees and attrition are assumptions, so a scenario is only as credible as those inputs.</p>
+<p><a href="https://github.com/radalzubi/wasel-sim/blob/826e211f8f3adb87032b9a3b3d389cbf9957fcc1/simulation_code/wasel_sim/src/simulation/engine.py#L12-L62">Monthly model</a> · <a href="https://github.com/radalzubi/wasel-sim/blob/826e211f8f3adb87032b9a3b3d389cbf9957fcc1/simulation_code/wasel_sim/tests/test_matching.py">Supply and demand tests</a> · <a href="../index.html">All projects</a></p>
+</article>
+</main></body></html>

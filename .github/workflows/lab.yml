@@ -14,6 +14,7 @@ jobs:
       - run: node docs/metropolis/geometry.test.cjs
       - run: node docs/metropolis/decision.test.cjs
       - run: node docs/metropolis/corridor.test.cjs
+      - run: node docs/metropolis/ledger.test.cjs
       - run: node docs/metropolis/advice.test.cjs
       - run: node docs/tallam/policy.test.js
       - run: node docs/zaad/planner.test.js
@@ -28,7 +29,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
-      - name: Exercise all six decisions in Chrome
+      - name: Check seven studies in Chrome
         run: |
           export CHROMIUM="$(command -v google-chrome)"
           test -x "$CHROMIUM"

@@ -15,5 +15,7 @@ for name in ['metropolis','hindsight','imprint','trial']:
             with (dest/'shift.html').open('wb') as out:
                 sp.run(['python3','-B','portable.py'],cwd=src,stdout=out,check=True)
         s=s.replace('https://rad-alzubi.snugcactus.chatgpt.site/metropolis/','shift.html')
+    root='https://radalzubi.github.io/radalzubi/'
+    s=s.replace(root+'"','../index.html"').replace(root,'../')
     page.write_text(s)
     print(name,sp.check_output(['git','rev-parse','HEAD'],cwd=src,text=True).strip())

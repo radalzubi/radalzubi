@@ -54,7 +54,7 @@ The browser test locks and resets the doors, verifies both conditional probabili
 
 ## Receipt experiment v1
 
-The [public comparison](https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#L17-L32) establishes the two fully optimized cases. This exhibit adds a synthetic scanner fee and an intermediate decision time. The scanner guarantees that every on-time shipment posts by review. Both purchase decisions for the scanner occur before demand is known. The regular order may already be committed. The receiving-floor fixture stays fixed.
+The [public comparison](https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#one-decision-in-numbers) establishes the two fully optimized cases. This exhibit adds a synthetic scanner fee and an intermediate decision time. The scanner guarantees that every on-time shipment posts by review. Both purchase decisions for the scanner occur before demand is known. The regular order may already be committed. The receiving-floor fixture stays fixed.
 
 | Original planner settings | Regular cases | Score before fee | Score with $20 scanner |
 |---|---:|---:|---:|

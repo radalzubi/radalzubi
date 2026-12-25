@@ -33,6 +33,9 @@ with sync_playwright() as pw:
         expect(page.locator("#load")).to_contain_text("107 still waiting")
         page.tap("#choose")
         assert "12:17:30" in page.inner_text("#outcome")
+        assert "rider 874" in page.inner_text("#handoff")
+        page.tap("#audit")
+        assert page.locator("#exchanges tr").count()==13
         page.tap("#back")
         expect(page.locator("#riverTime")).to_have_value("14")
         visit("")

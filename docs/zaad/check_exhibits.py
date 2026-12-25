@@ -28,6 +28,9 @@ with sync_playwright() as p:
             metrics = page.evaluate("name=>{\n    const t=performance.getEntriesByType('navigation')[0];\n    const bytes=[...performance.getEntriesByType('resource'),t].reduce((a,b)=>a+b.decodedBodySize,0);\n    const times=[];\n    for(let i=0;i<35;i++){\n      const start=performance.now();\n      if(name==='tallam') document.querySelectorAll('input[type=radio]')[i%2].click();\n      else {const s=document.querySelector('#risk');s.value=i%2 ? .45 : .5;s.dispatchEvent(new Event('input'))}\n      document.body.offsetHeight;\n      if(i>=5)times.push(performance.now()-start)\n    }\n    return [bytes,t.domContentLoadedEventEnd,times];\n   }", name)
             print(name, width, 'bytes / DOM ready ms / median full update ms', metrics[0], round(metrics[1], 1), round(statistics.median(metrics[2]), 2), flush=True)
             if name == 'tallam':
+                assert "16/24" not in page.locator("main").aria_snapshot()
+                page.locator("#student summary").press("Enter")
+                page.locator(".permitted summary").press("Enter")
                 page.locator('#auditOrder').press('Enter')
                 assert "16/24" in page.inner_text("#orderResult")
                 assert "0/24" in page.inner_text("#orderResult")
@@ -35,6 +38,12 @@ with sync_playwright() as p:
                 page.select_option("#repair","48")
                 assert page.inner_text("#orderResult").count("24/24")==2
                 assert page.locator(".orderStrip .solve").count()==48
+                assert page.locator("#student .citation[open], .permitted .citation[open]").count()==2
+                assert "24/24" in page.locator("#batch").aria_snapshot()
+                page.tap("#auditOrder")
+                assert "24/24" not in page.locator("main").aria_snapshot()
+                page.tap("#auditOrder")
+                assert page.input_value("#repair")=="48"
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.locator('#nextTrace').press('Enter')
                 assert page.input_value('#trace')=='1'
@@ -55,6 +64,20 @@ with sync_playwright() as p:
                     assert fact in page.inner_text("main"),fact
                 assert page.is_hidden("#settlement")
                 assert "$348.00" not in page.inner_text("main")
+                main_snapshot=page.locator("main").aria_snapshot()
+                for spoiler in ("$348.00","$339.00","48 arrived","$16.02","$3.98 higher"):
+                    assert spoiler not in main_snapshot
+                # Changing this independent experiment must not reveal either door.
+                page.locator("#priceSignal").press("Enter")
+                assert "$3.98 higher" in page.locator("#signalAudit").aria_snapshot()
+                assert page.inner_text("#amount")=="5 cases"
+                assert "Locked · 7 cases" in page.inner_text("#signalBars")
+                page.tap("[data-cases='7']")
+                assert "Locked · 7 cases" in page.inner_text("#signalBars")
+                page.tap("[data-cases='5']")
+                page.tap("#priceSignal")
+                assert "$3.98 higher" not in page.locator("main").aria_snapshot()
+                assert page.is_hidden("#settlement")
                 page.tap('[data-rush="2"]')
                 assert page.is_enabled("#lock")
                 assert page.locator("#bayLabels").inner_text().count("Receipt pending")==2
@@ -71,6 +94,8 @@ with sync_playwright() as p:
                 assert "48 arrived" not in page.locator("#floor").aria_snapshot()
                 assert not page.locator("#matched tr").count()
                 assert page.is_disabled("#lock")
+                for spoiler in ("$348.00","$339.00","48 arrived","45 left","$408.60"):
+                    assert spoiler not in page.locator("main").aria_snapshot()
                 page.tap("[data-rush='1']")
                 page.tap("#lock")
                 assert "$396.00" in page.inner_text("#bayLabels")

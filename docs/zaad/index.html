@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZAAD · Purchase planner</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=ddd893b3755245ae07e2">
+<link rel="stylesheet" href="style.css?v=e4a1e40c5446683d3ed2">
 <script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=22c295a7f78afb003a4c"></script>
 </head>
 <body>
@@ -60,14 +60,14 @@
 <p>A scanner promises perfect receipts before rush orders. You pay once per cycle, even if everything arrives on time. Does the deal still work if you already placed the regular order?</p>
 <button id="priceSignal" aria-controls="signalAudit" aria-expanded="false">Price the scanner both ways</button>
 <div id="signalAudit" hidden>
-<p>ZAAD plans purchases before deliveries are certain. This miniature uses the editable planner’s assumptions below. Only receipt visibility changes. Demand and the probability of a late truck stay the same.</p>
+<p>The locked order is the best regular order without a scanner, independent of the order slider. Replanning lets you change it before demand is known. Both use the costs and probabilities below. The scanner changes what you know at rush time, never when the truck arrives.</p>
 <label for="fee">Fee per cycle <output id="feeOut" for="fee"></output></label>
 <input id="fee" type="range" min="0" max="60" value="20" step="1">
 <p id="signalResult" role="status"></p>
 <div id="signalBars"></div>
 <p id="signalReason"></p>
 <p class="note">Each bar shows the fee that breaks even, rounded to cents. The white line marks your fee. These differences measure modeled risk and cost together. They do not establish cash savings.</p>
-<a href="#planning">Change the assumptions ↓</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#L17-L32">Published comparison</a> · <a href="planner.js">Price calculation</a> · <a href="planner.test.js">Tests</a>
+<a href="#planning">Change the assumptions ↓</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#one-decision-in-numbers">Published comparison</a> · <a href="planner.js">Price calculation</a> · <a href="planner.test.js">Tests</a>
 </div>
 </section>
 <h3 id="planning" tabindex="-1">How many cases <em>today?</em></h3>
@@ -90,7 +90,7 @@
 <div class="headline" aria-live="polite"><div><span>Optimal order</span><strong id="opt"></strong></div><div><span>Your score</span><strong id="score"></strong></div></div>
 <div id="plot"></div>
 <p class="legend"><b>●</b> Optimal score &nbsp; <span>◆</span> Your score &nbsp; / &nbsp; Regular cases →</p>
-<div class="scroll">
+<div class="scroll" tabindex="0" role="region" aria-label="Regular order costs and scores">
 <table><thead><tr><th>Plan</th><th>Cases</th><th>Mean</th><th>Worst 10%<br>average</th><th>Score</th></tr></thead><tbody id="comparison"></tbody></table>
 </div>
 <p id="trade"></p>
@@ -102,7 +102,7 @@
 <h3>What if the receipt is still pending?</h3>
 <p>Now you know demand. You can rush up to four cases. A pending receipt can mean the shipment is late or the paperwork is late. The buyer must take the same action in both worlds.</p>
 <p id="conditional"></p>
-<div id="signals"></div>
+<div id="signals" tabindex="0" role="region" aria-label="Observable demand, receipt and rush decisions"></div>
 <button id="reveal" aria-expanded="false" aria-controls="settled">Reveal arrivals &amp; costs</button>
 <div id="settled" hidden>
 <div class="scroll" tabindex="0" role="region" aria-label="Outcome ledger for your regular order">
@@ -159,7 +159,7 @@
 
 <p>In the larger ZAAD model, a service frontier asks how much of one product’s demand could be met. The solver can isolate a group of products when no constraint connects it to the others and the rest of the model is feasible. Give every product access to one cash balance and every purchase affects every other product’s budget. That single shared constraint joins the groups. Solving them separately could spend the same cash twice.</p>
 <p>The published 25-product frontier benchmark went from 46.4 to 2.9 seconds with eight groups. A separate stress case with shared cash and supplier-order terms had just one group and took 17.5 seconds both ways. These are recorded solver timings for two different fixtures. The three-product browser experiment above runs a separate finite search. Its counts and local timings cannot reproduce those benchmark durations.</p>
-<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#L194-L240">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
+<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#13-baseline-and-after--the-oracle-alone-3-14">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
 </section>
 <section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>

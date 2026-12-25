@@ -18,6 +18,7 @@ label{display:block;margin:.8rem 0 0;font-size:.96rem}
 output{float:right;color:var(--sky);font-weight:bold}
 input{display:block;width:100%;accent-color:var(--sky);height:32px;margin:0}
 button,summary,input{cursor:pointer}
+summary{min-height:44px;padding-block:.7rem}
 button{font:inherit;font-size:.9rem;background:transparent;border:1px solid #617797;border-radius:6px;padding:.62rem .7rem;color:#f7fbff}
 button:hover,button[aria-pressed=true],#optimal{background:var(--mint);color:var(--night);border-color:var(--mint)}
 #optimal:hover{background:white}

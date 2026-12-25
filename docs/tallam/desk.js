@@ -134,7 +134,12 @@ document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => {
 });
 el("clear").onclick = () => {attempts = []; update();};
 el("intent").onclick = () => {hint = !hint; update();};
-document.addEventListener("change",update);
+// Independent experiments must preserve the student's open approved excerpt.
+el("instructor").addEventListener("change",update);
+el("trace").onchange=()=>{
+  invalidateLink();
+  renderTrace(coursePolicy(course(),Number(el("threshold").value),allowed()));
+};
 
 function setRules(name,approved,threshold=2) {
   document.querySelector('input[value="'+name+'"]').checked=true;

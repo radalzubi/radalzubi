@@ -9,9 +9,9 @@
 <script defer src="replay.js?v=4a80b217d21d057244e0"></script>
 <script defer src="editions.js?v=fee034b429f3ced306d9"></script>
 <script defer src="wait.js?v=684df7605cc67b149199"></script>
-<script defer src="trace.js?v=cf2b81ecc82e0a2f22aa"></script>
-<script defer src="vintage.js?v=f1c934c9c22fb233d870"></script>
-<script defer src="desk.js?v=c97d97c2d1e8763714ba"></script>
+<script defer src="trace.js?v=81e7db7378b36b69905f"></script>
+<script defer src="vintage.js?v=fd494c98aa0ea8a3b142"></script>
+<script defer src="desk.js?v=cbba1d7d6deef61b72b9"></script>
 </head>
 <body>
 <header>
@@ -28,7 +28,7 @@
       <div id="ballot">
         <strong id="compact" aria-live="polite"></strong>
         <div id="prior" hidden></div>
-        <div class="type" id="stage" tabindex="-1"></div>
+        <div class="type" id="stage" tabindex="-1" aria-describedby="number blindDate"></div>
         <div class="decisions"><button id="expand">Expand hiring</button><button id="hold">Hold steady</button></div>
       </div>
       <div id="saved" hidden>
@@ -44,7 +44,7 @@
       <div class="type">Change in jobs · seasonally adjusted</div>
       <p id="blindDate"></p>
       <div class="dates" id="dates"></div>
-      <label class="line" id="dateRow">Known by <input type="date" id="day" min="2015-01-01" max="2025-03-07" required></label>
+      <label class="line" id="dateRow">Known by <input type="date" id="day" aria-describedby="timing" min="2015-01-01" max="2025-03-07" required></label>
       <small id="timing"></small>
     </section>
   </div>

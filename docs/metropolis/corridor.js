@@ -21,11 +21,18 @@ const Corridor=(()=>{
   }
   services.sort((a,b)=>a.departure-b.departure)
   const ids=new Set()
-  const riders=people.map(({id,start,route,exit=0})=>{
+  const diversions=[]
+  const riders=people.map(({id,start,route,exit=0,redirect})=>{
    if(!valid(id)||ids.has(id)||!valid(start)||!valid(exit)||!route.length||
       route.some(leg=>!queues.has(leg.line)||!valid(leg.walk)))throw RangeError('Invalid passenger')
    ids.add(id)
-   return {id,start,route,exit,log:[],wait:0}
+   const rider={id,start,route,exit,log:[],wait:0}
+   if(redirect){
+    if(!valid(redirect.at)||!redirect.route.length||
+       redirect.route.some(leg=>!queues.has(leg.line)||!valid(leg.walk)))throw RangeError('Invalid diversion')
+    diversions.push({rider,departure:redirect.at,route:redirect.route})
+   }
+   return rider
   })
   function append(rider,kind,from,to,line){
    rider.log.push({kind,from,to,line})
@@ -42,7 +49,24 @@ const Corridor=(()=>{
    append(rider,'queue',ready,rider.expired,rider.route[step].line)
   }
   for(const rider of riders)join(rider,0,rider.start)
-  for(const train of services){
+  // A decision can only remove someone currently in the first queue.
+  // Process these decisions before same-second departures. A passenger
+  // already aboard or past their deadline cannot be recalled.
+  function redirect({departure,rider,route}){
+   const queue=queues.get(rider.route[0].line)
+   const i=queue.findIndex(entry=>entry.rider===rider&&entry.step===0)
+   if(i<0)return
+   const {ready}=queue[i]
+   if(departure<ready||departure>ready+limit)return
+   queue.splice(i,1)
+   rider.wait+=departure-ready
+   append(rider,'queue',ready,departure,rider.route[0].line)
+   rider.route=[rider.route[0],...route]
+   join(rider,1,departure)
+  }
+  const calendar=diversions.length?[...diversions,...services].sort((a,b)=>a.departure-b.departure):services
+  for(const train of calendar){
+   if(train.rider){redirect(train);continue}
    const {line,departure,arrival,slots}=train
    const queue=queues.get(line).sort(order)
    // Exactly at the deadline boarding is permitted. Later departures cannot
@@ -105,10 +129,14 @@ const Corridor=(()=>{
  }
  const workers=cohort()
  const pinned=workers.find(r=>r.start>=11*hour+40*60)
- function compare({slots=14,limit=90,person=pinned.id,reopen=noon}={}){
+ function compare({slots=14,limit=90,person=pinned.id,reopen=noon,walkAtNoon=null}={}){
   if(!valid(person)||!workers[person-1]||!valid(reopen))throw RangeError('Unknown trip or closure')
   const run=(normal,switchOne)=>{
    const people=workers.map(r=>{
+    if(!normal&&switchOne&&r.id===person&&walkAtNoon!==null){
+     const redirect={at:noon,route:[{line:'M',walk:walkAtNoon},detour[1]]}
+     return {...r,route:direct,exit:240,redirect}
+    }
     const inClosure=r.start+direct[0].walk<reopen
     const divert=!normal&&(r.id===person?switchOne:inClosure&&r.id%3===0)
     return {...r,route:divert?detour:direct,exit:240}
@@ -147,6 +175,30 @@ const Corridor=(()=>{
   }
   return {changes,services,seconds,earlier,later,saved,failed}
  }
- return {simulate,compare,position,count,workers,pinned,noon,fmt,spillover}
+ // Arrival and departure clocks are observations in the published timetable.
+ // Only the position between stations is interpolated along the track shape.
+ function calls(line,departure){
+  const index=feed.sched[line].findIndex(train=>train[0]===departure)
+  if(index<0)throw RangeError('Unscheduled departure')
+  const last=feed.sched[line][index][1]
+  const offsets=feed.profiles[line][index]
+  return feed.legs[line].map((stop,i,stops)=>{
+   const endpoint=i===0?departure:i===stops.length-1?last:null
+   return {name:feed.stops[stop][0],at:feed.progress[line][i],
+    arrival:endpoint??(departure+offsets[2*i-2]),leave:endpoint??(departure+offsets[2*i-1])}
+  })
+ }
+ function track(stops,time){
+  if(time<stops[0].arrival||time>stops.at(-1).leave)return null
+  for(const [i,stop] of stops.entries()){
+   if(time<stop.arrival){
+    const prev=stops[i-1]
+    const fraction=(time-prev.leave)/(stop.arrival-prev.leave)
+    return {progress:prev.at+fraction*(stop.at-prev.at),next:stop}
+   }
+   if(time<stop.leave||i===stops.length-1)return {progress:stop.at,station:stop}
+  }
+ }
+ return {simulate,compare,position,count,workers,pinned,noon,fmt,spillover,calls,track}
 })()
 if(typeof module!=='undefined')module.exports=Corridor

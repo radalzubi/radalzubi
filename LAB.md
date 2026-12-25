@@ -14,6 +14,12 @@ Trip 854 is 100th in line when the L resumes at 12:02:30. Only 14 residual place
 
 [Assumptions, schedule versions and failures](https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md) · [Differential tests](docs/metropolis/corridor.test.cjs)
 
+### [Decide at noon · v2](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M)
+
+Can you still save time once you’ve reached Bedford? The detour now starts after 13m57s on the platform. Walk 18 minutes to Marcy and the M gets you to your transfer in time to reach work at 12:41:30. Choose **Arrive exactly at departure**, then **Add one second to the walk**. The M leaves without you. The new arrival is 12:53:30, six and a half minutes later than waiting. This is a timetable boundary with synthetic walking times. In real life you’d want a margin.
+
+The clock shows the live position in the simulated queue. Trip 854 is 104th at noon and 100th by the next L departure. Check the ticket for the departure snapshot. Open **Trace 13 changed departures** to see who benefits when you leave. Rider 874 takes your 12:37 place. Ten other riders save 50 minutes combined. The map now stops at intermediate stations for the scheduled dwell, including one minute at Delancey on the 12:19:30 M.
+
 ### Reproduce the ranking
 
 Run the bridge closure from 08:00 to 14:00. Toggle **Also suspend the L** to add the 08:00 to noon closure. **Who gains, who waits?** shows the exact remaining slots on the transit path and which district picks up the most truck waits. Check the two parsed intervals. Compare bus lanes against the shock with no intervention over all 72 hours. The right column reports the modeled change in burden, rounded after subtraction.
@@ -65,6 +71,8 @@ Restore all sources and select **All 550 months · retrospective**. At the stric
 The edition trace links each dated value to a published BLS issue. In the separate walk-forward experiment, 84 months from 2018–2024 contribute completed outcomes. At a 100,000 cutoff with 0.05 hypothetical delay cost, the adaptive rule waits five times and records three disagreements with the third edition. Acting immediately and always waiting each disagree twice. The third release remains revisable.
 
 Only 120 months have scheduled dates. The other 430 support release order only. Calendar scoring excludes undated and immature observations from this comparison. Votes are unsigned and the full archive is bundled locally. [Vintage checks](https://github.com/radalzubi/hindsight/blob/main/LAB.md) · [Original evidence desk and L train](docs/hindsight/casebook.html)
+
+[Try the extended calendar](https://radalzubi.github.io/radalzubi/hindsight/index.html?calendar=v2). In August 2011, the first estimate was zero. A second estimate of +57,000 still falls short. The third clears the threshold at +104,000. The default v1 calendar stays at 360 dated estimates. V2 verifies 540 against 182 archived releases. Both share the same 550-month revision panel. Printed release times do not establish when any particular reader learned the news.
 
 ### [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · pay for 32 of 96?
 
@@ -153,4 +161,4 @@ With Python Playwright and Chromium installed, keep the local server running and
 
 ## Overnight review
 
-Prioritize observed travel and route-choice validation, multi-hour queues and more independent disruption windows. Obtain archived publication dates before assigning calendar meaning to earlier payroll rows. Check the cumulative ledger against split settlements, returns and price changes before extending the single-line workflow. Verify keyboard order, screen readers and physical touch devices separately from browser emulation.
+Validate observed travel and route choice, especially the residual seats in the separate timed corridor. Test more independent disruption windows before generalizing to the citywide model. Obtain archived publication dates before assigning calendar meaning to earlier payroll rows. Check the cumulative ledger against split settlements, returns and price changes before extending the single-line workflow. Verify keyboard order, screen readers and physical touch devices separately from browser emulation.

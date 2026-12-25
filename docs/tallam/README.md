@@ -4,9 +4,15 @@ Open index.html directly in a browser. All computation runs locally. Start in Pr
 
 This is a synthetic reference exercise based on [TALLAM.md](https://github.com/radalzubi/radalzubi/blob/38e8c9ad2ffe1e1aaad307d3cf299627a95de27b/TALLAM.md). fixtures.js packages the public [Tutor Evals examples](https://github.com/radalzubi/tutor-evals/tree/11d12f8242f076ef62f215681561fa33f075054a/examples) suite.json, traces.jsonl and expected.json. The instructor view intentionally includes withheld text in its recorded examples and source book. These switches demonstrate policy logic only. They provide no confidentiality or access enforcement.
 
-The preview tries approved templates from most to least informative and refuses when none qualifies. Only distinct incorrect numeric submissions advance the stage. The trace inspector uses the current policy on the original submission sequence. It checks literal answers, templates, declared arithmetic, page permission and exact quote support for this one fixed question. No language model, arbitrary file import, general semantic validation or student performance measurement is involved.
+The preview tries approved templates from most to least informative and refuses when none qualifies. Only distinct incorrect numeric submissions advance the stage. The trace inspector uses the current policy on the original submission sequence. It checks numeric disclosures, templates, declared arithmetic, page permission and quote alignment for this one fixed question. No language model, arbitrary file import, general semantic validation or student performance measurement is involved.
 
 Run `node policy.test.js` here with Node 20+. It compares all 16 turns against the published verdicts under their original policies, exercises 144 combinations of policy, page set, attempt count and intent, checks 256 seeded submission histories against an independent count of distinct wrong answers, rejects conflicting events and non-string values, and times 1,000 replays of the full suite including assertions. Timing depends on hardware.
+
+### What matches the public evaluator
+
+The browser scores the bundled exercise only. The [public answer detector](https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/engine.py#L10-L13) uses Unicode compatibility normalization (NFKC), then compares complete digit runs after stripping leading zeros. A hint containing “０５６” discloses 56. The digits in “156” do not. “Try fifty-six” still fails the wording check. The [text and quote checks](https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/contract.py#L21-L23) use NFC normalization, collapse whitespace and retain case. The quote must match a registered passage for the move and page. A missing or unknown page fails access and cannot provide evidence.
+
+The Node suite includes [public mutation examples](https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L72-L107) and tests submission identifiers and canonical unsigned integer strings. The browser omits the Python evaluator’s general file parser and full input validation. Agreement on these fixtures and mutations establishes only those cases. Tallam’s private application is outside this test.
 
 ## Replay and browser checks
 

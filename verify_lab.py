@@ -36,6 +36,12 @@ with sync_playwright() as pw:
         assert "rider 874" in page.inner_text("#handoff")
         page.tap("#audit")
         assert page.locator("#exchanges tr").count()==13
+        page.tap("#when")
+        assert "12:41:30" in page.inner_text("#outcome")
+        page.tap("#edge")
+        assert "12:19:30" in page.inner_text("#now")
+        page.tap("#edge")
+        assert "12:53:30" in page.inner_text("#outcome")
         page.tap("#back")
         expect(page.locator("#riverTime")).to_have_value("14")
         visit("")
@@ -78,6 +84,14 @@ with sync_playwright() as pw:
         assert page.locator("#grid i").count()==550
         page.tap("#ledger summary")
         expect(page.locator("#rows tr")).to_have_count(550)
+        page.tap("#changeCalendar")
+        page.wait_for_url("**/index.html?calendar=v2")
+        expect(page.locator("#number")).to_have_text("0")
+        expect(page.locator("#blindDate a")).to_have_text("USDL-11-1277")
+        page.tap("#hold")
+        expect(page.locator("#number")).to_have_text("+57,000")
+        page.locator("#hold").press("Enter")
+        expect(page.locator("#number")).to_have_text("+104,000")
         visit("imprint")
         assert page.locator("#matrix span").count()==42
         assert "32 kept" in page.text_content("#counts")

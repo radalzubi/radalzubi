@@ -35,3 +35,5 @@ jobs:
           trap 'kill "$!"' EXIT
           curl --retry 5 --retry-connrefused --fail -sS -o /dev/null http://127.0.0.1:8235/
           "$RUNNER_TEMP/browser/bin/python" verify_lab.py
+          "$RUNNER_TEMP/browser/bin/python" docs/tallam/check_student.py
+          "$RUNNER_TEMP/browser/bin/python" docs/zaad/check_exhibits.py

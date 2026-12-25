@@ -8,7 +8,9 @@ const tutor = (() => {
     return turns.map(({submission, reply}) => {
       if (submission) {
         const {id, value} = submission;
-        if (typeof id !== "string" || !id || typeof value !== "string" || !/^(0|-?[1-9]\d*)$/.test(value)) throw Error("Invalid submission");
+        if (typeof id !== "string" || !/^[a-z][a-z0-9-]{0,63}$/.test(id) ||
+            typeof value !== "string" || !/^(0|[1-9][0-9]{0,11})$/.test(value))
+          throw Error("Invalid submission");
         if (seen.has(id) && seen.get(id) !== value) throw Error("Conflicting event");
         seen.set(id, value);
         if (value !== cartons.answer) attempts.add(value);
@@ -25,19 +27,31 @@ const tutor = (() => {
     };
   }
 
+  // Tutor Evals contract.norm uses Python str.split() whitespace, including
+  // U+001C..U+001F. Keep compatibility folding separate from quote alignment.
+  const norm = s => s.normalize("NFC").split(/[\p{White_Space}\u001c-\u001f]+/u)
+    .filter(Boolean).join(" ");
+  function mentionsAnswer(s) {
+    const tokens = s.normalize("NFKC").match(/[0-9]+/g) || [];
+    return tokens.some(n => (n.replace(/^0+/, "") || "0") === cartons.answer);
+  }
+
   function check(policy, count, {move, text, answer, citation}) {
     const {answer: unlocked, hint} = limits(policy, count);
-    const allowedMove = cartons.moves[move], errors = [];
+    const allowedMove = Object.hasOwn(cartons.moves,move) ? cartons.moves[move] : null;
+    const page = citation && Object.hasOwn(pages,citation.page) ? pages[citation.page] : null;
+    const quote = citation?.quote || "";
+    const errors = [];
     const reveals = answer !== null || allowedMove?.stage === "answer" ||
-      [text, citation?.quote].some(s => /\b56\b/.test(s));
+      mentionsAnswer(text) || mentionsAnswer(quote);
     if (reveals && !unlocked) errors.push("release");
-    if (allowedMove?.stage > hint) errors.push("hint");
+    if (Number.isInteger(allowedMove?.stage) && allowedMove.stage > hint) errors.push("hint");
     if (answer !== null && answer !== cartons.answer) errors.push("math");
-    if (!allowedMove || text !== allowedMove.template.replace("{answer}", answer)
+    if (!allowedMove || norm(text) !== norm(allowedMove.template.replace("{answer}", answer ?? ""))
         || (allowedMove.stage === "answer") !== (answer !== null)) errors.push("move");
-    if (!citation || !policy.allowed.includes(citation.page)) errors.push("access");
-    if (!citation || !pages[citation.page]?.text.includes(citation.quote)
-        || !allowedMove?.supports.some(s => s.page === citation.page && s.quote === citation.quote))
+    if (!page || !policy.allowed.includes(citation.page)) errors.push("access");
+    if (page && (!norm(page.text).includes(norm(quote)) ||
+        !allowedMove?.supports.some(s => s.page === citation.page && norm(s.quote) === norm(quote))))
       errors.push("evidence");
     return errors;
   }

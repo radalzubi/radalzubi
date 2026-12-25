@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trial · Release control</title>
 <link rel="stylesheet" href="trial.css?v=b422aaba4813aab8e099"><link rel="stylesheet" href="race.css?v=e4b8d154094a47bab8c1">
-<script defer src="workflow.js?v=98e5e86b4e06e9c4f84e"></script><script defer src="receipt.js?v=8aba50715ee6ed82e1b2"></script><script defer src="race.js?v=90da2ae5892c4fec5502"></script>
-<script defer src="replay.js?v=27927e0be02d46dda355"></script><script defer src="data.js?v=3d19af52741796c91056"></script><script defer src="crash.js?v=dcf660004ef468a1b2d5"></script><script defer src="delivery.js?v=7a8c727d3262dce2d93a"></script><script defer src="recovery.js?v=d6ae40a5d31b3d01bace"></script><script defer src="challenge.js?v=095ded55af85dbdab75b"></script><script defer src="trial.js?v=c5d9e19f4de4653eac45"></script>
+<script defer src="workflow.js?v=98e5e86b4e06e9c4f84e"></script><script defer src="specificity.js?v=2402d2f105fa6d85605e"></script><script defer src="receipt.js?v=8aba50715ee6ed82e1b2"></script><script defer src="race.js?v=90da2ae5892c4fec5502"></script>
+<script defer src="replay.js?v=27927e0be02d46dda355"></script><script defer src="data.js?v=3d19af52741796c91056"></script><script defer src="crash.js?v=dcf660004ef468a1b2d5"></script><script defer src="delivery.js?v=7a8c727d3262dce2d93a"></script><script defer src="recovery.js?v=d6ae40a5d31b3d01bace"></script><script defer src="challenge.js?v=095ded55af85dbdab75b"></script><script defer src="trial.js?v=4926c899777ac588a868"></script>
 </head><body>
 <header><strong>◫ Trial</strong><nav><a href="../index.html">All labs</a><a id="teach" href="../imprint/index.html">Teach in Imprint</a> <a href="https://rad-alzubi.snugcactus.chatgpt.site/trial/">Original replay</a> <a href="https://github.com/radalzubi/trial/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/trial/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
@@ -48,13 +48,13 @@
 <div class="toolbar"><label>Check <select id="scope"><option value="north">North</option><option value="south">South</option></select></label>
 <span id="scopeNote"></span></div>
 <div role="status"><h3 id="failure"></h3><p id="reason"></p>
-<div id="repairRows"></div><p id="delta"></p></div>
+<div id="repairRows"></div><p id="delta"></p><p id="specificity"></p></div>
 <button id="recheck">Test a scoped fix</button>
 <button id="watch">Inspect original bill ↓</button>
 <p id="returnLesson" hidden><a id="reteach">Revise these answers in Imprint →</a></p>
 <details><summary>What does the test protect?</summary>
 <p>We check your supplied rule first on its customer, then simulate transfer if it passes. Cases follow file order. North requires the order and net receipt. South allows early billing up to the order. Both use zero allowance. This fixed benchmark supplies the proposed change before scoring. Only the selected row changes. The same training matches are excluded on both sides. Costs use the controls below. Policy previews, abstention and rollback in the comparison below are separate. Nothing edits the file, grants access or changes the worker.</p>
-<a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/lab/challenge.js">Paired comparison</a> · <a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/test_challenge.py">Independent checks</a></details>
+<a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/lab/challenge.js">Paired comparison</a> · <a href="https://github.com/radalzubi/trial/blob/c180a261ab1aff107528085db4d85713b344bb6c/test_challenge.py">Independent checks</a> · <a href="https://github.com/radalzubi/trial/blob/50213de85ab72963acf6ba34159e4c4e2241409d/lab/specificity.js#L37-L73">Shortest check</a> · <a href="https://github.com/radalzubi/trial/blob/50213de85ab72963acf6ba34159e4c4e2241409d/test_specificity.py#L58-L111">Minimality tests</a></details>
 </div></section>
 <div class="controls"><label>Against order-only <select id="policy">
 <option value="actual">As supplied</option><option value="receipt">Require receipts · 0</option><option value="order">Order only · 0</option>

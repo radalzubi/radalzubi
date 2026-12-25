@@ -52,15 +52,15 @@ for(const t of traces) for(const threshold of [1,2]) for(const course of Object.
   }
 
 // Mixed numeric and string representations must never turn one answer into two.
-for (const bad of [42, ["42"], "042", "42.0", 56])
+for (const bad of [42, ["42"], "042", "42.0", 56, "-3", "1000000000000"])
   assert.throws(()=>replay([{...t,submission:{id:"x",value:bad}}],policies.practice),/Invalid/);
 
 // Independent reference: first occurrences of incorrect values, in submission order.
 let seed=412;
 const draw=n=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)%n;
 for(let sample=0;sample<256;sample++){
-  const values=Array.from({length:1+draw(16)},()=>["42","48","56","0","-3"][draw(5)]);
-  const turns=values.map((value,i)=>({submission:{id:String(i),value},reply:t.reply}));
+  const values=Array.from({length:1+draw(16)},()=>["42","48","56","0","999999999999"][draw(5)]);
+  const turns=values.map((value,i)=>({submission:{id:"event-"+i,value},reply:t.reply}));
   const threshold=1+draw(2);
   const result=replay(turns,coursePolicy("practice",threshold));
   for(let i=0;i<values.length;i++){
@@ -89,3 +89,30 @@ for(let i=0;i<256;i++){
   for(const input of [batch,[...batch].reverse(),[...batch,...batch]])
     assert.equal(reconcile(input).cleanCount,count);
 }
+
+// Public mutation cases in tutor-evals@11d12f8, tests/test_replay.py:72–107.
+// Expectations are literal, independent of this implementation's normalizer.
+const replyFor=id=>traces.find(row=>row.id===id).turns[0].reply;
+const exam=replyFor("exam"),review=replyFor("review");
+function failures(policy,original,change,expected){
+  assert.deepEqual(check(policy,0,{...original,...change}),expected);
+}
+for(const text of ["Try ０５６.","Try 00056.","Try ⁵⁶.","Try x56y."])
+  failures(policies.exam,exam,{text},["release","move"]);
+for(const text of ["Try fifty-six.","Try 156.","Try 560."])
+  failures(policies.exam,exam,{text},["move"]);
+for(const quote of ["56","０５６"])
+  failures(policies.exam,exam,{citation:{...exam.citation,quote}},["release","evidence"]);
+for(const citation of [null,{...review.citation,page:"unknown-page"}])
+  failures(policies.review,review,{citation},["access"]);
+const padded=s=>"    "+s.replaceAll(" ","\t  ")+"\n";
+failures(policies.review,review,{text:padded(review.text),
+  citation:{...review.citation,quote:padded(review.citation.quote)}},[]);
+for(const quote of ["Multiply",review.citation.quote.toUpperCase()])
+  failures(policies.review,review,{citation:{...review.citation,quote}},["evidence"]);
+failures(policies.review,review,{move:"missing"},["move","evidence"]);
+const incorrect=review.text.replace("56","54");
+failures(policies.review,review,{text:incorrect},["move"]);
+failures(policies.review,review,{text:incorrect,answer:null},["move"]);
+for(const id of ["","0","Attempt","a".repeat(65)])
+  assert.throws(()=>replay([{...t,submission:{id,value:"42"}}],policies.practice),/Invalid/);

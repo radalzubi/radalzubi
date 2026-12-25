@@ -5,7 +5,7 @@
 <title>Tallam · The instructor’s notebook</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css?v=a6e39cb12494768e09d9">
-<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=208283672f54096b6eb9"></script><script defer src="desk.js?v=59bd4bbca079888df677"></script>
+<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=4e553c756e817d4dc157"></script><script defer src="desk.js?v=59bd4bbca079888df677"></script>
 </head>
 <body>
 <header><a href="../index.html">← Lab</a><strong>Tallam</strong><span>Synthetic classroom</span></header>
@@ -48,12 +48,12 @@
 </article>
 </div>
 <section class="audit" aria-labelledby="orderTitle">
-<p class="caption">Conflict lab v1 · synthetic batch</p>
+<p class="caption">Conflict lab v1 · synthetic batch analogy</p>
 <h2 id="orderTitle">Should a retry unlock the answer?</h2>
 <p>Practice needs two distinct wrong answers. Attempt A says 42. Three copies of attempt B say 42, 48 and 48. One record arrived twice. Which version would you trust?</p>
 <button id="auditOrder" aria-controls="batch" aria-expanded="false">Test all 24 arrival orders</button>
 <div id="batch" hidden>
-<p>I changed Tallam to exclude conflicting student records. This miniature applies the same idea to attempt IDs under the original two-try Practice rule, independently of your settings above.</p>
+<p>I changed Tallam to exclude conflicting student records from recommendations. Here the conflict is between copies of an attempt. We check the complete batch before applying the two-try Practice rule. The separate <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L118-L121">Tutor Evals replay rejects a conflicting ID</a> outright.</p>
 <label for="repair">Source correction for B</label>
 <select id="repair"><option value="conflict">Keep the conflict</option><option value="42">Confirm 42</option><option value="48">Confirm 48</option></select>
 <div class="orderRows" id="orderPlot" aria-hidden="true"></div>
@@ -91,5 +91,5 @@
 <section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>
 <footer>Local template replay · No student data, AI calls or learning claims.
-<nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/engine.py#L20-L122">Tutor Evals engine</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L32-L97">Replay tests</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
+<nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/engine.py#L10-L122">Tutor Evals engine</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L32-L97">Replay tests</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
 </body></html>

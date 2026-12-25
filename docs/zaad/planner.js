@@ -79,6 +79,91 @@ const planner = (() => {
     const baseline=curve[Math.min(16,Math.max(0,Math.ceil((p.demand-12-(1-p.late)*48)/12-1e-12)))];
     return {curve,best,baseline};
   }
-  return {defaults,scenarios,settle,plan};
+  // Frozen review exercise. Change exactly one observable action in the public plan.
+  function review(r) {
+    const {best}=plan(defaults);
+    const decision=o=>o.demand===123 && o.signal==="Pending";
+    const outcomes=best.outcomes.map(o=>decision(o)?settle(defaults,o,best.q,r):o);
+    const pending=outcomes.filter(decision);
+    const probability=pending.reduce((sum,o)=>sum+o.prob,0);
+    const doors=pending.map(o=>({...o,given:o.prob/probability}));
+    const conditional=doors.reduce((sum,o)=>sum+o.given*o.total,0);
+    const mean=outcomes.reduce((sum,o)=>sum+o.prob*o.total,0);
+    let mass=.1, tail=0;
+    for(const o of [...outcomes].sort((a,b)=>b.total-a.total)) {
+      const piece=Math.min(mass,o.prob);
+      tail+=10*piece*o.total;
+      mass-=piece;
+    }
+    return {r,doors,probability,conditional,mean,tail,score:(mean+tail)/2};
+  }
+
+  // Column connectivity depends only on nonzero terms in each built row.
+  function components(rows,n) {
+    const labels=Array.from({length:n},(_,i)=>i);
+    const edges=[];
+    rows.forEach(({coeff},row)=>{
+      if (coeff.length!==n || !coeff.every(Number.isFinite)) throw RangeError("Bad coefficient row");
+      const cols=coeff.flatMap((v,i)=>v?[i]:[]);
+      for(const column of cols){
+        edges.push({row,column});
+        const old=labels[column], target=labels[cols[0]];
+        if(old!==target) for(let k=0;k<n;k++) if(labels[k]===old) labels[k]=target;
+      }
+    });
+    const roots=[...new Set(labels)];
+    return {labels:labels.map(k=>roots.indexOf(k)),edges,count:roots.length};
+  }
+
+  // Synthetic one-period reduction of the public three-product cash test.
+  // Per SKU, 100 demanded, 10 open, 30 units per lot. p + u = 3 lots.
+  function matrix(budget) {
+    if(budget!==null && (!Number.isInteger(budget)||budget<0)) throw RangeError("Bad cash limit");
+    const rows=["A","B","C"].map((label,i)=>({
+      label, coeff:Array.from({length:6},(_,k)=>Number(Math.floor(k/2)===i)), op:"=", rhs:3
+    }));
+    if(budget!==null) rows.push({label:"Cash",coeff:[150,75,150,75,150,75],op:"≤",rhs:budget});
+    return rows;
+  }
+
+  function enumerateMatrix(rows) {
+    const plans=[];
+    // Every purchase and shortage variable is an integer in [0,3].
+    for(let code=0;code<4096;code++){
+      const x=Array.from({length:6},(_,i)=>(code>>(2*i))&3);
+      const ok=rows.every(({coeff,op,rhs})=>{
+        const lhs=coeff.reduce((s,v,i)=>s+v*x[i],0);
+        return op==="="?lhs===rhs:lhs<=rhs;
+      });
+      if(ok) plans.push([x[0],x[2],x[4]].join(""));
+    }
+    return plans.sort();
+  }
+
+  // Independent check directly in units, using neither matrix coefficients nor graph labels.
+  function enumeratePurchases(budget) {
+    const plans=[];
+    for(let a=0;a<=3;a++) for(let b=0;b<=3;b++) for(let c=0;c<=3;c++){
+      const lots=[a,b,c];
+      const bought=30*(a+b+c);
+      const short=3*100-3*10-bought;
+      const cost=5*bought+2.50*short;
+      if(budget===null || cost<=budget)
+        plans.push({key:lots.join(""),cost,served:lots.map(v=>10+30*v),total:30+bought});
+    }
+    return plans;
+  }
+
+  function frontier(budget) {
+    const rows=matrix(budget);
+    const plans=enumeratePurchases(budget);
+    const keys=enumerateMatrix(rows);
+    if(keys.length!==plans.length || keys.some((key,i)=>plans[i].key!==key))
+      throw Error("Feasible sets disagree");
+    const maxima=plans.length?[0,1,2].map(i=>Math.max(...plans.map(p=>p.served[i]))):null;
+    const joint=plans.length?Math.max(...plans.map(p=>p.total)):null;
+    return {rows,plans,maxima,joint,...components(rows,6)};
+  }
+  return {defaults,scenarios,settle,plan,review,components,matrix,enumerateMatrix,enumeratePurchases,frontier};
 })();
 if(typeof module!=="undefined") module.exports=planner;

@@ -1,6 +1,7 @@
 """Check a served package end-to-end. Optional URL points to the hosted root."""
+import json
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from urllib.parse import urljoin
 
 base = os.getenv("URL", "http://127.0.0.1:8235/")
@@ -25,8 +26,19 @@ with sync_playwright() as pw:
         visit("metropolis")
         assert "302 → 103 → 101" in page.inner_text("#route")
         assert "6.3 mph" in page.text_content("#bus")
+        assert page.locator("#district option").count()==59
         page.tap("#flip")
-        assert "95%" in page.inner_text("#flipped")
+        expect(page.locator("#flipped")).to_contain_text("No switch", timeout=30000)
+        page.locator("#hour").press("End")
+        assert page.input_value("#hour")=="71"
+        page.select_option("#district","105")
+        assert "trips served" in page.inner_text("#local")
+        page.tap("#challenge")
+        assert "2.15" in page.inner_text("#ranking")
+        physical_flow = page.inner_text("#local")
+        page.locator("#penalty").press("End")
+        assert physical_flow == page.inner_text("#local")
+        assert "add" in page.inner_text("#ranking")
         page.fill("#scenario","50,000 jobs in Midtown and close JFK")
         page.locator("#run").press("Enter")
         assert "105" in page.inner_text("#parsed") and "Unsupported" in page.inner_text("#parsed")
@@ -41,28 +53,103 @@ with sync_playwright() as pw:
         page.tap("#boundary")
         assert page.input_value("#threshold")=="159000"
         assert "Hold" in page.inner_text("#decision")
+        page.tap("#restore")
+        assert "+78,000" in page.inner_text("#number")
+        page.select_option("#scope","full")
+        assert page.locator("#grid i").count()==550
+        page.tap("#ledger summary")
+        expect(page.locator("#rows tr")).to_have_count(550)
         visit("imprint")
+        assert page.locator("#matrix span").count()==42
+        assert "32 kept" in page.text_content("#counts")
+        page.locator("#pallet").press("ArrowUp")
+        assert "33 kept" in page.text_content("#counts")
+        page.locator("#pallet").press("ArrowDown")
         page.fill("#tolerance","4")
         page.get_by_role("button",name="Pay now").tap()
         page.get_by_role("button",name="Hold",exact=True).tap()
-        assert "5 of 42" in page.inner_text("#rule")
+        assert "5 of 42" in page.inner_text("#space")
+        assert "Net receipts +0 through +4" in page.inner_text("#space")
+        assert "Add 4 units" in page.inner_text("#rule")
+        assert page.locator("#matrix .out").count()==37
+        page.get_by_role("button", name="Contradict answer 2").tap()
+        assert "No supported policy" in page.inner_text("#conflict")
+        assert page.is_hidden("#probe")
+        page.tap("#undo")
+        page.get_by_role("button", name="Use saved answers").tap()
+        page.get_by_role("button", name="Price changed").tap()
+        assert "REVIEW" in page.inner_text("#result")
+        page.get_by_role("button", name="At limit", exact=True).tap()
+        assert "CLEAR" in page.inner_text("#result")
+        page.tap("#flip")
+        assert "HOLD" in page.inner_text("#result")
+        workflow = json.loads(page.text_content("#json"))
+        assert workflow["schema"]=="workflow.v2" and workflow["tolerance"]==4
+        assert workflow["policy"]=="three_way" and len(workflow["examples"])==2
         page.tap("#approve")
         page.tap("#send")
         page.wait_for_selector("#cohorts button")
         assert "net receipts +4" in page.inner_text("#source")
+        assert json.loads(page.text_content("#json"))==workflow
+        assert "net receipts +4" in page.inner_text("#workerCase")
+        page.tap("#openWorker")
+        stored = None
+        for button, phase in (("kill", "lost"), ("retryChanged", "blocked"),
+                              ("retryForeign", "denied"), ("retrySame", "deduplicated")):
+            page.tap("#"+button)
+            expect(page.locator("#ledger")).to_have_attribute("data-phase", phase)
+            assert "Live Web Worker" in page.text_content("#execution")
+            assert page.text_content("#writeCount")=="1 write"
+            effects = json.loads(page.text_content("#effects"))
+            if phase=="lost":
+                stored = effects["stored"]
+                assert stored["tenant"]==workflow["tenant"]
+            assert effects["stored"]==stored
+            assert (effects["lastAttempt"]==stored)==(phase in ("lost","deduplicated"))
         page.tap("#small")
         assert "42 → hold" in page.inner_text("#limits")
         visit("trial")
         page.tap("#find")
         assert "south" in page.inner_text("#trace")
+        before = page.inner_text("#summary")
+        page.fill("#hold","22")
+        assert before != page.inner_text("#summary")
+        page.tap("#guard")
+        assert page.locator("#cohorts button.review").count()>0
         page.tap("#rollback")
         assert "rolled back" in page.inner_text("#summary")
+        assert not page.is_checked("#guard")
+        assert page.locator("#cohorts button.review").count()==0
+        page.tap("#undoRollback")
+        assert page.is_checked("#guard")
+        page.tap(".experiments summary")
+        for expected in ["SQLite recorded", "dropped after commit", "Found CLEAR", "no second write"]:
+            page.tap("#next")
+            assert expected in page.inner_text("#log")
+        page.tap("#isolate")
+        assert "Denied" in page.inner_text("#log")
         visit("tallam")
         page.tap('[data-try="42"]')
         assert "Hint 2" in page.text_content("#stage")
         page.tap('[data-try="48"]')
         assert "56" in page.inner_text("#response")
+        page.tap('[value="rates-5"]')
+        assert "56" not in page.locator("#student").aria_snapshot()
+        assert "Hint 2" in page.text_content("#stage")
+        page.tap("#compare")
+        assert page.locator("#results tr").count()==12
+        assert page.locator("#results .changed").count()==2
+        assert "3 → 5" in page.inner_text("#summary")
         visit("zaad")
+        assert "48 arrived" not in page.locator("#floor").aria_snapshot()
+        page.tap("#lock")
+        assert "45 left" in page.inner_text("#bayLabels")
+        assert "3 short" in page.inner_text("#bayLabels")
+        assert "$300.98" in page.inner_text("#matched")
+        assert page.locator("#graph .edge").count()==6
+        page.tap("#cashSwitch")
+        assert page.locator("#graph .edge").count()==12
+        assert "10 feasible plans" in page.text_content("#counts")
         assert page.locator("#ledger tr").count()==0
         page.tap('[data-cases="7"]')
         assert page.inner_text("#score")=="$300.98"

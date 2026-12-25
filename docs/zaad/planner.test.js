@@ -54,3 +54,49 @@ for(const risk of [0,.2,.5,1]) for(const late of [0,.3,.7,1]) for(const confirma
   assert.ok(plan({...p,confirmation:1}).best.score<=solution.best.score+1e-7);
 }
 console.timeEnd("64 settings × 17 initial orders");
+
+// Pinned Commitment Lab example, high demand and pending receipt.
+const {review,frontier,components,matrix,enumerateMatrix}=require("./planner");
+const reference=review(2);
+near(reference.probability,.145);
+near(reference.score,300.9795);
+near(reference.conditional,(.07*348+.075*339)/.145);
+near(reference.doors[0].given,.28/.58);
+near(reference.doors[1].given,.30/.58);
+assert.deepEqual(reference.doors.map(d=>[d.q,d.r,d.inbound,d.net,d.total]),
+  [[7,2,48,45,348],[7,2,0,-3,339]]);
+assert.deepEqual(review(1).doors.map(d=>[d.net,d.total]),[[33,287.4],[-15,396]]);
+for(let r=0;r<=4;r++){
+  const run=review(r);
+  assert.ok(run.score>=reference.score-1e-8);
+  assert.ok(run.doors.every(d=>d.r===r&&d.demand===123&&d.signal==="Pending"&&d.q===7));
+  near(run.doors[0].given+run.doors[1].given,1);
+}
+for(const r of [-1,.5,5]) assert.throws(()=>review(r),RangeError);
+
+// Public partition example from test_zaad_frontier.py, lines 214–227.
+const publicRows=[[1,2,0,0],[0,0,1,0],[0,0,1,-1],[0,0,0,0]].map(coeff=>({coeff}));
+const split=components(publicRows,4);
+assert.deepEqual(split.labels,[0,0,1,1]);
+assert.equal(split.edges.length,5);
+assert.equal(components([...publicRows,{coeff:[0,1,0,1]}],4).count,1);
+assert.deepEqual(components(publicRows.slice().reverse(),4).labels,split.labels);
+assert.throws(()=>components([{coeff:[0,NaN]}],2),RangeError);
+assert.throws(()=>matrix(-1),RangeError);
+const free=frontier(null), tight=frontier(825);
+assert.equal(free.count,3);
+assert.equal(free.plans.length,64);
+assert.deepEqual(free.maxima,[100,100,100]);
+assert.equal(free.joint,300);
+assert.equal(tight.count,1);
+assert.equal(tight.plans.length,10);
+assert.deepEqual(tight.maxima,[70,70,70]);
+assert.equal(tight.joint,90);
+assert.equal(frontier(600).joint,null);
+assert.deepEqual(frontier(1350).plans,free.plans);
+assert.equal(frontier(1350).count,1);
+assert.deepEqual(enumerateMatrix(matrix(825).reverse()),tight.plans.map(p=>p.key));
+for (let limit=600;limit<=1350;limit+=75){
+  const {plans}=frontier(limit);
+  assert.deepEqual(plans,free.plans.filter(p=>p.cost<=limit));
+}

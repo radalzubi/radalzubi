@@ -36,6 +36,38 @@ with sync_playwright() as p:
                 page.tap('[value=rates-4]')
                 assert 'Refusal' in page.text_content('#stage')
             else:
+                assert page.locator("#floor [data-rush][aria-pressed=true]").inner_text()=="2"
+                assert page.locator("#bayLabels").inner_text().count("Receipt pending")==2
+                assert not page.locator("#matched tr").count()
+                assert "48 arrived" not in page.locator("#floor").aria_snapshot()
+                page.locator("#lock").press("Enter")
+                assert page.locator("#floor [data-rush]:disabled").count()==5
+                for text in ("48 arrived","45 left","$348.00","48.28%","0 arrived","3 short","$339.00","51.72%"):
+                    assert text in page.inner_text("#bayLabels"),text
+                assert "15 short" in page.inner_text("#matched")
+                page.select_option("#other","3")
+                assert "$408.60" in page.inner_text("#matched")
+                page.tap("#lock")
+                assert "48 arrived" not in page.locator("#floor").aria_snapshot()
+                assert not page.locator("#matched tr").count()
+                page.tap("[data-rush='1']")
+                page.tap("#lock")
+                assert "$396.00" in page.inner_text("#bayLabels")
+                assert "45 left" in page.inner_text("#matched")
+                assert page.locator("#graph .edge").count()==6
+                assert "3 connected" in page.inner_text("#counts")
+                page.tap("#cashSwitch")
+                assert page.locator("#graph .edge").count()==12
+                assert "1 connected" in page.inner_text("#counts")
+                assert "90 of 300" in page.inner_text("#finding")
+                assert page.locator("#plans tr").count()==10
+                page.locator("#limit").press("Home")
+                assert "Infeasible" in page.inner_text("#finding")
+                page.locator("#limit").press("End")
+                assert "300 of 300" in page.inner_text("#finding")
+                assert page.locator("#plans tr").count()==64
+                assert not page.evaluate("document.getAnimations().length")
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.tap('#optimal')
                 assert page.inner_text('#score') == '$300.98'
                 page.locator('#cases').press('ArrowRight')
@@ -69,6 +101,9 @@ with sync_playwright() as p:
                 if name == 'zaad':
                     assert '$348.00' in page.inner_text('#bill')
                     assert page.inner_text('#score') == '$300.98'
+                    assert page.locator("#plans tr").count()==64
+                    assert "$396.00" in page.inner_text("#bayLabels")
+                    assert "45 left" in page.inner_text("#matched")
                     page.tap('#reveal')
                     assert page.locator('#ledger tr').count() == 0
                 else:

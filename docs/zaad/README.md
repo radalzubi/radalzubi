@@ -25,3 +25,19 @@ Select five or seven cases. Compare mean-only, equal-weight and tail-only scorin
 From the profile root, run `python docs/zaad/check_exhibits.py` with Python Playwright and Chromium at /usr/bin/chromium or set CHROMIUM to its path. The script checks both exhibits at 320, 390, 1024 and 1440 CSS pixels, including offline interaction after load, touch, keyboard, reduced motion and replay restoration.
 
 At those widths a Chromium 156 run against profile commit 00c5edf recorded median synchronous updates of 6.75, 10.30, 7.30 and 7.30 ms. With replay and the new aggregated pre-reveal state the same test measured 5.30, 4.70, 4.15 and 6.90 ms. The test alternates risk weights 0.45 and 0.50 for five warmups and 30 measurements including layout. Rendered rows differ between versions. These local measurements exclude paint and are sensitive to machine load. The separate frontier timings in the exhibit come directly from HarvestMind’s published benchmark.
+
+## Receiving floor
+
+The two doors are possible outcomes of one pending receipt. This opening exercise fixes the [public example](https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L111-L140) at 123 units of demand and seven regular cases. The rush decision applies to both worlds before either cargo or outcome amounts appear. The editable planner below is independent.
+
+The unconditional probabilities of pending, high-demand branches are 0.07 and 0.075. Conditional on that information, the probabilities become 0.07 / 0.145 and 0.075 / 0.145. With two rush cases the stock available before this inbound shipment is 12 + 7 × 12 + 2 × 12 = 120. Receiving 48 gives 45 left over and a $348 modeled bill. Receiving zero leaves 3 short and a $339 bill. The alternative reprices just this information set and recomputes the full nine-outcome mean and worst-tenth average with the other seven outcomes held fixed.
+
+## Shared cash
+
+This synthetic one-period illustration takes three products, opening stock of 10 each and demand of 100 each from [the public cash test](https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96). It uses the fixture’s [$5 price and 50% shortage penalty](https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49). The 30-unit lots and budget slider are exhibit choices. The full public model includes multiple periods, credit, delivery timing and other constraints omitted here.
+
+For each product i, Pᵢ + Uᵢ = 3. Each Pᵢ and Uᵢ is an integer in [0,3]. With cash enabled, 150 ΣPᵢ + 75 ΣUᵢ ≤ budget. Every nonzero entry creates one link from its row to its column. The display derives connected components from these entries. A generous cash row can connect all products even when it excludes no feasible plans. The Node tests also replay the [public four-column partition fixture](https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L214-L227) with a negative coefficient and an empty row.
+
+The matrix search checks all 4⁶ vectors. The independent check tries 4³ purchase combinations and prices unmet units directly. Both must return exactly the same sorted purchase vectors. With no cash row there are 64 feasible plans. With $825 there are 10. Each service can individually reach 70%, while the best joint plan serves 90 of 300. At $600 no plan can cover even the $675 minimum penalty. This deliberately tiny check measures no production speedup.
+
+The browser test locks and resets the doors, verifies both conditional probabilities, checks alternative prices, toggles the actual graph from 6 to 12 links, tests infeasibility and verifies URL restoration for all three experiments. Animations respect reduced motion.

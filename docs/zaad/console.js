@@ -89,6 +89,7 @@ function render(){
   inspect(inspected<0?rows.length-1:inspected,rows);
 }
 function inspect(i,rows){
+  clearShare();
   inspected=i;
   document.querySelectorAll("[data-row]").forEach((btn,index)=>{
     btn.setAttribute("aria-pressed",String(i===index));
@@ -114,11 +115,205 @@ for(const button of document.querySelectorAll("[data-risk]")) button.onclick=()=
   params.risk=Number(button.dataset.risk);
   update();
 };
+// The two-door exercise always uses the pinned public fixture. Neither the editable
+// optimization nor its revealed outcomes can influence this single rush action.
+let rush=2, locked=false, alternative=1, sharedCash=false;
+function clearShare(){
+  el("url").hidden=true;
+  el("status").textContent="";
+}
+function warehouse(){
+  // Only add the cargo behind the shutters after the decision is locked.
+  const doors=[0,1].map(i=>{
+    const cargo=locked && i===0 ?
+      '<use href="#pallet" x="55" y="227"/><use href="#box" x="61" y="163"/><use href="#box" x="135" y="163"/><use href="#box" x="61" y="96"/><use href="#box" x="135" y="96"/>' : "";
+    return `<g transform="translate(${40+340*i},0)">
+      <rect x="-15" y="38" width="296" height="226" fill="#293e53"/>
+      <rect x="-7" y="48" width="280" height="213" fill="#0b1724"/>
+      <path d="M0 54h266v198H0Z" fill="url(#interior)"/>
+      <path d="M0 54l45 44v106L0 252ZM266 54l-45 44v106l45 48Z" fill="#102236"/>
+      <path d="M0 252l45-48h176l45 48Z" fill="#223249"/>
+      ${cargo}
+      <g clip-path="url(#frame)">
+        <g class="shutter ${locked?"up":""}">
+          <rect x="0" y="54" width="266" height="198" fill="url(#metal)"/>
+          <path d="M12 54h36v198H12ZM218 54h36v198h-36Z" fill="#08131f" opacity=".15"/>
+          <path d="M0 246h266" stroke="#0b1a2c" stroke-width="12"/>
+          <text x="133" y="184" fill="#b4c8d8" font-size="91" font-weight="800" text-anchor="middle">0${i+1}</text>
+        </g>
+      </g>
+      <rect x="-16" y="34" width="298" height="22" fill="#152539"/>
+      <rect x="62" y="29" width="142" height="6" rx="3" fill="#e6faff"/>
+      <rect x="-17" y="204" width="14" height="51" fill="url(#hazard)"/>
+      <rect x="269" y="204" width="14" height="51" fill="url(#hazard)"/>
+      <rect x="112" y="43" width="42" height="8" rx="3" fill="${!locked?"#ffbf59":i?"#f98f74":"#c9ff65"}"/>
+      <path d="M5 260l-32 95M261 260l32 95" stroke="#69839b" stroke-width="3"/>
+      <path d="M8 268h250" stroke="#edc265" stroke-width="5" stroke-dasharray="22 8"/>
+      <path d="M115 292l18-8 18 8M115 301l18-8 18 8" stroke="#597289" stroke-width="4" fill="none"/>
+      <text x="133" y="338" font-size="22" letter-spacing="4" text-anchor="middle" fill="#bdcde1">BAY 0${i+1}</text>
+    </g>`;
+  }).join("");
+  el("bayVisual").innerHTML=`<svg viewBox="0 0 686 365" focusable="false">
+    <defs>
+      <pattern id="metal" width="266" height="18" patternUnits="userSpaceOnUse">
+        <rect width="266" height="18" fill="#394f65"/><rect width="266" height="2" fill="#556e85"/>
+        <rect width="266" y="15" height="3" fill="#23374c"/>
+      </pattern>
+      <pattern id="hazard" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <rect width="20" height="20" fill="#152539"/><rect width="10" height="20" fill="#f5be50"/>
+      </pattern>
+      <linearGradient id="interior" x2="0" y2="1"><stop stop-color="#050e1a"/><stop offset="1" stop-color="#182e45"/></linearGradient>
+      <linearGradient id="floorTone" x2="0" y2="1"><stop stop-color="#30465d"/><stop offset="1" stop-color="#152438"/></linearGradient>
+      <clipPath id="frame"><rect x="0" y="54" width="266" height="198"/></clipPath>
+      <g id="box">
+        <rect width="69" height="62" fill="#d39348"/><rect y="1" width="69" height="4" fill="#f3bf77"/>
+        <rect x="28" width="13" height="26" fill="#f8ca87"/>
+        <rect x="6" y="35" width="27" height="18" fill="#fff1d4"/>
+        <path d="M10 40h18M10 44h11M10 48h14" stroke="#795120" stroke-width="2"/>
+      </g>
+      <g id="pallet"><path fill="#b38b63" d="M0 0h156v7H0zM0 18h156v6H0zM4 7h18v11H4zM70 7h18v11H70zM134 7h18v11h-18z"/></g>
+    </defs>
+    <rect width="686" height="365" fill="#112134"/>
+    <rect y="254" width="686" height="111" fill="url(#floorTone)"/>
+    <path d="M0 12h686M0 17h686" stroke="#2a4057" stroke-width="2"/>
+    ${doors}
+  </svg>`;
+}
+function balance(o){
+  return o.net<0?(-o.net)+" short":o.net+" left";
+}
+function renderMatched(){
+  clearShare();
+  const current=planner.review(rush), other=planner.review(alternative);
+  el("matched").innerHTML=[current,other].map((s,i)=>
+    `<tr><th>${i?"Instead":"Yours"} · ${s.r}</th>${s.doors.map(o=>`<td>${money(o.total)}<br>${balance(o)}</td>`).join("")}<td>${money(s.conditional)}</td><td>${money(s.score)}</td></tr>`).join("");
+  const gap=current.score-other.score;
+  el("verdict").textContent="Using "+rush+" rush cases makes the full score "+money(Math.abs(gap))+
+    (gap>0?" higher":" lower")+" than using "+alternative+". The public plan uses two in both worlds.";
+  el("receipts").replaceChildren();
+  for(const o of current.doors){
+    const receipt=document.createElement("p");
+    receipt.textContent=(o.inbound?"Unposted":"Late")+" · 12 opening + 84 regular + "+12*o.r+
+      " rush + "+o.inbound+" inbound − 123 demanded = "+o.net+" units. "+
+      o.costs.map((cost,i)=>["Regular","rush","shortage","surplus"][i]+" "+money(cost)).join(" + ")+" = "+money(o.total)+".";
+    el("receipts").append(receipt);
+  }
+}
+function renderFloor(){
+  clearShare();
+  document.querySelectorAll("[data-rush]").forEach(b=>{
+    b.setAttribute("aria-pressed",String(Number(b.dataset.rush)===rush));
+    b.disabled=locked;
+  });
+  el("commitment").textContent=96+12*rush+" units before the pending shipment · "+money(51*rush)+" rush cost";
+  el("lock").textContent=locked?"Reset the doors":"Lock & reveal";
+  el("lock").setAttribute("aria-expanded",String(locked));
+  el("settlement").hidden=!locked;
+  warehouse();
+  if (!locked){
+    el("bayLabels").innerHTML='<span>Receipt pending</span><span>Receipt pending</span>';
+    for(const id of ["matched","verdict","receipts","other"]) el(id).replaceChildren();
+    return;
+  }
+  const {doors}=planner.review(rush);
+  el("bayLabels").innerHTML=doors.map(o=>
+    `<div><span>${o.inbound?"48 arrived · unposted":"0 arrived · late"}</span><strong>${balance(o)}</strong>
+      <span>${money(o.total)}</span><small>${(o.given*100).toFixed(2)}% if pending</small></div>`).join("");
+  el("other").replaceChildren();
+  for(let r=0;r<=4;r++) if(r!==rush) el("other").add(new Option(r+" "+(r===1?"case":"cases"),r));
+  el("other").value=alternative;
+  renderMatched();
+}
+for(let r=0;r<=4;r++){
+  const button=document.createElement("button");
+  button.dataset.rush=r;
+  button.textContent=r;
+  button.onclick=()=>{
+    rush=r;
+    alternative=r===2?1:2;
+    renderFloor();
+  };
+  el("choices").append(button);
+}
+el("lock").onclick=()=>{
+  locked=!locked;
+  renderFloor();
+};
+el("other").onchange=()=>{
+  alternative=Number(el("other").value);
+  renderMatched();
+};
+
+function drawMatrix(model){
+  const {edges,labels,rows}=model;
+  const palette=["#c9ff65","#8addff","#ffa578"];
+  const x=col=>52+col*94, center=i=>99+i*188;
+  const links=edges.map(({row,column})=>{
+    const shared=row===3;
+    const sx=x(column), sy=shared?162:106;
+    const tx=shared?287:center(row), ty=shared?236:59;
+    return `<path d="M${sx} ${sy} C${sx} ${(sy+ty)/2} ${tx} ${(sy+ty)/2} ${tx} ${ty}"
+      pathLength="1" class="edge" fill="none" stroke="${palette[labels[column]]}" stroke-width="3"/>`;
+  }).join("");
+  const cols=labels.map((label,i)=>
+    `<g fill="${palette[label]}"><circle cx="${x(i)}" cy="134" r="27" fill-opacity=".1" stroke="${palette[label]}"/>
+     <text x="${x(i)}" y="142" font-size="23">${i%2?"U":"P"}${"ABC"[Math.floor(i/2)]}</text></g>`).join("");
+  const blocks=rows.map(({label},i)=>{
+    const shared=i===3, cx=shared?287:center(i), cy=shared?260:37;
+    const color=palette[labels[shared?0:2*i]];
+    return `<g><rect x="${cx-75}" y="${cy-22}" width="150" height="44" rx="6" fill="${color}"/>
+     <text x="${cx}" y="${cy+7}" fill="#091322" font-size="21" font-weight="bold">${shared?"Cash limit":"Balance "+label}</text></g>`;
+  }).join("");
+  el("graph").innerHTML=`<svg viewBox="0 0 574 300" text-anchor="middle" focusable="false">
+    ${links}${cols}${blocks}
+    ${sharedCash?"":'<text x="287" y="261" fill="#b1c3dc" font-size="20">No shared row</text>'}
+  </svg>`;
+}
+function renderCash(){
+  clearShare();
+  const budget=sharedCash?Number(el("limit").value):null;
+  const model=planner.frontier(budget);
+  el("cashSwitch").setAttribute("aria-pressed",String(sharedCash));
+  el("cashSwitch").textContent=sharedCash?"Remove shared cash":"Add shared cash";
+  el("limit").disabled=!sharedCash;
+  el("cap").textContent=sharedCash?"$"+budget:"Off";
+  const {plans,count,edges,maxima,joint,rows}=model;
+  el("counts").textContent=count+" connected "+(count===1?"component":"components")+" · "+edges.length+
+    " nonzero entries · "+plans.length+" feasible plans";
+  el("finding").textContent=joint===null?"Infeasible. Even buying nothing incurs $675 in penalties.":
+    "Best individual fill rates for A, B and C are "+maxima.map(v=>v+"%").join(", ")+
+    ". Together you can serve at most "+joint+" of 300 units."+
+    (joint<maxima.reduce((a,b)=>a+b,0)?" The individual bests cannot all happen at once.":"");
+  el("groups").textContent=sharedCash?
+    "One cash row connects every product. Even a generous cap still joins the columns.":
+    "Each balance links one product’s purchased lots (P) and unmet lots (U). The three pairs are independent.";
+  el("coefficients").innerHTML=rows.map(row=>
+    `<tr><th>${row.label}</th>${row.coeff.map(c=>`<td class="${c?"nonzero":""}">${c}</td>`).join("")}<td>${row.op} ${row.rhs}</td></tr>`
+  ).join("");
+  el("proof").textContent="The matrix check tries 4,096 purchase and shortage vectors. A second search tries 64 purchase combinations and prices shortages directly. Both find the same "+plans.length+" feasible plans.";
+  el("plans").innerHTML=plans.map(p=>
+    `<tr><th>${p.key.split("").join(" / ")}</th><td>${p.served.join(" / ")}</td><td>${p.total}</td><td>${money(p.cost)}</td></tr>`
+  ).join("");
+  drawMatrix(model);
+}
+el("cashSwitch").onclick=()=>{sharedCash=!sharedCash;renderCash();};
+el("limit").oninput=renderCash;
+
 function saveState(){
-  return new URLSearchParams({...params,cases:el("cases").value,reveal:Number(revealed),bill:inspected});
+  return new URLSearchParams({...params,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
+    rushCases:rush,locked:Number(locked),alternative,cash:Number(sharedCash),limit:el("limit").value});
 }
 function loadReplay(){
   const args=new URLSearchParams(location.hash.slice(1));
+  const smallInt=(key,fallback)=>/^[0-4]$/.test(args.get(key))?Number(args.get(key)):fallback;
+  rush=smallInt("rushCases",2);
+  locked=args.get("locked")==="1";
+  alternative=smallInt("alternative",1);
+  if(alternative===rush) alternative=rush===2?1:2;
+  sharedCash=args.get("cash")==="1";
+  el("limit").value=args.get("limit")||"825";
+  renderFloor();
+  renderCash();
   for(const [key] of fields){
     const input=el(key);
     if(!args.has(key)) continue;
@@ -126,14 +321,16 @@ function loadReplay(){
     input.value=value;
     if(Number(input.value)===value) params[key]=value;
   }
-  if(args.has("cases")) el("cases").value=args.get("cases");
+  el("cases").value=args.get("cases")||"5";
   revealed=args.get("reveal")==="1";
   update();
   const rows=solution.best.outcomes;
   const i=Number(args.get("bill"));
   if(revealed && Number.isInteger(i) && i>=0 && i<rows.length) inspect(i,solution.curve[Number(el("cases").value)].outcomes);
 }
-window.addEventListener("hashchange",loadReplay);
+window.addEventListener("hashchange",()=>{
+  if(location.hash.includes("=")) loadReplay();
+});
 loadReplay();
 
 el("share").onclick=async()=>{

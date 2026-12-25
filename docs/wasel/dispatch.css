@@ -11,3 +11,6 @@ tfoot{background:var(--wash);font-weight:bold;color:var(--teal)}
 dl div{display:grid;grid-template-columns:55px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
 dt{font:600 15px/1.65 var(--mono);color:var(--teal)}dd{margin:0}
 pre{font:clamp(13px,2.2vw,16px)/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:var(--wash);border-left:3px solid var(--teal)}
+
+:target{scroll-margin-top:18px}
+@media(max-width:430px){pre{font-size:clamp(12.5px,3.85vw,15px);padding-inline:8px}}

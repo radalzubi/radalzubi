@@ -24,7 +24,7 @@ Tallam and ZAAD demos use fictional cases.
 
 ### Wasel · Jordan
 
-I built bilingual rider and driver apps and TypeScript dispatch. [Follow a ride through a restart](https://radalzubi.github.io/radalzubi/wasel/index.html) · [Mobile MVP](https://github.com/radalzubi/Wasel-MVP) · [Market simulation](https://github.com/radalzubi/wasel-sim)
+I built bilingual rider and driver apps and [TypeScript dispatch](https://radalzubi.github.io/radalzubi/wasel/index.html#dispatch-code). [Follow a ride through a restart](https://radalzubi.github.io/radalzubi/wasel/index.html) · [Mobile MVP](https://github.com/radalzubi/Wasel-MVP) · [Market simulation](https://github.com/radalzubi/wasel-sim)
 
 ## Engineering projects
 

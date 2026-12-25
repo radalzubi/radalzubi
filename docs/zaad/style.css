@@ -82,3 +82,6 @@ footer nav{line-height:2}
 }
 .retry{padding:1.25rem 0;border-top:1px solid var(--rule)}
 .retry pre{font:15px/1.65 var(--mono);padding:.6rem 1rem;border-left:2px solid var(--teal);white-space:pre-wrap;overflow-wrap:anywhere;max-width:87ch;background:var(--wash)}
+
+:target{scroll-margin-top:18px}
+@media(max-width:430px){.retry pre{font-size:clamp(12.5px,3.85vw,15px);padding-inline:8px}}

@@ -5,7 +5,7 @@
 <title>Tallam | Instructor rules and conflicting attempts</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7">
-<link rel="stylesheet" href="style.css?v=3b234e14ee7297f48931">
+<link rel="stylesheet" href="style.css?v=87068fe099cfc3f2c676">
 <script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=4e553c756e817d4dc157"></script><script defer src="desk.js?v=ac7fda6eefbf2a901b74"></script>
 </head>
 <body>
@@ -48,7 +48,15 @@
 <p>Set aside B before replying and only A counts. Once sent, a solution cannot be taken back. These counts cover every order and do not measure student behavior.</p>
 </div>
 </div>
-<p class="proof"><a href="https://github.com/radalzubi/radalzubi/blob/main/docs/tallam/policy.js#L97-L127">Conflict algorithm</a> · <a href="https://github.com/radalzubi/radalzubi/blob/main/docs/tallam/policy.test.js#L73-L84">Permutation test</a></p>
+<h3 id="conflict-check">Why a third copy can’t clear a conflict</h3>
+<p>In this synthetic replay, <code>reconcile()</code> collects distinct answers for each ID before deciding which attempts count.</p>
+<pre><code>versions.get(id).add(value);</code></pre>
+<p>After 42 and 48, B has two distinct answers. Adding 48 again leaves the set unchanged. The final filter keeps only IDs with one distinct answer.</p>
+<pre><code>const kept = [...first].filter(
+  ([id]) =&gt;
+    versions.get(id).size === 1
+);</code></pre>
+<p class="proof"><a href="https://github.com/radalzubi/radalzubi/blob/7e33ee0c9a54c8faeb044e23919662c178daf038/docs/tallam/policy.js#L99-L106">Synthetic replay code, lines 99–106 (excerpts reformatted)</a> · <a href="https://github.com/radalzubi/radalzubi/blob/main/docs/tallam/policy.test.js#L73-L84">Permutation test</a></p>
 <div class="interactive experiment">
 <button id="auditOrder" aria-controls="batch" aria-expanded="false">Correct attempt B and rerun all 24 orders</button>
 <div id="batch" hidden>

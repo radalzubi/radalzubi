@@ -80,7 +80,11 @@ with sync_playwright() as pw:
         page.tap("#back")
         expect(page.locator("#riverTime")).to_have_value("14")
         visit("")
+        for case, anchor in (("wasel","dispatch-code"), ("zaad","retry-test"), ("tallam","conflict-check")):
+            expect(page.locator(f'a[href="{case}/index.html#{anchor}"]')).to_be_visible()
         page.tap('a[href="wasel/index.html"]')
+        page.wait_for_url("**/wasel/index.html", wait_until="load")
+        assert "if (!updatedRows?.length) continue;" in page.inner_text("pre")
         expect(page.locator("tfoot")).to_contain_text("0.725")
         # Recompute contributions independently with decimal inputs.
         from decimal import Decimal as D

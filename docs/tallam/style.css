@@ -64,3 +64,8 @@ footer nav{line-height:2}
  .copies th{font-size:.83rem}
  .tableScroll th:first-child{min-width:9rem}
 }
+
+.audit pre{font:15px/1.6 var(--mono);white-space:pre-wrap;background:var(--wash);padding:12px;border-left:2px solid var(--teal)}
+
+:target{scroll-margin-top:18px}
+@media(max-width:430px){.audit pre{font-size:clamp(12.5px,3.85vw,15px);padding-inline:8px}}

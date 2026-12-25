@@ -5,7 +5,7 @@
 <title>ZAAD | Purchasing under a shared budget</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7">
-<link rel="stylesheet" href="style.css?v=cc75c2be873d595ad631">
+<link rel="stylesheet" href="style.css?v=f163dfbf769e63953de5">
 <script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=ca5f3eda6bd7988f1cab"></script>
 </head>
 <body>
@@ -72,12 +72,18 @@
 <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#13-baseline-and-after--the-oracle-alone-3-14">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
 
 </section>
-<section class="retry">
+<section class="retry" id="retry-test">
 <p class="eyeline">Integration test · buyer review</p>
 <h2>Submitting a 1,200-unit plan twice</h2>
 <p>If the confirmation is lost, a retry could create a second plan for the buyer to review. The test resubmits the same 1,200 units and checks that the original plan ID comes back.</p>
-<pre><code>assert again.status_code == 201 and again.json()["plan_id"] == plan["plan_id"] and again.json()["created"] is False</code></pre>
-<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/integration/test_shadow_comparison_api.py#L58-L68">See the request and retry assertion in HarvestMind</a>
+<pre><code>assert (
+    again.status_code == 201
+    and again.json()["plan_id"]
+        == plan["plan_id"]
+    and again.json()["created"]
+        is False
+)</code></pre>
+<a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/integration/test_shadow_comparison_api.py#L58-L68">HarvestMind request and retry test, lines 58–68 (assertion reformatted)</a>
 </section>
 <details class="interactive" id="orderStudy"><summary>Choose rush stock before learning whether the truck arrived</summary>
 <div class="floorTitle">

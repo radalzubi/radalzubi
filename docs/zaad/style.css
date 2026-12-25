@@ -158,6 +158,7 @@ nav{margin-top:.8rem}
 .product{padding:1.5rem 0 .6rem;max-width:90ch}
 .product p{margin:.4rem 0 .8rem}
 #moreZaad{border-block:1px solid var(--line);margin:0}
+#scoring{margin:0}#scoring summary{color:var(--sky);padding:.5rem 0}
 #moreZaad>summary{color:var(--sky);padding:1rem 0;font-weight:650}
 #moreZaad h3,#moreZaad strong{color:white}
 #planning,#coupling,#signal{scroll-margin-top:1rem}

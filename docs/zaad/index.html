@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZAAD · Purchase planner</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=8a6ba7874d259b32c9eb">
+<link rel="stylesheet" href="style.css?v=4b7838157bec6e913ba5">
 <script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=edcd4f01967e010be592"></script>
 </head>
 <body>
@@ -12,7 +12,7 @@
 <main>
 <div class="floorTitle">
   <h1>Pay for rush stock <em>now?</em></h1>
-  <p>You need <strong>123 units</strong>. You have <strong>96</strong> (12 on hand and seven cases of 12). You prepaid for <strong>48 units</strong>. The truck may already be here. Decide before the warehouse checks.</p>
+  <p>You’re <strong>27 units short</strong> of 123. You prepaid for 48 units. If the truck is late, rush stock can cover the gap. If it’s here, you pay for leftovers.</p>
 </div>
 <section id="floor" aria-label="Receiving floor">
   <div class="control">
@@ -25,7 +25,11 @@
       <div><dt>Shortage</dt><dd>$9 per unit</dd></div>
       <div><dt>Surplus</dt><dd>$0.80 per unit</dd></div>
     </dl>
-    <p id="goal">Aim for the lowest cost. Across nine outcomes, average cost and the average of the worst 10% count equally. You change two.</p>
+    <p id="goal">Choose one rush order for both doors. Keep costs low even if the truck is late.</p>
+    <details id="scoring"><summary>How the plan is scored</summary>
+      <p>You have 96 units (12 on hand plus seven cases of 12). Your order applies whether the truck is here or late. The other seven situations in the plan stay fixed.</p>
+      <p>Across all nine outcomes, half the score is the probability-weighted average cost. Half is the average cost in the most expensive 10% of cases, counting only the portion needed at the cutoff. Lower is better.</p>
+    </details>
     <fieldset><legend>Rush cases · 0 means wait</legend><div id="choices"></div></fieldset>
     <p id="commitment" aria-live="polite"></p>
     <button id="lock" disabled aria-expanded="false" aria-controls="settlement">Show both truck outcomes</button>
@@ -51,7 +55,7 @@
   <p class="calculation">Given a pending receipt, the shipment is either on time but unposted (70% × 40%) or late (30%). Divide by their combined 58% probability to get the chances above.</p>
 
     <div id="receipts"></div>
-    <p>Only this rush decision changes in the nine-outcome plan. The full score weights expected cost and average cost in the worst 10% equally. The conditional mean prices only these two doors.</p>
+    <p>The average at 123 units uses these two bills and the truck odds above.</p>
   </details>
 </div>
 <div class="product">

@@ -63,8 +63,14 @@ with sync_playwright() as p:
             else:
                 assert page.locator("#floor [data-rush][aria-pressed=true]").count()==0
                 assert page.is_disabled("#lock")
-                for fact in ["48 units","48.28%","51.72%","$210 fixed","$51 per case","$9 per unit","$0.80 per unit","worst 10%"]:
+                for fact in ["27 units short","48 units","48.28%","51.72%","$210 fixed","$51 per case","$9 per unit","$0.80 per unit"]:
                     assert fact in page.inner_text("main"),fact
+                scoring=page.locator("#scoring > summary")
+                scoring.press("Enter")
+                assert "most expensive 10%" in page.inner_text("#scoring")
+                assert "probability-weighted" in page.inner_text("#scoring")
+                assert "$348.00" not in page.locator("main").aria_snapshot()
+                scoring.press("Enter")
                 assert page.is_hidden("#settlement")
                 assert "$348.00" not in page.inner_text("main")
                 main_snapshot=page.locator("main").aria_snapshot()

@@ -36,7 +36,14 @@ with sync_playwright() as p:
                 page.tap('[value=rates-4]')
                 assert 'Refusal' in page.text_content('#stage')
             else:
-                assert page.locator("#floor [data-rush][aria-pressed=true]").inner_text()=="2"
+                assert page.locator("#floor [data-rush][aria-pressed=true]").count()==0
+                assert page.is_disabled("#lock")
+                for fact in ["48 units","48.28%","51.72%","$210 fixed","$51 per case","$9 per unit","$0.80 per unit","worst 10%"]:
+                    assert fact in page.inner_text("main"),fact
+                assert page.is_hidden("#settlement")
+                assert "$348.00" not in page.inner_text("main")
+                page.tap('[data-rush="2"]')
+                assert page.is_enabled("#lock")
                 assert page.locator("#bayLabels").inner_text().count("Receipt pending")==2
                 assert not page.locator("#matched tr").count()
                 assert "48 arrived" not in page.locator("#floor").aria_snapshot()
@@ -50,13 +57,20 @@ with sync_playwright() as p:
                 page.tap("#lock")
                 assert "48 arrived" not in page.locator("#floor").aria_snapshot()
                 assert not page.locator("#matched tr").count()
+                assert page.is_disabled("#lock")
                 page.tap("[data-rush='1']")
                 page.tap("#lock")
                 assert "$396.00" in page.inner_text("#bayLabels")
                 assert "45 left" in page.inner_text("#matched")
                 assert page.locator("#graph .edge").count()==6
                 assert "3 connected" in page.inner_text("#counts")
+                assert "16 + 16 + 16 = 48" in page.inner_text("#work")
+                page.tap("#benchmark")
+                page.wait_for_function("()=>!document.querySelector('#benchmark').disabled")
+                assert "Local median" in page.inner_text("#timing")
                 page.tap("#cashSwitch")
+                assert not page.inner_text("#timing")
+                assert "no split" in page.inner_text("#work")
                 assert page.locator("#graph .edge").count()==12
                 assert "1 connected" in page.inner_text("#counts")
                 assert "90 of 300" in page.inner_text("#finding")

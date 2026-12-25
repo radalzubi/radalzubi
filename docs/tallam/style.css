@@ -96,3 +96,9 @@ tr.changed{background:#fcedb8}
   .buttons button{font-size:.88rem;padding:.4rem .3rem}
   .threshold select{padding:.4rem}
 }
+
+.intro{margin-bottom:.35rem}
+.scope{font-size:.94rem;color:#534d61;margin:.3rem 0 1.85rem}
+#student .citation summary,.permitted .citation summary{padding:.5rem 0;min-height:40px}
+#student .citation,.permitted .citation{margin:.75rem 0}
+@media(max-width:760px){.scope{margin-bottom:1rem;font-size:.89rem}}

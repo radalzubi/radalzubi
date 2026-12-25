@@ -117,7 +117,7 @@ for(const button of document.querySelectorAll("[data-risk]")) button.onclick=()=
 };
 // The two-door exercise always uses the pinned public fixture. Neither the editable
 // optimization nor its revealed outcomes can influence this single rush action.
-let rush=2, locked=false, alternative=1, sharedCash=false;
+let rush=null, locked=false, alternative=1, sharedCash=false;
 function clearShare(){
   el("url").hidden=true;
   el("status").textContent="";
@@ -205,7 +205,8 @@ function renderFloor(){
     b.setAttribute("aria-pressed",String(Number(b.dataset.rush)===rush));
     b.disabled=locked;
   });
-  el("commitment").textContent=96+12*rush+" units before the pending shipment · "+money(51*rush)+" rush cost";
+  el("lock").disabled=rush===null;
+  el("commitment").textContent=rush===null?"Select 0–4 cases to unlock the doors.":96+12*rush+" units before the pending shipment · "+money(51*rush)+" rush cost";
   el("lock").textContent=locked?"Reset the doors":"Lock & reveal";
   el("lock").setAttribute("aria-expanded",String(locked));
   el("settlement").hidden=!locked;
@@ -236,8 +237,11 @@ for(let r=0;r<=4;r++){
   el("choices").append(button);
 }
 el("lock").onclick=()=>{
+  if(rush===null) return;
   locked=!locked;
+  if(!locked) rush=null;
   renderFloor();
+  if(!locked) el("choices").firstElementChild.focus({preventScroll:true});
 };
 el("other").onchange=()=>{
   alternative=Number(el("other").value);
@@ -269,7 +273,11 @@ function drawMatrix(model){
     ${sharedCash?"":'<text x="287" y="261" fill="#b1c3dc" font-size="20">No shared row</text>'}
   </svg>`;
 }
+let timingRun=0;
 function renderCash(){
+  const runId=++timingRun;
+  el("timing").textContent="";
+  el("benchmark").disabled=false;
   clearShare();
   const budget=sharedCash?Number(el("limit").value):null;
   const model=planner.frontier(budget);
@@ -290,24 +298,56 @@ function renderCash(){
   el("coefficients").innerHTML=rows.map(row=>
     `<tr><th>${row.label}</th>${row.coeff.map(c=>`<td class="${c?"nonzero":""}">${c}</td>`).join("")}<td>${row.op} ${row.rhs}</td></tr>`
   ).join("");
-  el("proof").textContent="The matrix check tries 4,096 purchase and shortage vectors. A second search tries 64 purchase combinations and prices shortages directly. Both find the same "+plans.length+" feasible plans.";
+  const format=n=>n.toLocaleString("en-US");
+  const effort=model.blocks.map(b=>format(b.tried)).join(" + ");
+  el("work").textContent="Full search checked "+format(model.fullTried)+" vectors. Component search checked "+
+    effort+(count>1?" = "+format(model.tried)+" local vectors.":" vectors. There is no split to exploit.");
+  el("proof").textContent="Both searches found the same "+plans.length+" feasible plans. "+
+    "A third check priced all 64 purchase combinations directly and verified each plan and service maximum. "+
+    "The local count excludes joining the feasible sets. A smaller count alone does not establish a speedup.";
+  el("benchmark").onclick=()=>timeSearches(model,runId);
   el("plans").innerHTML=plans.map(p=>
     `<tr><th>${p.key.split("").join(" / ")}</th><td>${p.served.join(" / ")}</td><td>${p.total}</td><td>${money(p.cost)}</td></tr>`
   ).join("");
   drawMatrix(model);
+}
+// Alternate the two kernels to reduce order bias. Yield between pairs and discard
+// measurements if the visitor changes the problem during a run.
+async function timeSearches(model,runId){
+  const trials=[[],[]], searches=[planner.fullSearch,planner.solveComponents];
+  el("benchmark").disabled=true;
+  el("timing").textContent="Measuring this device…";
+  for(let pair=0;pair<9;pair++){
+    await new Promise(resolve=>setTimeout(resolve,12));
+    if(runId!==timingRun) return;
+    for(const i of pair%2?[1,0]:[0,1]){
+      const start=performance.now();
+      let result;
+      for(let k=0;k<5;k++) result=searches[i](model.rows);
+      const elapsed=(performance.now()-start)/5;
+      if(result.keys.join()!==model.keys.join()) throw Error("Benchmark changed feasible set");
+      if(pair>=2) trials[i].push(elapsed);
+    }
+  }
+  const [full,split]=trials.map(t=>t.sort((a,b)=>a-b)[3]);
+  const note=model.count===1?"No split is possible. Both methods inspect every vector, so timing differences cannot be credited to decomposition.":
+    split>=full?"No measured speedup in this run.":"Component search took less time in this run.";
+  el("timing").textContent="Local median per search · Full "+full.toFixed(2)+" ms · Components "+
+    split.toFixed(2)+" ms. "+note+" Seven paired batches of five after two warmups. Includes joining results, excludes painting. Device load and clock precision affect timings.";
+  el("benchmark").disabled=false;
 }
 el("cashSwitch").onclick=()=>{sharedCash=!sharedCash;renderCash();};
 el("limit").oninput=renderCash;
 
 function saveState(){
   return new URLSearchParams({...params,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
-    rushCases:rush,locked:Number(locked),alternative,cash:Number(sharedCash),limit:el("limit").value});
+    rushCases:rush??"",locked:Number(locked),alternative,cash:Number(sharedCash),limit:el("limit").value});
 }
 function loadReplay(){
   const args=new URLSearchParams(location.hash.slice(1));
   const smallInt=(key,fallback)=>/^[0-4]$/.test(args.get(key))?Number(args.get(key)):fallback;
-  rush=smallInt("rushCases",2);
-  locked=args.get("locked")==="1";
+  rush=smallInt("rushCases",null);
+  locked=rush!==null && args.get("locked")==="1";
   alternative=smallInt("alternative",1);
   if(alternative===rush) alternative=rush===2?1:2;
   sharedCash=args.get("cash")==="1";

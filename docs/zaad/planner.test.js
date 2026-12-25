@@ -100,3 +100,35 @@ for (let limit=600;limit<=1350;limit+=75){
   const {plans}=frontier(limit);
   assert.deepEqual(plans,free.plans.filter(p=>p.cost<=limit));
 }
+
+// Recompute exact plans and objectives independently per connected component.
+const {solveComponents,fullSearch,enumeratePurchases}=require("./planner");
+assert.deepEqual(free.blocks.map(b=>b.cols),[[0,1],[2,3],[4,5]]);
+assert.deepEqual(free.blocks.map(b=>b.feasible.length),[4,4,4]);
+assert.deepEqual(free.blocks.map(b=>b.best),[100,100,100]);
+assert.equal(free.tried,48);
+assert.equal(free.fullTried,4096);
+assert.equal(tight.tried,4096);
+assert.equal(tight.blocks.length,1);
+assert.equal(frontier(1350).tried,4096);
+for(const budget of [null,600,674,675,824,825,826,900,1349,1350,9999]){
+  const rows=matrix(budget).reverse();
+  const byPart=solveComponents(rows);
+  assert.deepEqual(byPart.keys,fullSearch(rows).keys);
+  assert.deepEqual(byPart.keys,enumeratePurchases(budget).map(p=>p.key));
+}
+const pair=matrix(null);
+pair.push({coeff:[1,0,0,0,1,0],op:"≤",rhs:2});
+const partial=solveComponents(pair);
+assert.equal(partial.count,2);
+assert.equal(partial.tried,272);
+assert.deepEqual(partial.maxima,[70,100,70]);
+assert.equal(partial.joint,180);
+assert.deepEqual(partial.keys,fullSearch(pair).keys);
+for(const coeff of [[1,0,0,0,0,0],[0,0,0,0,0,0]]){
+  const impossible=[...matrix(null),{coeff,op:"≤",rhs:-1}];
+  const failed=solveComponents(impossible);
+  assert.equal(failed.joint,null);
+  assert.equal(failed.maxima,null);
+  assert.deepEqual(failed.keys,[]);
+}

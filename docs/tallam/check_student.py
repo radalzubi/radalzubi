@@ -23,6 +23,24 @@ with sync_playwright() as p:
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), page.evaluate(
                 "[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth).map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right])")
         fits()
+        # An exam hint used to send learners to the entire instructor bundle.
+        # Exercise both rendered student paths, including the recorded example.
+        page.tap('label:has([value=exam])')
+        current_url=page.url
+        for target in ["#student",".permitted"]:
+            region=page.locator(target)
+            region.locator("summary").press("Enter")
+            assert region.locator(".excerpt").inner_text()=="First identify the length of one interval."
+            assert region.locator("a, [href], [src], iframe, [role=link]").count()==0
+            for hidden in ["Divide the total", "56", "Instructor notes", "Full fixture"]:
+                assert hidden not in region.aria_snapshot()
+                assert hidden not in region.text_content()
+            assert page.url==current_url
+        page.tap(".recorded summary")
+        assert page.locator(".recorded a").get_attribute("href").endswith("/examples/suite.json#L10")
+        assert "answer key" in page.locator(".recorded a").inner_text()
+        assert page.locator('a[href*="/examples/suite.json"]').count()==1
+        page.tap('label:has([value=practice])')
         page.tap('[data-try="42"]')
         assert "1 distinct wrong · duplicate ignored" in page.inner_text("#log")
         page.locator("#student summary").press("Enter")
@@ -56,6 +74,14 @@ with sync_playwright() as p:
         for target in ["#student",".permitted"]:
             snapshot=page.locator(target).last.aria_snapshot()
             assert "56" not in snapshot and "p. 5" not in snapshot and "Hint 2" in snapshot
+        if width==1440:
+            for course in ["exam","practice","review"]:
+                page.tap(f'label:has([value={course}])')
+                for index in range(12):
+                    page.select_option("#trace",str(index))
+                    assert page.locator("#student a,.permitted a").count()==0
+                    for region in page.locator(".permitted .excerpt").all():
+                        assert region.text_content()==region.locator("mark").text_content()
         assert not errors,errors
         print(width,"passed",flush=True)
         page.close()

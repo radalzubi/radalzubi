@@ -12,16 +12,23 @@
 <main>
 <div class="floorTitle">
   <h1>Two doors. <em>One rush order.</em></h1>
-  <p>Orders total <strong>123 units</strong>. You have 12 on hand. Seven regular cases of 12 are confirmed. The receipt for a separate shipment is still pending.</p>
+  <p>You owe <strong>123 units</strong>. You have <strong>96 confirmed</strong> (12 on hand + 7 cases of 12). A prepaid shipment of <strong>48 units</strong> still has no receipt.</p>
 </div>
 <section id="floor" aria-label="Receiving floor">
   <div class="control">
     <h2>Receiving floor · 09:00</h2>
     <h3>Rush how many cases?</h3>
-    <p>One order must work behind both doors. Each extra case adds 12 units and costs $51.</p>
+    <p id="odds">With no receipt, the odds are <strong>48.28% on site</strong> or <strong>51.72% late</strong>.</p>
+    <dl class="terms">
+      <div><dt>Regular order</dt><dd>$210 fixed</dd></div>
+      <div><dt>Rush 12 units</dt><dd>$51 per case</dd></div>
+      <div><dt>Shortage</dt><dd>$9 per unit</dd></div>
+      <div><dt>Surplus</dt><dd>$0.80 per unit</dd></div>
+    </dl>
+    <p id="goal">Minimize the plan score across both doors. It weights mean cost and average cost in the worst 10% equally.</p>
     <fieldset><legend>Rush cases</legend><div id="choices"></div></fieldset>
     <p id="commitment" aria-live="polite"></p>
-    <button id="lock" aria-expanded="false" aria-controls="settlement">Lock &amp; reveal</button>
+    <button id="lock" disabled aria-expanded="false" aria-controls="settlement">Lock &amp; reveal</button>
   </div>
   <div class="warehouse">
     <div id="bayVisual" aria-hidden="true"></div>
@@ -38,12 +45,13 @@
     <tbody id="matched"></tbody></table>
   </div>
   <p id="verdict" aria-live="polite"></p>
+  <p><a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L108-L131">Check both bills in the public plan ↗</a></p>
   <details><summary>Trace the two bills</summary>
     <div id="receipts"></div>
     <p>Only this rush decision changes in the nine-outcome plan. The full score weights expected cost and average cost in the worst 10% equally. The conditional mean prices only these two doors.</p>
   </details>
 </div>
-<p class="note">Fixed synthetic exercise from <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L111-L140">Commitment Lab</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan ↓</a> · <a href="#coupling">Explore shared cash ↓</a></p>
+<p class="note">Fixed synthetic exercise from <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/distributor.json">Commitment Lab inputs</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan ↓</a> · <a href="#coupling">Explore shared cash ↓</a></p>
 <h3 id="planning">How many cases <em>today?</em></h3>
 
 <p>12 units on hand. 48 inbound could arrive late. Buy in packs of 12 before demand is known.</p>
@@ -92,7 +100,7 @@
 </section>
 <section id="coupling" aria-labelledby="couplingTitle">
 <h2>03 / Engineering experiment</h2>
-<h3 id="couplingTitle">Why does shared cash erase a speedup?</h3>
+<h3 id="couplingTitle">When can we solve products separately?</h3>
 <p>Three products have separate suppliers. Can we solve each product independently? Add a cash constraint and follow the connections it creates.</p>
 <div class="experiment">
   <section class="cashSetup" aria-label="Cash constraint">
@@ -109,23 +117,29 @@
   </div>
 </div>
 <p>Each product starts with 10 units against demand of 100. Cover the remaining 90 in three lots of 30. A purchased lot costs $150. An unmet lot incurs a $75 penalty. All payments draw on the same balance when cash is enabled.</p>
-<details id="math"><summary>Inspect the matrix and both enumerations</summary>
+<div class="checks">
+  <h2>Calculated in this browser</h2>
+  <p id="work" aria-live="polite"></p>
+  <p id="proof"></p>
+  <button id="benchmark">Time both searches</button>
+  <p id="timing" role="status"></p>
+</div>
+<details id="math"><summary>Inspect the matrix and feasible plans</summary>
   <p>The graph uses the nonzero entries below. Each P column counts purchased lots. Each U column counts unmet lots. All six variables are whole numbers from 0 through 3.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Constraint coefficients">
     <table><thead><tr><th>Row</th><th>P<sub>A</sub></th><th>U<sub>A</sub></th><th>P<sub>B</sub></th><th>U<sub>B</sub></th><th>P<sub>C</sub></th><th>U<sub>C</sub></th><th>Bound</th></tr></thead>
     <tbody id="coefficients"></tbody></table>
   </div>
-  <p id="proof"></p>
   <div class="scroll feasible" tabindex="0" role="region" aria-label="Feasible purchases">
     <table><thead><tr><th>Lots bought<br>A / B / C</th><th>Served units<br>A / B / C</th><th>Total served</th><th>Spend + penalty</th></tr></thead>
     <tbody id="plans"></tbody></table>
   </div>
 </details>
 <p class="note">Synthetic one-period illustration. The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">three-product test</a> and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49">fixture economics</a> inform the example. Lot size and budget range are local simplifications. <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L47-L71">Inspect the public partition code</a>.</p>
-<details><summary>Compare the published timing results</summary>
+<details><summary>Historical benchmark · HarvestMind</summary>
 
 <p>In the larger ZAAD model, a service frontier asks how much of one product’s demand could be met. The solver can isolate a group of products when no constraint connects it to the others and the rest of the model is feasible. Give every product access to one cash balance and every purchase affects every other product’s budget. That single shared constraint joins the groups. Solving them separately could spend the same cash twice.</p>
-<p>The published 25-product frontier benchmark went from 46.4 to 2.9 seconds with eight groups. A separate stress case with shared cash and supplier-order terms had just one group and took 17.5 seconds both ways. These are recorded solver timings for two different fixtures. This single-product exhibit runs a separate finite search.</p>
+<p>The published 25-product frontier benchmark went from 46.4 to 2.9 seconds with eight groups. A separate stress case with shared cash and supplier-order terms had just one group and took 17.5 seconds both ways. These are recorded solver timings for two different fixtures. The three-product browser experiment above runs a separate finite search. Its counts and local timings cannot reproduce those benchmark durations.</p>
 <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#L194-L240">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
 </section>
 <section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>

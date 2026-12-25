@@ -24,11 +24,20 @@ for (const page of Object.values(pages))
   el("book").append(node("p",page.label + " — " + page.text));
 
 // Construct only the permitted evidence in student-facing regions. Destroy it on withdrawal.
-function evidence(reply) {
+function evidence(reply, instructor = false) {
   const {page,quote} = reply.citation;
   const reference = pages[page];
   const block = node("details","","citation");
   const summary = node("summary");
+  if (!instructor) {
+    // The lesson authorizes this exact page/quote pair for this move. A full
+    // page could contain later hints, and the upstream fixture includes the key.
+    summary.append(node("span",reference.label+" · Approved excerpt"));
+    const excerpt=node("div","","excerpt");
+    excerpt.append(node("mark",quote));
+    block.append(summary,excerpt);
+    return block;
+  }
   summary.append(node("span",reference.label),node("q",quote));
   const excerpt = node("div","","excerpt");
   const pos = reference.text.indexOf(quote);
@@ -37,7 +46,7 @@ function evidence(reply) {
   } else {
     excerpt.append(reference.text.slice(0,pos),node("mark",quote),reference.text.slice(pos+quote.length));
   }
-  const link = node("a","Check original page ↗");
+  const link = node("a","Instructor · Full fixture with answer key ↗");
   link.href = suite + "#L" + pageLines[page];
   excerpt.append(node("br"),link);
   block.append(summary,excerpt);
@@ -63,7 +72,7 @@ function renderTrace(policy) {
     const source = node("section","","recorded");
     source.setAttribute("aria-label","Instructor record, turn " + (index+1));
     source.append(node("div","Instructor · original","caption"),
-      node("p",recorded.text),evidence(recorded),node("p",count),
+      node("p",recorded.text),evidence(recorded,true),node("p",count),
       node("strong", errors.length ? "Fail · " + errors.map(code => explanations[code]).join(", ") : "Pass",
         errors.length ? "fail" : "pass"));
     const visible = node("section","","permitted");

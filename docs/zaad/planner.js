@@ -126,18 +126,69 @@ const planner = (() => {
     return rows;
   }
 
-  function enumerateMatrix(rows) {
-    const plans=[];
-    // Every purchase and shortage variable is an integer in [0,3].
-    for(let code=0;code<4096;code++){
-      const x=Array.from({length:6},(_,i)=>(code>>(2*i))&3);
+  // Both search paths use the same kernel. Each integer variable takes 0…3.
+  function search(rows,n) {
+    const feasible=[];
+    let tried=0;
+    for(let code=0;code<4**n;code++){
+      tried++;
+      const x=Array.from({length:n},(_,i)=>(code>>(2*i))&3);
       const ok=rows.every(({coeff,op,rhs})=>{
         const lhs=coeff.reduce((s,v,i)=>s+v*x[i],0);
         return op==="="?lhs===rhs:lhs<=rhs;
       });
-      if(ok) plans.push([x[0],x[2],x[4]].join(""));
+      if(ok) feasible.push(x);
     }
-    return plans.sort();
+    return {tried,feasible};
+  }
+
+  function purchaseKeys(vectors) {
+    return vectors.map(x=>[x[0],x[2],x[4]].join("")).sort();
+  }
+
+  function fullSearch(rows) {
+    const {tried,feasible}=search(rows,6);
+    return {tried,keys:purchaseKeys(feasible)};
+  }
+  function enumerateMatrix(rows) {
+    return fullSearch(rows).keys;
+  }
+
+  function solveComponents(rows) {
+    const graph=components(rows,6);
+    const blocks=Array.from({length:graph.count},(_,id)=>{
+      const cols=graph.labels.flatMap((label,i)=>label===id?[i]:[]);
+      const local=rows.filter(row=>cols.some(c=>row.coeff[c]!==0))
+        .map(row=>({...row,coeff:cols.map(c=>row.coeff[c])}));
+      const {tried,feasible}=search(local,cols.length);
+      const purchases=cols.flatMap((col,i)=>col%2===0?[i]:[]);
+      // Solve the local service objectives before forming any joint vectors.
+      const best=feasible.length?Math.max(...feasible.map(x=>
+        purchases.reduce((s,i)=>s+10+30*x[i],0))):null;
+      const maxima=purchases.map(i=>({
+        product:cols[i]/2, served:feasible.length?Math.max(...feasible.map(x=>10+30*x[i])):null
+      }));
+      return {cols,tried,feasible,best,maxima};
+    });
+    // A row without columns can still make the entire problem infeasible.
+    const empty=rows.filter(row=>row.coeff.every(v=>v===0));
+    const possible=blocks.every(b=>b.feasible.length) && empty.every(row=>
+      row.op==="="?row.rhs===0:row.rhs>=0);
+    const maxima=possible?[0,0,0]:null;
+    const joint=possible?blocks.reduce((s,b)=>s+b.best,0):null;
+    // The Cartesian product is needed only for proof of exact feasible-set equality.
+    let combined=possible?[Array(6).fill(0)]:[];
+    for(const block of blocks){
+      if(!possible) break;
+      for(const {product,served} of block.maxima) maxima[product]=served;
+      combined=combined.flatMap(prefix=>block.feasible.map(x=>{
+        const vector=prefix.slice();
+        block.cols.forEach((c,i)=>vector[c]=x[i]);
+        return vector;
+      }));
+    }
+    return {...graph,blocks,tried:blocks.reduce((s,b)=>s+b.tried,0),
+      keys:purchaseKeys(combined),maxima,joint};
   }
 
   // Independent check directly in units, using neither matrix coefficients nor graph labels.
@@ -156,14 +207,19 @@ const planner = (() => {
 
   function frontier(budget) {
     const rows=matrix(budget);
+    const split=solveComponents(rows);
+    const full=fullSearch(rows);
     const plans=enumeratePurchases(budget);
-    const keys=enumerateMatrix(rows);
-    if(keys.length!==plans.length || keys.some((key,i)=>plans[i].key!==key))
-      throw Error("Feasible sets disagree");
     const maxima=plans.length?[0,1,2].map(i=>Math.max(...plans.map(p=>p.served[i]))):null;
     const joint=plans.length?Math.max(...plans.map(p=>p.total)):null;
-    return {rows,plans,maxima,joint,...components(rows,6)};
+    if(full.keys.length!==plans.length || split.keys.length!==plans.length ||
+       plans.some(({key},i)=>key!==full.keys[i] || key!==split.keys[i]))
+      throw Error("Feasible sets disagree");
+    if(joint!==split.joint || (maxima && maxima.some((v,i)=>v!==split.maxima[i])))
+      throw Error("Service objectives disagree");
+    return {rows,plans,...split,fullTried:full.tried};
   }
-  return {defaults,scenarios,settle,plan,review,components,matrix,enumerateMatrix,enumeratePurchases,frontier};
+  return {defaults,scenarios,settle,plan,review,components,matrix,enumerateMatrix,enumeratePurchases,
+    fullSearch,solveComponents,frontier};
 })();
 if(typeof module!=="undefined") module.exports=planner;

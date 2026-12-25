@@ -102,3 +102,10 @@ tr.changed{background:#fcedb8}
 #student .citation summary,.permitted .citation summary{padding:.5rem 0;min-height:40px}
 #student .citation,.permitted .citation{margin:.75rem 0}
 @media(max-width:760px){.scope{margin-bottom:1rem;font-size:.89rem}}
+#repair{margin:.4rem 0}
+.orderRows{max-width:46rem;margin-top:1rem}
+.orderStrip{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:.3rem 0 .9rem}
+.orderStrip span{background:#edbb34;height:1.35rem;border-radius:2px}
+.orderStrip .solve{background:var(--purple)}
+#witness{background:#fffefa;border-left:3px solid var(--purple);padding:.8rem}
+.screenOnly{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}

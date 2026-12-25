@@ -80,7 +80,38 @@ const tutor = (() => {
       return {...turn, recorded, preview};
     });
   }
-  return {replay, limits, check, suggest, pages, policies, cartons, traces,
+  // Reconcile the entire batch before releasing a reply. A third copy must
+  // never resurrect an event whose earlier versions disagreed.
+  function reconcile(records) {
+    const versions=new Map(), first=new Map();
+    for(const {id,value} of records){
+      if(!versions.has(id)) {versions.set(id,new Set()); first.set(id,value);}
+      versions.get(id).add(value);
+    }
+    const conflict=[...versions.keys()].filter(id=>versions.get(id).size>1);
+    const kept=[...first].filter(([id])=>versions.get(id).size===1);
+    const count=values=>new Set(values.filter(v=>v!==cartons.answer)).size;
+    const firstCount=count([...first.values()]);
+    const cleanCount=count(kept.map(([,v])=>v));
+    return {firstCount,cleanCount,conflict,
+      firstMove:suggest(policies.practice,firstCount,false).move,
+      cleanMove:suggest(policies.practice,cleanCount,false).move};
+  }
+
+  function auditOrder(repair="conflict"){
+    if(!["conflict","42","48"].includes(repair)) throw RangeError("Bad resolution");
+    const records=["42","42","48","48"].map((value,i)=>({
+      id:i?"B":"A",value:i && repair!=="conflict"?repair:value,copy:i+1
+    }));
+    const runs=[];
+    function walk(prefix,remaining){
+      if(!remaining.length) runs.push({order:prefix,...reconcile(prefix)});
+      remaining.forEach((v,i)=>walk([...prefix,v],remaining.filter((_,j)=>j!==i)));
+    }
+    walk([],records);
+    return {runs,records};
+  }
+  return {reconcile,auditOrder,replay, limits, check, suggest, pages, policies, cartons, traces,
     coursePolicy, compareThresholds, previewTrace};
 })();
 if (typeof module !== "undefined") module.exports = tutor;

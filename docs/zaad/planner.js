@@ -219,7 +219,17 @@ const planner = (() => {
       throw Error("Service objectives disagree");
     return {rows,plans,...split,fullTried:full.tried};
   }
-  return {defaults,scenarios,settle,plan,review,components,matrix,enumerateMatrix,enumeratePurchases,
+  // Buy a perfect receipt signal for the whole cycle, before demand is known.
+  // A deterministic fee adds exactly once to the mean and to every tail cutoff.
+  function visibility(p,fee){
+    if(!Number.isFinite(fee)||fee<0) throw RangeError("Invalid receipt fee");
+    const current=plan(p).best;
+    const visible=plan({...p,confirmation:1});
+    const cost=chosen=>({q:chosen.q,score:chosen.score+fee,
+      ceiling:current.score-chosen.score,net:current.score-chosen.score-fee});
+    return {current,locked:cost(visible.curve[current.q]),flexible:cost(visible.best)};
+  }
+  return {visibility,defaults,scenarios,settle,plan,review,components,matrix,enumerateMatrix,enumeratePurchases,
     fullSearch,solveComponents,frontier};
 })();
 if(typeof module!=="undefined") module.exports=planner;

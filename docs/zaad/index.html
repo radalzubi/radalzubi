@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZAAD · Purchase planner</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=8a41cc18a06575f5ab20">
-<script defer src="planner.js?v=38605c580a45b30a849e"></script><script defer src="console.js?v=6fdb96559782c88bb8f5"></script>
+<link rel="stylesheet" href="style.css?v=ddd893b3755245ae07e2">
+<script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=22c295a7f78afb003a4c"></script>
 </head>
 <body>
 <header><a href="../index.html">← Lab</a><strong><i></i> ZAAD</strong><span>Synthetic distributor</span></header>
@@ -54,6 +54,22 @@
   </details>
 </div>
 <p class="note">Fixed synthetic exercise from <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/distributor.json">Commitment Lab inputs</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan ↓</a> · <a href="#coupling">Explore shared cash ↓</a></p>
+<section id="signal" aria-labelledby="signalTitle">
+<h2>Receipt experiment v1 · synthetic costs</h2>
+<h3 id="signalTitle">Pay $20 to know what arrived?</h3>
+<p>A scanner promises perfect receipts before rush orders. You pay once per cycle, even if everything arrives on time. Does the deal still work if you already placed the regular order?</p>
+<button id="priceSignal" aria-controls="signalAudit" aria-expanded="false">Price the scanner both ways</button>
+<div id="signalAudit" hidden>
+<p>ZAAD plans purchases before deliveries are certain. This miniature uses the editable planner’s assumptions below. Only receipt visibility changes. Demand and the probability of a late truck stay the same.</p>
+<label for="fee">Fee per cycle <output id="feeOut" for="fee"></output></label>
+<input id="fee" type="range" min="0" max="60" value="20" step="1">
+<p id="signalResult" role="status"></p>
+<div id="signalBars"></div>
+<p id="signalReason"></p>
+<p class="note">Each bar shows the fee that breaks even, rounded to cents. The white line marks your fee. These differences measure modeled risk and cost together. They do not establish cash savings.</p>
+<a href="#planning">Change the assumptions ↓</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#L17-L32">Published comparison</a> · <a href="planner.js">Price calculation</a> · <a href="planner.test.js">Tests</a>
+</div>
+</section>
 <h3 id="planning" tabindex="-1">How many cases <em>today?</em></h3>
 
 <p>12 units on hand. 48 inbound could arrive late. Buy in packs of 12 before demand is known.</p>

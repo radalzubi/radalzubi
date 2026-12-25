@@ -144,3 +144,12 @@ nav{margin-top:.8rem}
   .terms{gap:.2rem .55rem}
   .control p{margin:.45rem 0}
 }
+#signal{border-block:1px solid var(--line);background:#101e30;margin:1rem 0 2.4rem}
+#signalAudit{max-width:54rem}
+#fee{height:44px}
+#signalResult{font-size:1.15rem;color:var(--mint);font-weight:bold}
+#signalBars{display:grid;gap:1.15rem;font-variant-numeric:tabular-nums}
+.track{height:1.1rem;background:#28384e;position:relative;margin:.55rem 0}
+.track span{display:block;background:var(--sky);height:100%}
+#signalBars>div+div span{background:var(--mint)}
+.track b{position:absolute;top:-4px;bottom:-4px;width:3px;background:white;box-shadow:0 0 0 1px #101e30}

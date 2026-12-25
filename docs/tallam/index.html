@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tallam · The instructor’s notebook</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=f567f5313e3ca1e867a4">
-<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=f1ef6446a5449a590acb"></script><script defer src="desk.js?v=dfea47ee4b2a787d03ec"></script>
+<link rel="stylesheet" href="style.css?v=a6e39cb12494768e09d9">
+<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=208283672f54096b6eb9"></script><script defer src="desk.js?v=ef069816ebb9d914c782"></script>
 </head>
 <body>
 <header><a href="../index.html">← Lab</a><strong>Tallam</strong><span>Synthetic classroom</span></header>
@@ -47,6 +47,22 @@
 <p id="log" aria-live="polite"></p></fieldset>
 </article>
 </div>
+<section class="audit" aria-labelledby="orderTitle">
+<p class="caption">Conflict lab v1 · synthetic batch</p>
+<h2 id="orderTitle">Should a retry unlock the answer?</h2>
+<p>Practice needs two distinct wrong answers. Attempt A says 42. Three copies of attempt B say 42, 48 and 48. One record arrived twice. Which version would you trust?</p>
+<button id="auditOrder" aria-controls="batch" aria-expanded="false">Test all 24 arrival orders</button>
+<div id="batch" hidden>
+<p>I changed Tallam to exclude conflicting student records. This miniature applies the same idea to attempt IDs under the original two-try Practice rule, independently of your settings above.</p>
+<label for="repair">Source correction for B</label>
+<select id="repair"><option value="conflict">Keep the conflict</option><option value="42">Confirm 42</option><option value="48">Confirm 48</option></select>
+<div class="orderRows" id="orderPlot" aria-hidden="true"></div>
+<p id="orderResult" role="status"></p>
+<p id="witness"></p>
+<p>Each square represents one order of four labeled copies. Purple releases the solution. Gold offers a hint. The counts cover every ordering. They do not predict how often each order occurs.</p>
+<a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#a-test-i-care-about">Tallam engineering record</a> · <a href="policy.js">Batch code</a> · <a href="policy.test.js">Order tests</a>
+</div>
+</section>
 <section class="audit" aria-labelledby="auditTitle">
 <p class="caption">Tutor Evals · 12 recorded conversations</p>
 <h2 id="auditTitle">Is 56 right but too early?</h2>

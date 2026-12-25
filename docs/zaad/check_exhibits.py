@@ -28,6 +28,14 @@ with sync_playwright() as p:
             metrics = page.evaluate("name=>{\n    const t=performance.getEntriesByType('navigation')[0];\n    const bytes=[...performance.getEntriesByType('resource'),t].reduce((a,b)=>a+b.decodedBodySize,0);\n    const times=[];\n    for(let i=0;i<35;i++){\n      const start=performance.now();\n      if(name==='tallam') document.querySelectorAll('input[type=radio]')[i%2].click();\n      else {const s=document.querySelector('#risk');s.value=i%2 ? .45 : .5;s.dispatchEvent(new Event('input'))}\n      document.body.offsetHeight;\n      if(i>=5)times.push(performance.now()-start)\n    }\n    return [bytes,t.domContentLoadedEventEnd,times];\n   }", name)
             print(name, width, 'bytes / DOM ready ms / median full update ms', metrics[0], round(metrics[1], 1), round(statistics.median(metrics[2]), 2), flush=True)
             if name == 'tallam':
+                page.locator('#auditOrder').press('Enter')
+                assert "16/24" in page.inner_text("#orderResult")
+                assert "0/24" in page.inner_text("#orderResult")
+                assert page.locator(".orderStrip .solve").count()==16
+                page.select_option("#repair","48")
+                assert page.inner_text("#orderResult").count("24/24")==2
+                assert page.locator(".orderStrip .solve").count()==48
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.locator('#nextTrace').press('Enter')
                 assert page.input_value('#trace')=='1'
                 assert page.is_checked('[value=review]')
@@ -67,7 +75,14 @@ with sync_playwright() as p:
                 page.tap("#lock")
                 assert "$396.00" in page.inner_text("#bayLabels")
                 assert "45 left" in page.inner_text("#matched")
+                page.tap("#priceSignal")
+                assert "$3.98 higher" in page.inner_text("#signalResult")
+                assert "$6.00 lower" in page.inner_text("#signalResult")
+                assert "$16.02" in page.inner_text("#signalBars")
+                page.locator("#fee").press("ArrowRight")
+                assert "$5.00 lower" in page.inner_text("#signalResult")
                 page.tap("#nextCase")
+                assert page.inner_text("#signalResult").count("$21.00 higher")==2
                 assert page.input_value("#confirmation")=="1"
                 assert page.inner_text("#opt")=="6 cases"
                 assert "100%" in page.inner_text("#conditional")
@@ -126,6 +141,8 @@ with sync_playwright() as p:
                 page.goto(replay)
                 if name == 'zaad':
                     assert '$348.00' in page.inner_text('#bill')
+                    assert '$5.00 lower' in page.inner_text('#signalResult')
+                    assert page.input_value("#fee")=="21"
                     assert page.inner_text('#score') == '$300.98'
                     assert page.locator("#plans tr").count()==64
                     assert "$396.00" in page.inner_text("#bayLabels")
@@ -134,6 +151,9 @@ with sync_playwright() as p:
                     assert page.locator('#ledger tr').count() == 0
                 else:
                     assert page.input_value('#trace') == '4'
+                    assert page.input_value("#repair")=="48"
+                    assert page.is_visible("#batch")
+                    assert page.inner_text("#orderResult").count("24/24")==2
                     assert 'solution locked' in page.inner_text('#report')
                     assert 'Hint 1' in page.text_content('#stage')
             assert not errors, errors

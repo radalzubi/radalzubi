@@ -69,3 +69,23 @@ for(let sample=0;sample<256;sample++){
     assert.deepEqual(result[i].errors,distinct.length<threshold?["release"]:[]);
   }
 }
+
+const {auditOrder,reconcile}=require("./policy");
+for(const [repair,early,clean] of [["conflict",16,0],["42",0,0],["48",24,24]]){
+  const {runs}=auditOrder(repair);
+  assert.equal(new Set(runs.map(r=>r.order.map(v=>v.copy).join())).size,24);
+  assert.equal(runs.filter(r=>r.firstMove==="solve").length,early);
+  assert.equal(runs.filter(r=>r.cleanMove==="solve").length,clean);
+  for(const run of runs){
+    assert.equal(run.firstMove==="solve",run.order.find(o=>o.id==="B").value==="48");
+    assert.deepEqual(run.conflict,repair==="conflict"?["B"]:[]);
+  }
+}
+assert.throws(()=>auditOrder("49"),RangeError);
+for(let i=0;i<256;i++){
+  const batch=Array.from({length:1+draw(10)},()=>({id:String(draw(5)),value:["42","48","56"][draw(3)]}));
+  const valid=batch.filter(x=>!batch.some(y=>x.id===y.id && x.value!==y.value));
+  const count=new Set(valid.map(o=>o.value).filter(v=>v!=="56")).size;
+  for(const input of [batch,[...batch].reverse(),[...batch,...batch]])
+    assert.equal(reconcile(input).cleanCount,count);
+}

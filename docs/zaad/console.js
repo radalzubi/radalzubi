@@ -25,6 +25,7 @@ function update(){
     el(key+"Out").textContent=key==="demand"?params[key]:el("params").contains(el(key))?pct(params[key]):money(params[key]);
   }
   solution=planner.plan(params);
+  if(!el("signalAudit").hidden) renderSignal(true);
   inspected=-1;
   render();
 }
@@ -348,8 +349,34 @@ async function timeSearches(model,runId){
 el("cashSwitch").onclick=()=>{sharedCash=!sharedCash;renderCash();};
 el("limit").oninput=renderCash;
 
+function renderSignal(open){
+  clearShare();
+  el("signalAudit").hidden=!open;
+  el("priceSignal").setAttribute("aria-expanded",String(open));
+  el("priceSignal").textContent=open?"Close scanner comparison":"Price the scanner both ways";
+  el("signalTitle").textContent="Pay $"+el("fee").value+" to know what arrived?";
+  if(!open) return;
+  const fee=Number(el("fee").value);
+  const {current,locked,flexible}=planner.visibility(params,fee);
+  el("feeOut").textContent=money(fee);
+  const describe=x=>Math.abs(x.net)<.005?"break even to the cent":
+    (x.net>0?"buy":"skip")+" · "+money(Math.abs(x.net))+(x.net>0?" lower":" higher");
+  el("signalResult").textContent="Regular order locked → "+describe(locked)+
+    ". Free to reorder → "+describe(flexible)+".";
+  const max=Math.max(fee,flexible.ceiling,1)*1.05;
+  el("signalBars").innerHTML=[["Locked",locked],["Replanned",flexible]].map(([title,row])=>
+    '<div><strong>'+title+' · '+row.q+' cases · fee ceiling '+money(Math.max(0,row.ceiling))+'</strong>'+
+    '<div class="track" aria-hidden="true"><span style="width:'+100*Math.max(row.ceiling,0)/max+'%"></span><b style="left:'+100*fee/max+'%"></b></div>'+
+    'Score with fee '+money(row.score)+'</div>').join("");
+  el("signalReason").textContent="Without a scanner, the best order is "+current.q+" cases at "+money(current.score)+
+    ". Replanning the regular order adds "+money(Math.max(0,flexible.ceiling-locked.ceiling))+
+    " of value beyond changing rush orders alone. The fee applies to every outcome, so it enters the score exactly once.";
+}
+el("priceSignal").onclick=()=>renderSignal(el("signalAudit").hidden);
+el("fee").oninput=()=>renderSignal(true);
+
 function saveState(){
-  return new URLSearchParams({...params,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
+  return new URLSearchParams({...params,scanner:Number(!el("signalAudit").hidden),fee:el("fee").value,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
     rushCases:rush??"",locked:Number(locked),alternative,cash:Number(sharedCash),limit:el("limit").value});
 }
 function loadReplay(){
@@ -372,6 +399,8 @@ function loadReplay(){
     if(Number(input.value)===value) params[key]=value;
   }
   el("cases").value=args.get("cases")||"5";
+  el("fee").value=args.get("fee")||"20";
+  renderSignal(args.get("scanner")==="1");
   revealed=args.get("reveal")==="1";
   update();
   const rows=solution.best.outcomes;

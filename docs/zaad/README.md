@@ -51,3 +51,17 @@ After the first reveal, **Next case** restores the editable planner’s defaults
 The Node suite checks 16 additional seeded combinations of prices, demand, probabilities, risk weight and regular case count. For each it exhaustively enumerates the rush decisions and directly sorts the resulting costs to check the optimized score.
 
 The browser test locks and resets the doors, verifies both conditional probabilities, checks alternative prices, toggles the actual graph from 6 to 12 links, tests infeasibility and verifies URL restoration for all three experiments. Animations respect reduced motion.
+
+## Receipt experiment v1
+
+The [public comparison](https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#L17-L32) establishes the two fully optimized cases. This exhibit adds a synthetic scanner fee and an intermediate decision time. The scanner guarantees that every on-time shipment posts by review. Both purchase decisions for the scanner occur before demand is known. The regular order may already be committed. The receiving-floor fixture stays fixed.
+
+| Original planner settings | Regular cases | Score before fee | Score with $20 scanner |
+|---|---:|---:|---:|
+| Existing visibility | 7 | 300.9795 | No scanner |
+| Perfect receipts, existing optimum locked | 7 | 284.9625 | 304.9625 |
+| Perfect receipts, regular order replanned | 6 | 274.9800 | 294.9800 |
+
+The break-even fees are $16.017 and $25.9995. Adding a deterministic fee F to every outcome shifts both the mean and worst-tenth cost by F. Their weighted average therefore rises by F. The fee is paid every cycle, including when a receipt would already have been posted. Delays, imperfect scans, implementation costs and behavior changes are outside this model. The locked quantity always comes from the optimum under current assumptions, independently of the visitor’s slider order. Setting posting to 100% eliminates the value of the additional signal.
+
+The Node suite independently enumerates rush choices under perfect receipts for every regular quantity across nine late-probability and risk settings. Browser checks exercise the price reversal, changed information, and URL restoration. A local Chromium 156 run alternating the fee between $20 and $21 measured median changes of 4.20 ms at 390 px and 2.30 ms at 1024 px. This includes layout and excludes paint over 30 changes after five warmups. Timing varies with device load.

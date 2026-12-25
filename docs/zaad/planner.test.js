@@ -142,3 +142,23 @@ for(let i=0;i<16;i++){
   const q=draw(17);
   near(plan(p).curve[q].score,brute(p,q));
 }
+
+const {visibility}=require("./planner");
+const deal=visibility(defaults,20);
+near(deal.locked.ceiling,16.017);
+near(deal.flexible.ceiling,25.9995);
+near(deal.locked.score,304.9625);
+near(deal.flexible.score,294.98);
+assert.equal(deal.locked.q,7);
+assert.equal(deal.flexible.q,6);
+assert.throws(()=>visibility(defaults,-1),RangeError);
+for(const risk of [0,.5,1]) for(const late of [0,.3,1]){
+  const p={...defaults,risk,late};
+  const {current,locked,flexible}=visibility(p,20);
+  const full={...p,confirmation:1};
+  near(locked.score,brute(full,current.q)+20);
+  near(flexible.score,Math.min(...Array.from({length:17},(_,q)=>brute(full,q)))+20);
+  assert.ok(locked.ceiling>=-1e-8 && flexible.ceiling>=locked.ceiling-1e-8);
+  near(visibility(full,0).flexible.ceiling,0);
+  if(late!==.3) near(flexible.ceiling,0);
+}

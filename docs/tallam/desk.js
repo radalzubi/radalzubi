@@ -182,10 +182,39 @@ function compare(visible) {
   });
 }
 el("compare").onclick=()=>compare(el("comparison").hidden);
+function renderBatch(open){
+  invalidateLink();
+  el("batch").hidden=!open;
+  el("auditOrder").setAttribute("aria-expanded",String(open));
+  el("auditOrder").textContent=open?"Close arrival test":"Test all 24 arrival orders";
+  if(!open) return;
+  const {runs}=tutor.auditOrder(el("repair").value);
+  el("orderPlot").replaceChildren();
+  const results=[];
+  for(const [name,key] of [["Keep first","firstMove"],["Exclude conflicts","cleanMove"]]){
+    const solved=runs.filter(row=>row[key]==="solve").length;
+    const title=name+" · "+solved+"/24 release";
+    results.push(title);
+    const strip=node("div","","orderStrip");
+    for(const row of runs) strip.append(node("span","",row[key]));
+    el("orderPlot").append(node("strong",title),strip);
+  }
+  const witness=runs.find(row=>row.firstMove!==row.cleanMove);
+  el("orderResult").replaceChildren(node("span",results.join(". ")+". ","screenOnly"));
+  el("orderResult").append(witness?
+    "Excluding B leaves only A. A repeat cannot restore the discarded answer.":
+    "The copies agree. Both rules produce the same recommendation in every order.");
+  el("witness").textContent=witness?
+    "One failure · "+witness.order.map(v=>v.id+"="+v.value).join(" → ")+
+    ". Keeping the first B counts 48 before its conflicting copy arrives.":
+    "After correction · A=42 and B="+el("repair").value+" give "+runs[0].cleanCount+" distinct wrong "+(runs[0].cleanCount===1?"answer.":"answers.");
+}
+el("auditOrder").onclick=()=>renderBatch(el("batch").hidden);
+el("repair").onchange=()=>renderBatch(true);
 function saveState() {
   return new URLSearchParams({course:course(),pages:allowed().join(","),threshold:el("threshold").value,
     attempts:attempts.join(","),hint:Number(hint),trace:traces[el("trace").value].id,
-    diff:Number(!el("comparison").hidden)});
+    repair:el("batch").hidden?"":el("repair").value,diff:Number(!el("comparison").hidden)});
 }
 function loadReplay() {
   const args=new URLSearchParams(location.hash.slice(1));
@@ -197,6 +226,9 @@ function loadReplay() {
     hint=args.get("hint")==="1";
     el("trace").value=trace;
   }
+  const repair=args.get("repair");
+  el("repair").value=["42","48"].includes(repair)?repair:"conflict";
+  renderBatch(["42","48","conflict"].includes(repair));
   compare(args.get("diff")==="1");
   update();
 }

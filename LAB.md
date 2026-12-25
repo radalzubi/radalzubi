@@ -6,6 +6,14 @@
 
 On the home page, drag the East River view or focus it and use the arrow keys. Home resets the camera. Choose **Close the bridge** to open [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) at 08:00 with only the Brooklyn Bridge closed. The model reroutes 25,305 passenger trips over 72 hours. Move the hour slider or select **Jump to reopening** to reach 14:00. If you open Metropolis directly, turn off **Also suspend the L** to isolate the bridge. Compare **Try bus lanes** with the shock alone, then select **All 59 districts** to inspect the map. The skyline uses simplified NYC building footprints, roof heights, shoreline, piers and bridge geometry. Lighting, bridge details and water motion are illustrative. The scene runs from bundled geometry. In the [Metropolis repository](https://github.com/radalzubi/metropolis), inspect `public/geometry.py` for the conversion and `lab/skyline.js` for the renderer.
 
+### [Noon crossing v1](docs/metropolis/trip.html) · follow trip 854
+
+This separate scheduled corridor uses MTA departures for an ordinary weekday, May 2024 OD estimates and synthetic access, capacity and patience. The city assignment still reserves paths on departure. Here, a rider has to reach each platform before taking a place on the next train.
+
+Trip 854 is 100th in line when the L resumes at 12:02:30. Only 14 residual places are available in the example. Waiting gets the rider to work at 12:47, compared with 11:59:30 without a suspension. Switching just this rider to the M and 6 gets them there at 12:17:30 and advances ten other arrivals. Try a 30-minute wait limit. The rider who stayed with the L now arrives at 12:17:30 too. The cost is 82 more travelers timing out. Every outcome is modeled.
+
+[Assumptions, schedule versions and failures](https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md) · [Differential tests](docs/metropolis/corridor.test.cjs)
+
 ### Reproduce the ranking
 
 Run the bridge closure from 08:00 to 14:00. Toggle **Also suspend the L** to add the 08:00 to noon closure. **Who gains, who waits?** shows the exact remaining slots on the transit path and which district picks up the most truck waits. Check the two parsed intervals. Compare bus lanes against the shock with no intervention over all 72 hours. The right column reports the modeled change in burden, rounded after subtraction.
@@ -54,11 +62,15 @@ Choose **Neither agreed** to inspect August while the July votes stay pinned. Au
 
 Restore all sources and select **All 550 months · retrospective**. At the strict 100,000 threshold, waiting for the second estimate fixes 25 disagreements with the third estimate and introduces 12. Both early calls agree with the third in 496 months and both disagree in 17. Total disagreements fall from 42 to 29. July is one of the 12 new disagreements. Equality means hold. The third estimate can change again, and there is no modeled cost of waiting.
 
+The edition trace links each dated value to a published BLS issue. In the separate walk-forward experiment, 84 months from 2018–2024 contribute completed outcomes. At a 100,000 cutoff with 0.05 hypothetical delay cost, the adaptive rule waits five times and records three disagreements with the third edition. Acting immediately and always waiting each disagree twice. The third release remains revisable.
+
 Only 120 months have scheduled dates. The other 430 support release order only. Calendar scoring excludes undated and immature observations from this comparison. Votes are unsigned and the full archive is bundled locally. [Vintage checks](https://github.com/radalzubi/hindsight/blob/main/LAB.md) · [Original evidence desk and L train](docs/hindsight/casebook.html)
 
 ### [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · pay for 32 of 96?
 
-Set the allowance to +4. Pay the 32-carton bill for $800, then hold the bill for 96 when 91 arrived. Five of 42 combinations survive, all using net receipts with allowances from zero to four. The selected allowance remains an assumption. Contradict an answer to block export, undo it and use the saved answers. Probe a return, a price change and a missing receipt. Approve the validated [workflow.v2](https://github.com/radalzubi/imprint/blob/main/LAB.md) for sandbox testing and send it directly to Trial. The contract covers one matched-price line and whole bills. A correction requires a new bill.
+First try **Pay now** twice and search for a counterexample. In the finite 96-carton domain, 304,192 of 556,101 combinations disagree with North's target rule. The first failure includes 96 received and one returned. Repair the second answer and recheck. The revision clears that domain. Send the actual revision to Trial and diagnose it against both customer policies. Applying it to South exposes eight valid invoices that would be delayed. These counts describe the enumerated cases, not rates in production.
+
+For the separate tolerance experiment, set the allowance to +4. Pay the 32-carton bill for $800, then hold the bill for 96 when 91 arrived. Five of 42 combinations survive, all using net receipts with allowances from zero to four. The selected allowance remains an assumption. Contradict an answer to block export, undo it and use the saved answers. Probe a return, a price change and a missing receipt. Approve the validated [workflow.v2](https://github.com/radalzubi/imprint/blob/main/LAB.md) for sandbox testing and send it directly to Trial. The contract covers one matched-price line and whole bills. A correction requires a new bill.
 
 ### [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) · who loses if the rule ships?
 
@@ -93,6 +105,11 @@ In the separate three-product example, leave shared cash off. Full enumeration t
 
 Choose **Add shared cash** at $825. One row joins all six columns, so the component solver also tries 4,096 vectors. All three searches find ten feasible plans. Any one product can reach 70% service, but the joint maximum is 90 units out of 300. At $600 no plan covers even the $675 minimum penalty. Use **Time both searches** to measure the full and component methods locally. The tiny synthetic case provides no production speedup or customer savings estimate. [Search, benchmark sources and tests](docs/zaad/README.md)
 
+### New adversarial cases
+
+- In Tallam, replay all 24 orders of four synthetic events. Keeping the first conflicting record allows the answer in 16 orders. Excluding the conflict prevents release in all 24 until an instructor resolves the evidence.
+- In ZAAD, price an earlier receipt signal at $20. With seven regular cases already committed, the objective is $3.98 higher after the fee. With the initial order free to change, it is $6 lower. This is a hypothetical information experiment on the tiny purchasing problem.
+
 ## Run a local copy
 
 From the profile checkout, serve the bundled site and open [localhost](http://127.0.0.1:8235/).
@@ -120,6 +137,9 @@ Use Python 3.11+ and Node 22+. Run these commands from the profile root with the
 ```sh
 python3 check_links.py
 node docs/metropolis/test.cjs
+node docs/metropolis/geometry.test.cjs
+node docs/metropolis/decision.test.cjs
+node docs/metropolis/corridor.test.cjs
 node docs/tallam/policy.test.js
 node docs/zaad/planner.test.js
 python3 -B ../metropolis/public/gcheck/test_gcheck.py

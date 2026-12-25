@@ -15,6 +15,10 @@ for name in ['','metropolis','hindsight','imprint','trial','tallam','zaad']:
     page=Path('docs')/name/'index.html'
     Links().feed(page.read_text())
 
+for page in sorted(Path('docs').rglob('*.html')):
+    if page.name in ('harbor.html','trip.html'):
+        Links().feed(page.read_text())
+
 class Head(HTMLParser):
     fields={}
     def handle_starttag(self, tag, attrs):

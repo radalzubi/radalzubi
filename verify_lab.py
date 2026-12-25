@@ -29,6 +29,12 @@ with sync_playwright() as pw:
         assert "25,305" in page.inner_text("#riverImpact")
         page.tap("#recovery")
         assert page.input_value("#hour")=="14" and "OPEN" in page.inner_text("#gate")
+        page.tap("#followTrip")
+        expect(page.locator("#load")).to_contain_text("107 still waiting")
+        page.tap("#choose")
+        assert "12:17:30" in page.inner_text("#outcome")
+        page.tap("#back")
+        expect(page.locator("#riverTime")).to_have_value("14")
         visit("")
         page.tap("#beltControl")
         assert page.get_attribute("#beltControl","aria-pressed")=="true"
@@ -60,6 +66,8 @@ with sync_playwright() as pw:
         assert "+144,000" in page.inner_text("#number")
         assert "Expand → Hold → Expand" in page.inner_text("#revisionNow")
         assert "13" in page.inner_text("#delta")
+        assert page.locator("#editions a").count()==3
+        assert "Waiting hurt" in page.inner_text("#revisionTitle")
         assert page.locator("#groups button").count()==4
         page.tap('[data-group="neither"]')
         assert "+78,000" in page.inner_text("#number")
@@ -146,7 +154,26 @@ with sync_playwright() as pw:
             assert expected in page.inner_text("#log")
         page.tap("#isolate")
         assert "Denied" in page.inner_text("#log")
+        visit("imprint")
+        for _ in range(2):
+            page.tap("#actions button:first-child")
+        page.tap("#hunt")
+        assert "96 arrived − 1 returned" in page.inner_text("#witness")
+        page.tap("#repair")
+        assert "0 mismatches / 556,101" in page.inner_text("#tally")
+        repaired=json.loads(page.text_content("#json"))
+        page.tap("#approve")
+        page.tap("#send")
+        page.wait_for_selector("#diagnose")
+        assert json.loads(page.text_content("#json"))==repaired
+        page.tap("#diagnose")
+        assert "south / h01" in page.inner_text("#failure")
+        page.tap("#recheck")
+        assert "8 fixed" in page.inner_text("#delta")
         visit("tallam")
+        page.tap("#auditOrder")
+        assert "16/24" in page.inner_text("#orderResult")
+        assert "0/24" in page.inner_text("#orderResult")
         page.tap('[data-try="42"]')
         assert "Hint 2" in page.text_content("#stage")
         page.tap('[data-try="48"]')
@@ -166,6 +193,9 @@ with sync_playwright() as pw:
         assert "45 left" in page.inner_text("#bayLabels")
         assert "3 short" in page.inner_text("#bayLabels")
         assert "$300.98" in page.inner_text("#matched")
+        page.tap("#priceSignal")
+        assert "$3.98 higher" in page.inner_text("#signalResult")
+        assert "$6.00 lower" in page.inner_text("#signalResult")
         assert page.locator("#graph .edge").count()==6
         page.tap("#cashSwitch")
         assert page.locator("#graph .edge").count()==12

@@ -37,9 +37,22 @@ head.feed(Path('docs/index.html').read_text().split('</head>')[0])
 url='https://radalzubi.github.io/radalzubi/'
 assert head.fields['og:url']==head.fields['canonical']==url
 assert all(head.fields[k] for k in ('og:title','og:description','og:type','description'))
-assert head.fields['og:image']==url+'lab-preview.png'
+from hashlib import sha256
 import struct
-assert struct.unpack('>II',Path('docs/lab-preview.png').read_bytes()[16:24])==(1200,630)
+import re
+
+image = head.fields['og:image']
+assert image == head.fields['twitter:image'] and image.startswith(url)
+assert head.fields['twitter:card'] == 'summary_large_image'
+assert head.fields['og:image:alt'] and head.fields['og:image:alt'] == head.fields['twitter:image:alt']
+assert (head.fields['og:image:width'], head.fields['og:image:height']) == ('1200','630')
+name = image[len(url):]
+assert re.fullmatch(r'rad-alzubi-[0-9a-f]{16}\.png', name)
+for filename in (name, 'lab-preview.png'):
+    data = (Path('docs') / filename).read_bytes()
+    assert data.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', data[16:24]) == (1200, 630)
+    if filename == name:
+        assert name == 'rad-alzubi-' + sha256(data).hexdigest()[:16] + '.png'
 
 from assets import version_assets
 version_assets(check=True)

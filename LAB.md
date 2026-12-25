@@ -150,7 +150,7 @@ From the profile checkout, serve the bundled site and open [localhost](http://12
 python3 -m http.server 8235 --bind 127.0.0.1 --directory docs
 ```
 
-All seven studies use local assets. Wasel is a static source walkthrough. The other six include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a [1200 × 630 preview](https://radalzubi.github.io/radalzubi/lab-preview.png).
+All seven studies use local assets. Wasel is a static source walkthrough. The other six include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. Run `python3 preview.py` to render the local graph and refresh both image tags using the PNG content hash. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
 
 ## Build and verify
 

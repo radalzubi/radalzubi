@@ -293,7 +293,7 @@ function drawMatrix(model){
 let timingRun=0;
 function renderCash(){
   const runId=++timingRun;
-  el("timing").textContent="";
+  el("searchTiming").textContent="";
   el("benchmark").disabled=false;
   clearShare();
   const budget=sharedCash?Number(el("limit").value):null;
@@ -334,7 +334,7 @@ function renderCash(){
 async function timeSearches(model,runId){
   const trials=[[],[]], searches=[planner.fullSearch,planner.solveComponents];
   el("benchmark").disabled=true;
-  el("timing").textContent="Measuring this device…";
+  el("searchTiming").textContent="Measuring this device…";
   for(let pair=0;pair<9;pair++){
     await new Promise(resolve=>setTimeout(resolve,12));
     if(runId!==timingRun) return;
@@ -350,7 +350,7 @@ async function timeSearches(model,runId){
   const [full,split]=trials.map(t=>t.sort((a,b)=>a-b)[3]);
   const note=model.count===1?"No split is possible. Both methods inspect every vector, so timing differences cannot be credited to decomposition.":
     split>=full?"No measured speedup in this run.":"Component search took less time in this run.";
-  el("timing").textContent="Local median per search · Full "+full.toFixed(2)+" ms · Components "+
+  el("searchTiming").textContent="Local median per search · Full "+full.toFixed(2)+" ms · Components "+
     split.toFixed(2)+" ms. "+note+" Seven paired batches of five after two warmups. Includes joining results, excludes painting. Device load and clock precision affect timings.";
   el("benchmark").disabled=false;
 }

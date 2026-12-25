@@ -3,8 +3,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+
     def handle_starttag(self,tag,attrs):
         for key,value in attrs:
+            if key == 'id':
+                assert value not in self.ids, (page, 'duplicate id', value)
+                self.ids.add(value)
             if key not in ('href','src') or not value: continue
             url=urlsplit(value)
             if url.scheme or url.netloc or not url.path: continue

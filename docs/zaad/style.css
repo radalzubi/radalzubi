@@ -8,7 +8,7 @@ h2,h3{margin:.5rem 0 .8rem}
 .experiment,.contrast,.grid,#floor{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(1rem,4vw,3.1rem);align-items:start;margin:1.45rem 0}
 .experiment>*,.contrast>*,.grid>*,#floor>*{min-width:0}
 .contrast{grid-template-columns:1fr 1fr;margin:1rem 0 0;border-top:1px solid var(--rule);padding-top:.75rem}
-#groups,.note,#counts,#proof,#timing,footer,.legend,#weights{color:var(--muted);font-size:.91em}
+#groups,.note,#counts,#proof,#searchTiming,footer,.legend,#weights{color:var(--muted);font-size:.91em}
 #work{font-weight:600;color:var(--teal)}
 .cashSetup{font-size:.94em;border-left:2px solid var(--teal);padding-left:1.15rem}
 table{width:100%;text-align:right;white-space:nowrap;font-size:.93em}

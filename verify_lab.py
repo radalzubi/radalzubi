@@ -42,6 +42,17 @@ with sync_playwright() as pw:
             expect(page.locator("#reason")).to_contain_text(plans+" plans")
             assert page.locator("#cashEdges path").count() == (6 if shared else 0)
             assert page.get_attribute("#join", "aria-pressed") == str(shared).lower()
+        for origin, selector in [("", ".minor"), ("zaad", '.contents a[href="#timing"]')]:
+            if origin:
+                visit(origin)
+            page.locator(selector).press("Enter")
+            page.wait_for_url("**/zaad/index.html#timing", wait_until="load")
+            target = page.locator("section.measured:target")
+            expect(target.locator("h2")).to_be_in_viewport()
+            expect(target).to_contain_text("783.7")
+            assert not page.locator("#math").evaluate("e=>e.open")
+            assert page.locator("#timing").count() == 1
+        visit("")
         page.locator('.story').press("Enter")
         expect(page.locator("#departures tr:first-child")).to_contain_text("#100")
         assert page.locator("#departures tr:first-child td").all_inner_texts()[:5]==["121","14","14","107","4"]

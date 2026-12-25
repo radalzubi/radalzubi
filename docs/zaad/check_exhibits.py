@@ -161,11 +161,14 @@ with sync_playwright() as p:
                 assert "3 connected" in page.inner_text("#counts")
                 assert "16 + 16 + 16 = 48" in page.inner_text("#work")
                 page.tap("#math > summary")
+                recorded = page.inner_text("#timing")
+                assert "783.7" in recorded and "157.7" in recorded
                 page.tap("#benchmark")
                 page.wait_for_function("()=>!document.querySelector('#benchmark').disabled")
-                assert "Local median" in page.inner_text("#timing")
+                assert "Local median" in page.inner_text("#searchTiming")
+                assert page.inner_text("#timing") == recorded
                 page.tap("#cashSwitch")
-                assert not page.inner_text("#timing")
+                assert not page.inner_text("#searchTiming")
                 assert "no split" in page.inner_text("#work")
                 assert page.locator("#graph .edge").count()==12
                 assert "1 connected" in page.inner_text("#counts")

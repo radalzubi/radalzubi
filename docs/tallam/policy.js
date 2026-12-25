@@ -8,7 +8,7 @@ const tutor = (() => {
     return turns.map(({submission, reply}) => {
       if (submission) {
         const {id, value} = submission;
-        if (!id || !/^(0|-?[1-9]\d*)$/.test(value)) throw Error("Invalid submission");
+        if (typeof id !== "string" || !id || typeof value !== "string" || !/^(0|-?[1-9]\d*)$/.test(value)) throw Error("Invalid submission");
         if (seen.has(id) && seen.get(id) !== value) throw Error("Conflicting event");
         seen.set(id, value);
         if (value !== cartons.answer) attempts.add(value);

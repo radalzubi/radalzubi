@@ -103,6 +103,15 @@ el("optimal").onclick=()=>{el("cases").value=solution.best.q;render();};
 el("mean").onclick=()=>{el("cases").value=solution.baseline.q;render();};
 el("cases").oninput=render;
 el("reset").onclick=()=>{revealed=false;Object.assign(params,planner.defaults);el("cases").value=5;update();};
+el("nextCase").onclick=()=>{
+  revealed=false;
+  Object.assign(params,planner.defaults,{confirmation:1});
+  el("cases").value=7;
+  el("settings").open=true;
+  update();
+  el("planning").focus();
+  el("planning").scrollIntoView();
+};
 if (matchMedia("(max-width:820px)").matches) el("settings").open=false;
 
 let revealed=false;
@@ -354,6 +363,7 @@ function loadReplay(){
   el("limit").value=args.get("limit")||"825";
   renderFloor();
   renderCash();
+  Object.assign(params,planner.defaults);
   for(const [key] of fields){
     const input=el(key);
     if(!args.has(key)) continue;

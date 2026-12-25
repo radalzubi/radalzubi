@@ -141,6 +141,10 @@ function setRules(name,approved,threshold=2) {
   pageChoices.forEach(item=>item.checked=approved.includes(item.value));
   el("threshold").value=threshold;
 }
+el("nextTrace").onclick=()=>{
+  el("trace").selectedIndex=(el("trace").selectedIndex+1)%traces.length;
+  el("restore").click();
+};
 el("restore").onclick=()=>{
   const name=traces[el("trace").value].policy;
   setRules(name,policies[name].allowed);

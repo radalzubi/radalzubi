@@ -132,3 +132,13 @@ for(const coeff of [[1,0,0,0,0,0],[0,0,0,0,0,0]]){
   assert.equal(failed.maxima,null);
   assert.deepEqual(failed.keys,[]);
 }
+
+// Compare optimized recourse to independent enumeration, including mixed loss weights.
+let seed=907;
+const draw=n=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)%n;
+for(let i=0;i<16;i++){
+  const p={demand:24+draw(157),late:draw(21)/20,confirmation:draw(21)/20,risk:draw(21)/20,
+    regular:(2+draw(31))/4,rush:(2+draw(47))/4,shortage:(1+draw(50))/2,surplus:(1+draw(60))/10};
+  const q=draw(17);
+  near(plan(p).curve[q].score,brute(p,q));
+}

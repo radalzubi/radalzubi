@@ -6,7 +6,7 @@ This is a synthetic reference exercise based on [TALLAM.md](https://github.com/r
 
 The preview tries approved templates from most to least informative and refuses when none qualifies. Only distinct incorrect numeric submissions advance the stage. The trace inspector uses the current policy on the original submission sequence. It checks literal answers, templates, declared arithmetic, page permission and exact quote support for this one fixed question. No language model, arbitrary file import, general semantic validation or student performance measurement is involved.
 
-Run `node policy.test.js` here with Node 20+. It compares all 16 turns against the published verdicts under their original policies, exercises 144 combinations of policy, page set, attempt count and intent, rejects conflicting events and times 1,000 replays of the full suite including assertions. Timing depends on hardware.
+Run `node policy.test.js` here with Node 20+. It compares all 16 turns against the published verdicts under their original policies, exercises 144 combinations of policy, page set, attempt count and intent, checks 256 seeded submission histories against an independent count of distinct wrong answers, rejects conflicting events and non-string values, and times 1,000 replays of the full suite including assertions. Timing depends on hardware.
 
 ## Replay and browser checks
 

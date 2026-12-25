@@ -46,4 +46,8 @@ Without the cash row there are three independent blocks with 16 local candidates
 
 With no cash row there are 64 feasible plans. With $825 there are 10. Each service can individually reach 70%, while the best joint plan serves 90 of 300. At $600 no plan can cover even the $675 minimum penalty. This deliberately tiny check measures no production speedup.
 
+After the first reveal, **Next case** restores the editable planner’s defaults with seven cases selected and raises the posting rate from 60% to 100%. Every pending receipt now means a late shipment. The recommended regular order drops to six cases. The receiving floor retains its original probabilities so its bills remain comparable to the public fixture.
+
+The Node suite checks 16 additional seeded combinations of prices, demand, probabilities, risk weight and regular case count. For each it exhaustively enumerates the rush decisions and directly sorts the resulting costs to check the optimized score.
+
 The browser test locks and resets the doors, verifies both conditional probabilities, checks alternative prices, toggles the actual graph from 6 to 12 links, tests infeasibility and verifies URL restoration for all three experiments. Animations respect reduced motion.

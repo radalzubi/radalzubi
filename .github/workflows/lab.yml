@@ -12,5 +12,6 @@ jobs:
       - run: python3 check_links.py
       - run: node docs/metropolis/test.cjs
       - run: node docs/metropolis/geometry.test.cjs
+      - run: node docs/metropolis/decision.test.cjs
       - run: node docs/tallam/policy.test.js
       - run: node docs/zaad/planner.test.js

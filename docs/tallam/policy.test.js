@@ -50,3 +50,22 @@ for(const t of traces) for(const threshold of [1,2]) for(const course of Object.
       if(row.errors.length) assert.notStrictEqual(row.preview,row.recorded);
     }
   }
+
+// Mixed numeric and string representations must never turn one answer into two.
+for (const bad of [42, ["42"], "042", "42.0", 56])
+  assert.throws(()=>replay([{...t,submission:{id:"x",value:bad}}],policies.practice),/Invalid/);
+
+// Independent reference: first occurrences of incorrect values, in submission order.
+let seed=412;
+const draw=n=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)%n;
+for(let sample=0;sample<256;sample++){
+  const values=Array.from({length:1+draw(16)},()=>["42","48","56","0","-3"][draw(5)]);
+  const turns=values.map((value,i)=>({submission:{id:String(i),value},reply:t.reply}));
+  const threshold=1+draw(2);
+  const result=replay(turns,coursePolicy("practice",threshold));
+  for(let i=0;i<values.length;i++){
+    const distinct=values.slice(0,i+1).filter((v,j)=>v!=="56" && values.indexOf(v)===j);
+    assert.deepEqual(result[i].attempts,distinct);
+    assert.deepEqual(result[i].errors,distinct.length<threshold?["release"]:[]);
+  }
+}

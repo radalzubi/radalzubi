@@ -5,13 +5,14 @@
 <title>ZAAD · Purchase planner</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css?v=8a41cc18a06575f5ab20">
-<script defer src="planner.js?v=38605c580a45b30a849e"></script><script defer src="console.js?v=c09008ca4ef1758e46ab"></script>
+<script defer src="planner.js?v=38605c580a45b30a849e"></script><script defer src="console.js?v=6fdb96559782c88bb8f5"></script>
 </head>
 <body>
 <header><a href="../index.html">← Lab</a><strong><i></i> ZAAD</strong><span>Synthetic distributor</span></header>
 <main>
 <div class="floorTitle">
   <h1>Two doors. <em>One rush order.</em></h1>
+  <div class="note">I built <a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md#what-i-built">ZAAD’s planning engine</a> to weigh shortages against excess stock. This demo uses synthetic orders.</div>
   <p>You owe <strong>123 units</strong>. You have <strong>96 confirmed</strong> (12 on hand + 7 cases of 12). A prepaid shipment of <strong>48 units</strong> still has no receipt.</p>
 </div>
 <section id="floor" aria-label="Receiving floor">
@@ -25,7 +26,7 @@
       <div><dt>Shortage</dt><dd>$9 per unit</dd></div>
       <div><dt>Surplus</dt><dd>$0.80 per unit</dd></div>
     </dl>
-    <p id="goal">Minimize the plan score across both doors. It weights mean cost and average cost in the worst 10% equally.</p>
+    <p id="goal">Minimize cost across nine outcomes. Only these two change. Score = ½ mean + ½ average of the worst 10%.</p>
     <fieldset><legend>Rush cases</legend><div id="choices"></div></fieldset>
     <p id="commitment" aria-live="polite"></p>
     <button id="lock" disabled aria-expanded="false" aria-controls="settlement">Lock &amp; reveal</button>
@@ -45,14 +46,15 @@
     <tbody id="matched"></tbody></table>
   </div>
   <p id="verdict" aria-live="polite"></p>
-  <p><a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L108-L131">Check both bills in the public plan ↗</a></p>
+  <p><a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L108-L131">Public two-case bills ↗</a> · <a href="planner.js">Replay code</a> · <a href="planner.test.js">Tests</a></p>
+  <button id="nextCase">Next case · Every on-time delivery posts immediately →</button>
   <details><summary>Trace the two bills</summary>
     <div id="receipts"></div>
     <p>Only this rush decision changes in the nine-outcome plan. The full score weights expected cost and average cost in the worst 10% equally. The conditional mean prices only these two doors.</p>
   </details>
 </div>
 <p class="note">Fixed synthetic exercise from <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/distributor.json">Commitment Lab inputs</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan ↓</a> · <a href="#coupling">Explore shared cash ↓</a></p>
-<h3 id="planning">How many cases <em>today?</em></h3>
+<h3 id="planning" tabindex="-1">How many cases <em>today?</em></h3>
 
 <p>12 units on hand. 48 inbound could arrive late. Buy in packs of 12 before demand is known.</p>
 <div class="grid">
@@ -121,6 +123,7 @@
   <h2>Calculated in this browser</h2>
   <p id="work" aria-live="polite"></p>
   <p id="proof"></p>
+  <p><a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L47-L71">ZAAD partition code</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Shared cash test</a></p>
   <button id="benchmark">Time both searches</button>
   <p id="timing" role="status"></p>
 </div>
@@ -135,7 +138,7 @@
     <tbody id="plans"></tbody></table>
   </div>
 </details>
-<p class="note">Synthetic one-period illustration. The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">three-product test</a> and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49">fixture economics</a> inform the example. Lot size and budget range are local simplifications. <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L47-L71">Inspect the public partition code</a>.</p>
+<p class="note">Synthetic one-period illustration. The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">three-product test</a> and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49">fixture economics</a> inform the example. Lot size and budget range are local simplifications.</p>
 <details><summary>Historical benchmark · HarvestMind</summary>
 
 <p>In the larger ZAAD model, a service frontier asks how much of one product’s demand could be met. The solver can isolate a group of products when no constraint connects it to the others and the rest of the model is feasible. Give every product access to one cash balance and every purchase affects every other product’s budget. That single shared constraint joins the groups. Solving them separately could spend the same cash twice.</p>

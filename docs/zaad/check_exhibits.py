@@ -28,6 +28,11 @@ with sync_playwright() as p:
             metrics = page.evaluate("name=>{\n    const t=performance.getEntriesByType('navigation')[0];\n    const bytes=[...performance.getEntriesByType('resource'),t].reduce((a,b)=>a+b.decodedBodySize,0);\n    const times=[];\n    for(let i=0;i<35;i++){\n      const start=performance.now();\n      if(name==='tallam') document.querySelectorAll('input[type=radio]')[i%2].click();\n      else {const s=document.querySelector('#risk');s.value=i%2 ? .45 : .5;s.dispatchEvent(new Event('input'))}\n      document.body.offsetHeight;\n      if(i>=5)times.push(performance.now()-start)\n    }\n    return [bytes,t.domContentLoadedEventEnd,times];\n   }", name)
             print(name, width, 'bytes / DOM ready ms / median full update ms', metrics[0], round(metrics[1], 1), round(statistics.median(metrics[2]), 2), flush=True)
             if name == 'tallam':
+                page.locator('#nextTrace').press('Enter')
+                assert page.input_value('#trace')=='1'
+                assert page.is_checked('[value=review]')
+                assert '56' in page.inner_text('#response')
+                page.tap('label:has([value=practice])')
                 page.tap('[data-try="42"]')
                 assert 'Hint 2' in page.text_content('#stage')
                 page.locator('[data-try="48"]').press('Space')
@@ -62,6 +67,13 @@ with sync_playwright() as p:
                 page.tap("#lock")
                 assert "$396.00" in page.inner_text("#bayLabels")
                 assert "45 left" in page.inner_text("#matched")
+                page.tap("#nextCase")
+                assert page.input_value("#confirmation")=="1"
+                assert page.inner_text("#opt")=="6 cases"
+                assert "100%" in page.inner_text("#conditional")
+                assert "$396.00" in page.inner_text("#bayLabels")
+                page.tap("#reset")
+                if width<821: page.tap("#settings>summary")
                 assert page.locator("#graph .edge").count()==6
                 assert "3 connected" in page.inner_text("#counts")
                 assert "16 + 16 + 16 = 48" in page.inner_text("#work")

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
             if name:
                 assert page.locator('a[href="../index.html"]').count()
         visit("")
-        assert page.locator(".list a").count()==6
+        assert page.locator(".list .case").count()==6
         page.wait_for_selector("[data-sky][data-ready]")
         page.tap(".riverAction")
         page.wait_for_url("**/metropolis/index.html#**")

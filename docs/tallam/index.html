@@ -5,14 +5,14 @@
 <title>Tallam · The instructor’s notebook</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css?v=f567f5313e3ca1e867a4">
-<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=d6b46256a440bcad4a45"></script><script defer src="desk.js?v=f80de86c087520b13494"></script>
+<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=f1ef6446a5449a590acb"></script><script defer src="desk.js?v=dfea47ee4b2a787d03ec"></script>
 </head>
 <body>
 <header><a href="../index.html">← Lab</a><strong>Tallam</strong><span>Synthetic classroom</span></header>
 <main>
 <h1>How much help <em>is fair?</em></h1>
 <p class="intro">14 cartons every three minutes. How many in 12? A student tried 42. Would you give them the answer?</p>
-<p class="scope">Synthetic demo · Both views share a public page. These controls illustrate policy without securing the materials.</p>
+<p class="scope">I built <a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#what-i-built">Tallam’s instructor controls</a> so teachers choose sources and when to reveal answers. Both views are public in this synthetic demo. No access control.</p>
 <div class="desk">
 <section aria-label="Instructor controls" id="instructor">
 <h2 class="caption">Instructor · Set the rules</h2>
@@ -30,6 +30,7 @@
 <div class="caption">Can I show 56?</div>
 <p id="decision"></p>
 <p id="reason"></p>
+<nav aria-label="Check this decision"><a href="policy.js">Replay code</a> · <a href="policy.test.js">Policy tests</a></nav>
 </div>
 </section>
 <article aria-label="Student preview" id="student">
@@ -51,6 +52,7 @@
 <h2 id="auditTitle">Is 56 right but too early?</h2>
 <p>Replay a public trace with the rules above. Compare what the tutor originally said with what the student may see now. These submissions stay separate from your attempts.</p>
 <div class="traceTools"><label>Public trace <select id="trace"></select></label>
+<button id="nextTrace">Next trace + its rules →</button>
 <button id="restore">Apply recorded rules</button>
 <a id="original" href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/examples/traces.jsonl#L1">Original trace</a></div>
 <div id="report" aria-live="polite"></div>

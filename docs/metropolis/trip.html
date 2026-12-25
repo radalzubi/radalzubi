@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Noon crossing · Metropolis</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="trip.css?v=3806bf5ec2fc00b86b75">
-<script defer src="timetable.js?v=6be1faf60e278e18b305"></script><script defer src="corridor.js?v=8ec8627a39e0cff67ccb"></script><script defer src="trip.js?v=6ae7a48abf16fdc09e3a"></script>
+<link rel="stylesheet" href="trip.css?v=2dbacabc2ffea8ef9f01">
+<script defer src="timetable.js?v=216163a32d1c331feb3a"></script><script defer src="corridor.js?v=b6722f22741fd99c340d"></script><script defer src="trip.js?v=d8beba212b97a31e6ba2"></script>
 </head>
 <body>
 <header><a id="back" href="index.html">← Skyline &amp; 59 districts</a><span>METROPOLIS / <span id="edition">CORRIDOR V1</span></span></header>
@@ -58,8 +58,19 @@
  <div><small>CHANGE ONE ASSUMPTION</small><h2>What if there’s more room?</h2>
  <label for="seats">Places left on each L train <output id="places"></output></label><input type="range" id="seats" min="8" max="36" step="1" value="14">
  <label>Maximum wait per platform <select id="limit"><option value="90">90 min</option><option value="45">45 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="120">120 min</option></select></label>
- <p id="patience"></p><p id="system"></p>
- <details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p></details>
+ <p id="patience"></p>
+ <section id="matchedDays" hidden>
+  <small>SAME TRIP · THREE DEMAND PROFILES</small>
+  <h3 id="dayVerdict"></h3>
+  <table><thead><tr><th>May 2024</th><th>Trips</th><th>Stay</th><th>Switch</th></tr></thead><tbody id="dayRows"></tbody></table>
+  <p>Each row uses MTA’s average for that weekday, rounded by hour. The simulated 11:40:03 start, timetable, walk and capacity stay fixed. These are sensitivity checks, not observed trips.</p>
+ </section><p id="system"></p>
+ <details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p>
+ <h3>How much of Bedford Avenue is here?</h3>
+ <div class="shareBar" aria-hidden="true"><div id="shareFill"></div></div>
+ <p id="scopeNote"></p>
+ <p id="entries"></p>
+ <p><a href="https://data.ny.gov/d/jsu2-fbtj">MTA origin–destination estimates</a> · <a href="https://data.ny.gov/d/wujg-7c2s">MTA hourly station entries</a></p></details>
  <details><summary>Check every train after reopening</summary><table><thead><tr><th>Leave</th><th>Ready</th><th>Board</th><th>Left</th></tr></thead><tbody id="services"></tbody></table></details>
  <button id="share">Share this replay</button> <button id="reset">Reset</button><input id="link" aria-label="Replay link" hidden readonly>
  </div>

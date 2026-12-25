@@ -10,7 +10,7 @@ On the home page, drag the East River view or focus it and use the arrow keys. H
 
 This separate scheduled corridor uses MTA departures for an ordinary weekday, May 2024 OD estimates and synthetic access, capacity and patience. The city assignment still reserves paths on departure. Here, a rider has to reach each platform before taking a place on the next train.
 
-Trip 854 is 100th in line when the L resumes at 12:02:30. Only 14 residual places are available in the example. Waiting gets the rider to work at 12:47, compared with 11:59:30 without a suspension. Switching just this rider to the M and 6 gets them there at 12:17:30 and advances ten other arrivals. Try a 30-minute wait limit. The rider who stayed with the L now arrives at 12:17:30 too. The cost is 82 more travelers timing out. Every outcome is modeled.
+Trip 854 is 104th at noon and 100th by the first departure at 12:02:30. Only 14 residual places are available in the example. Waiting gets the rider to work at 12:47, compared with 11:59:30 without a suspension. Switching just this rider to the M and 6 gets them there at 12:17:30 and advances ten other arrivals. Try a 30-minute wait limit. The rider who stayed with the L now arrives at 12:17:30 too. The cost is 82 more travelers timing out. Every outcome is modeled.
 
 [Assumptions, schedule versions and failures](https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md) · [Differential tests](docs/metropolis/corridor.test.cjs)
 
@@ -19,6 +19,10 @@ Trip 854 is 100th in line when the L resumes at 12:02:30. Only 14 residual place
 Can you still save time once you’ve reached Bedford? The detour now starts after 13m57s on the platform. Walk 18 minutes to Marcy and the M gets you to your transfer in time to reach work at 12:41:30. Choose **Arrive exactly at departure**, then **Add one second to the walk**. The M leaves without you. The new arrival is 12:53:30, six and a half minutes later than waiting. This is a timetable boundary with synthetic walking times. In real life you’d want a margin.
 
 The clock shows the live position in the simulated queue. Trip 854 is 104th at noon and 100th by the next L departure. Check the ticket for the departure snapshot. Open **Trace 13 changed departures** to see who benefits when you leave. Rider 874 takes your 12:37 place. Ten other riders save 50 minutes combined. The map now stops at intermediate stations for the scheduled dwell, including one minute at Delancey on the 12:19:30 M.
+
+[Try 17 places](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M&seats=17). The averaged profile favors staying. On Wednesday demand, the M wins by just 30 seconds. Tuesday and Thursday favor the L. The experiment replaces one simulated departure per profile to match the start time without adding a rider. The samples are average weekday OD estimates from May 2024, with all three runs on the same later weekday timetable.
+
+Open **Account for all trips** for the denominator. In these hours, the modeled pair covers 9.92% of MTA’s estimated trips starting at Bedford. The all-destination series averages 11,502 trips against 11,481 in the related hourly station series. Neither series measures how many places are left on each train.
 
 ### Reproduce the ranking
 
@@ -79,6 +83,8 @@ Only 120 months have scheduled dates. The other 430 support release order only. 
 First try **Pay now** twice and search for a counterexample. In the finite 96-carton domain, 304,192 of 556,101 combinations disagree with North's target rule. The first failure includes 96 received and one returned. Repair the second answer and recheck. The revision clears that domain. Send the actual revision to Trial and diagnose it against both customer policies. Applying it to South exposes eight valid invoices that would be delayed. These counts describe the enumerated cases, not rates in production.
 
 For the separate tolerance experiment, set the allowance to +4. Pay the 32-carton bill for $800, then hold the bill for 96 when 91 arrived. Five of 42 combinations survive, all using net receipts with allowances from zero to four. The selected allowance remains an assumption. Contradict an answer to block export, undo it and use the saved answers. Probe a return, a price change and a missing receipt. Approve the validated [workflow.v2](https://github.com/radalzubi/imprint/blob/main/LAB.md) for sandbox testing and send it directly to Trial. The contract covers one matched-price line and whole bills. A correction requires a new bill.
+
+At an allowance of four, answer Pay twice. If both policy and quantity tolerance are unknown, 37 of 42 rules still agree. Select **Teach another**. Against 96 received, clear a bill for 100 and hold the next bill for 101. Only one rule survives. Approve and send that exact evidence to Trial. The adversarial audit checks whether the evidence determines the rule separately from whether the rule is a good fit for a customer.
 
 ### [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) · who loses if the rule ships?
 

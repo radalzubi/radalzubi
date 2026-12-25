@@ -38,6 +38,9 @@ with sync_playwright() as pw:
         assert page.locator("#exchanges tr").count()==13
         page.tap("#when")
         assert "12:41:30" in page.inner_text("#outcome")
+        page.locator("#seats").fill("17")
+        assert page.locator("#dayRows .wins").all_inner_texts()==["12:37:00","12:41:30","12:37:00"]
+        page.locator("#seats").fill("14")
         page.tap("#edge")
         assert "12:19:30" in page.inner_text("#now")
         page.tap("#edge")
@@ -187,6 +190,26 @@ with sync_playwright() as pw:
         assert "south / h01" in page.inner_text("#failure")
         page.tap("#recheck")
         assert "8 fixed" in page.inner_text("#delta")
+        # The only new evidence is the visitor's answer to each suggested bill.
+        visit("imprint")
+        page.fill("#tolerance","4")
+        for _ in range(2):
+            page.tap("#actions button:first-child")
+        assert "37 of 42" in page.inner_text("#why")
+        for length,billed,answer in [(2,100,1),(3,101,2)]:
+            page.tap("#actions button:last-child")
+            assert page.input_value("#arrived")=="96"
+            assert page.input_value("#bill")==str(billed)
+            assert page.locator("#history > div").count()==length
+            page.tap(f"#actions button:nth-child({answer})")
+        assert "1 / 42" in page.inner_text("#survive")
+        taught=json.loads(page.text_content("#json"))
+        page.tap("#approve")
+        page.tap("#send")
+        page.wait_for_selector("#diagnose")
+        page.tap("#diagnose")
+        assert "identify this rule alone" in page.inner_text("#specificity")
+        assert json.loads(page.text_content("#json"))==taught
         visit("tallam")
         page.tap("#auditOrder")
         assert "16/24" in page.inner_text("#orderResult")

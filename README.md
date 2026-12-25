@@ -4,6 +4,8 @@
 
 [Close the Brooklyn Bridge at 8am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302), then turn on **Also suspend the L**. With demand fixed at 100%, bus lanes add 1,166 modeled passenger hours in the first case and save 13,030 in the second. Open **Who gains, who waits?** for the bottleneck and freight tradeoff.
 
+[Follow trip 854](https://radalzubi.github.io/radalzubi/metropolis/trip.html) through the noon reopening. You’re 100th in line for 14 modeled places. Would you wait or change trains?
+
 [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) · [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) · [Tallam](https://radalzubi.github.io/radalzubi/tallam/index.html) · [ZAAD](https://radalzubi.github.io/radalzubi/zaad/index.html)
 
 **AI & software engineer · Purdue University · Open to roles in New York City**

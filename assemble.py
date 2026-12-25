@@ -27,5 +27,7 @@ for name in ['metropolis','hindsight','imprint','trial']:
     print(name,sha)
 Path('docs/revisions.json').write_text(json.dumps(revisions,indent=2)+'\n')
 
+from presentation import apply
+apply()
 from assets import version_assets
 version_assets()

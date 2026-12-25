@@ -34,6 +34,14 @@ with sync_playwright() as pw:
         assert page.locator(".products article").count()==3
         assert page.locator(".projects article").count()==4
         assert page.locator('.products article a[href*="ZAAD_RELEASE_LEDGER"]').count()==1
+        assert page.inner_text("blockquote") == "“Can you walk me through the last time this went wrong?”"
+        assert page.locator("#islands path").count() == 6
+        for shared, work, plans in [(True, "4,096", "10"), (False, "48", "64")]:
+            page.locator("#join").press("Enter")
+            expect(page.locator("#stats")).to_contain_text(work+" combinations checked")
+            expect(page.locator("#reason")).to_contain_text(plans+" plans")
+            assert page.locator("#cashEdges path").count() == (6 if shared else 0)
+            assert page.get_attribute("#join", "aria-pressed") == str(shared).lower()
         page.locator('.story').press("Enter")
         expect(page.locator("#departures tr:first-child")).to_contain_text("#100")
         assert page.locator("#departures tr:first-child td").all_inner_texts()[:5]==["121","14","14","107","4"]
@@ -84,7 +92,7 @@ with sync_playwright() as pw:
             expect(page.locator(f'a[href="{case}/index.html#{anchor}"]')).to_be_visible()
         page.tap('a[href="wasel/index.html"]')
         page.wait_for_url("**/wasel/index.html", wait_until="load")
-        assert "if (!updatedRows?.length) continue;" in page.inner_text("pre")
+        assert "if (!updatedRows?.length) continue;" in page.inner_text("#dispatch-code + pre")
         expect(page.locator("tfoot")).to_contain_text("0.725")
         # Recompute contributions independently with decimal inputs.
         from decimal import Decimal as D
@@ -94,7 +102,7 @@ with sync_playwright() as pw:
             cells=page.locator(f"tbody tr td:nth-child({col})").all_inner_texts()
             assert list(map(D,cells[1:]))==terms
             assert D(page.inner_text(f"tfoot td:nth-child({col})"))==sum(terms)
-        assert ".eq('status', 'pending')" in page.inner_text("pre")
+        assert ".eq('status', 'pending')" in page.inner_text("#dispatch-code + pre")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert page.locator('a[href*="/Wasel-MVP/blob/f46dff1"]').count()>=10
         visit("metropolis")

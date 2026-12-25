@@ -8,38 +8,59 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rad AlZubi, software engineer. Product work and engineering studies.">
+<meta property="og:image:alt" content="Rad AlZubi · The three groups in ZAAD’s purchasing model before sharing a budget.">
 <link rel="icon" href="icon.svg?v=8edf49f51be47cd8ff2b">
-<link rel="stylesheet" href="paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="lab.css?v=e24ea2f9b05daecc8d8b"></head>
+<link rel="stylesheet" href="paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="lab.css?v=a4cf94b24fafe88e8b10"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script></head>
 <body>
 <header><div><h1>Rad AlZubi</h1><span>Software engineer</span></div>
-<nav aria-label="Contact and featured study"><a href="https://www.linkedin.com/in/rad-alzubi/">Contact on LinkedIn</a><a href="https://github.com/radalzubi">GitHub</a><a href="metropolis/trip.html">Bedford queue</a></nav>
-<p>Purdue Industrial Engineering &nbsp;·&nbsp; Open to roles in New York City</p></header>
+<nav aria-label="Contact and featured study"><a href="#built">Work</a><a href="https://www.linkedin.com/in/rad-alzubi/">LinkedIn</a><a href="https://github.com/radalzubi">GitHub</a><a href="metropolis/trip.html">Bedford queue</a></nav>
+</header>
 <main>
-<section class="products">
+<section class="feature">
+<div class="intro">
+<p class="bio">Purdue Industrial Engineering · Open to NYC roles</p>
+<p class="tag">ZAAD &nbsp; / &nbsp; Purchase planning</p>
+<h2>Can I plan each<br>order <em>separately?</em></h2>
+<p>I built purchasing models and the buyer review screen for ZAAD. Three products can be planned separately until a buyer gives them one cash limit.</p>
+<p class="result">In a 50-product benchmark, solving independent groups cut runtime from <b>783.7 to 157.7 seconds</b> with the same orders. The original report mistook two timeouts for limits on supply.</p>
+<a class="go" href="zaad/index.html#partition">Read the algorithm</a> <a class="minor" href="zaad/index.html#timing">Benchmark</a>
+</div>
+<figure id="network">
+<figcaption>Constraint graph <small>Synthetic · 3 products</small></figcaption>
+<svg viewBox="0 0 520 282" role="img" aria-label="Product rows connect purchase and unmet quantities. Sharing cash links all six variables.">
+<g id="islands"></g><g id="cashEdges"></g><g id="variables"></g>
+<g id="cashNode"><rect x="206" y="224" width="108" height="42" rx="6"/><text x="260" y="250">$825 cash</text></g>
+</svg>
+<div class="key">P = purchase &nbsp; · &nbsp; U = unmet &nbsp; · &nbsp; squares = rules</div>
+<div class="compare"><output id="stats" aria-live="polite">3 groups · 48 combinations checked</output><button hidden type="button" aria-pressed="false" id="join">Share budget</button></div>
+<p id="reason">Four choices per variable. Each group checks 4 × 4 pairs.</p>
+<noscript><style>#network svg,.key{display:none}</style>One shared cash rule joins the groups into a single search of 4,096 combinations.</noscript>
+</figure>
+</section>
+<section class="products" id="built">
 <h2>What I’ve built</h2>
-<article><h3><span>01</span><a href="tallam/index.html">Tallam</a></h3>
+<article><h3><span>01</span><a href="tallam/index.html">Tallam</a></h3><strong>Controlling an AI tutor</strong>
 <p>I built controls for professors to decide which PDF pages an AI tutor can cite and when to show a solution. Repeated submissions should count once.</p>
 <nav><a href="https://tallamlms.com/">Product</a> <a href="https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2">Tutor traces</a> <a href="tallam/index.html#conflict-check">Conflict check</a></nav></article>
-<article><h3><span>02</span><a href="zaad/index.html">ZAAD</a></h3>
-<p>I built ERP imports, purchasing models and a buyer review screen for three distributors. Planning independent groups separately cut a <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">50-product benchmark</a> from 784 to 158 seconds with the same orders. A shared budget erased the gain.</p>
+<article><h3><span>02</span><a href="zaad/index.html">ZAAD</a></h3><strong>Planning orders</strong>
+<p>I built ERP imports, purchasing models and a buyer review screen for three distributors. See the <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">50-product benchmark</a> and the limits of splitting a plan.</p>
 <nav><a href="https://zaadsupply.com">Product</a> <a href="https://github.com/radalzubi/harvestmind">Source</a> <a href="zaad/index.html#retry-test">Retry test</a></nav></article>
-<article><h3><span>03</span><a href="wasel/index.html">Wasel</a></h3>
+<article><h3><span>03</span><a href="wasel/index.html">Wasel</a></h3><strong>Dispatching a ride</strong>
 <p>I turned a ride-hailing prototype for Jordan into two bilingual mobile apps. I built the driver matching algorithm and TypeScript dispatch service.</p>
 <nav><a href="https://github.com/radalzubi/Wasel-MVP">Mobile MVP</a> <a href="https://github.com/radalzubi/wasel-sim">Simulation</a> <a href="wasel/index.html#dispatch-code">Dispatch code</a></nav></article>
 <aside><blockquote>“Can you walk me through the last time this went wrong?”</blockquote>
-<p>A server restart could erase the timer on a driver’s offer. <a href="wasel/index.html#restart">See how Wasel can resume the search</a>.</p></aside>
+<p>Two dispatch workers both see an unanswered trip. <a href="wasel/index.html#restart">Restart trace</a> · <a href="wasel/index.html#race">Can both send an offer?</a></p></aside>
 </section>
 <section class="projects"><h2>Engineering studies</h2>
-<article><h3><span>01</span><a href="metropolis/trip.html">Metropolis</a></h3>
+<article><div class="mini"><b>121 ready</b><div class="bar"></div>14 boarded · 107 left</div><h3><span>01</span><a href="metropolis/trip.html">Metropolis</a></h3>
 <div><a class="story" href="metropolis/trip.html">The queue at Bedford Avenue</a>
 <p>A shorter wait limit gets one rider to work 29½ minutes earlier while 82 more people give up. Inspect each departure.</p>
 <nav><a href="metropolis/index.html">Citywide model</a> <a class="riverAction" href="metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&amp;hour=8&amp;plan=1&amp;district=302">Bridge closure and skyline</a></nav></div></article>
-<article><h3><span>02</span><a href="hindsight/index.html">Hindsight</a></h3>
+<article><div class="mini"><svg viewBox="0 0 220 52"><path d="M0 30H220" stroke="currentColor" stroke-dasharray="4 4"/><path d="M10 21L110 42L210 6" fill="none" stroke="#f54e24" stroke-width="4"/></svg>+114k &nbsp; +89k &nbsp; +144k</div><h3><span>02</span><a href="hindsight/index.html">Hindsight</a></h3>
 <p>Reconstruct a hiring decision using only the jobs reports published by that day.</p></article>
-<article><h3><span>03</span><a href="imprint/index.html">Imprint</a></h3>
+<article><div class="mini"><b>42 → 41 → 1</b>viable rules</div><h3><span>03</span><a href="imprint/index.html">Imprint</a></h3>
 <p>Find the three invoices that distinguish one payment rule from 41 alternatives.</p></article>
-<article><h3><span>04</span><a href="trial/index.html">Trial</a></h3>
+<article><div class="mini"><b>$800 + $0</b>first bill + second bill</div><h3><span>04</span><a href="trial/index.html">Trial</a></h3>
 <p>Follow two bills through a crash and retry without reserving the same $800 twice.</p></article>
 </section>
 </main>

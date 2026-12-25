@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7">
 <link rel="stylesheet" href="style.css?v=f163dfbf769e63953de5">
 <script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=ca5f3eda6bd7988f1cab"></script>
+<link rel="stylesheet" href="../reading.css?v=3367c6f302dd0ba735df"><script defer src="../reading.js?v=2dc283371baedbae6489"></script>
 </head>
 <body>
 <header class="byline"><a href="../index.html">Rad AlZubi</a><span>Product work / 02</span></header>
@@ -14,6 +15,51 @@
 <p class="eyeline">ZAAD · Purchasing software</p>
 <h1>Which products can be planned separately?</h1>
 <p class="lead">I helped build <a href="https://zaadsupply.com">ZAAD</a> and worked on <a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md#what-i-built">ERP imports, purchasing models and buyer review</a> for <a href="https://github.com/radalzubi/radalzubi/blob/main/README.md">three distributors</a>. To estimate how much demand each product can meet, the <a href="https://github.com/radalzubi/harvestmind">public ZAAD solver</a> looks for independent groups in the final constraint matrix.</p>
+<nav class="contents"><a href="#partition">Partition code</a><a href="#timing">Measured run</a><a href="#coupling">Try the matrix</a><a href="#retry-test">Retry test</a></nav>
+<section class="essay" id="partition">
+<p class="eyeline">01 / Python · HarvestMind</p>
+<h2>Find the cuts before solving</h2>
+<p>For each product, the planner asks how much demand it could satisfy if that product came first. Re-solving the entire model for every answer wastes time when other orders cannot affect it.</p>
+<figure class="listing"><figcaption>frontier.py <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L53-L69">Source · 53–69</a></figcaption><pre data-start="53" data-hot="56 60 61 64 65"><code>rr, cc = [], []
+empty: list[int] = []
+for r, terms in enumerate(rows):
+    cols = [c for c, v in terms.items() if v]
+    if not cols:
+        empty.append(r)
+        continue
+    rr.extend([r] * len(cols))
+    cc.extend(cols)
+nrows = len(rows)
+if rr:
+    adjacency = coo_matrix((np.ones(len(rr)), (np.asarray(cc), ncols + np.asarray(rr))), shape=(ncols + nrows, ncols + nrows))
+    _, labels = connected_components(adjacency, directed=False)
+else:
+    labels = np.arange(ncols + nrows)
+column_label = labels[:ncols]
+row_label = labels[ncols:]</code></pre></figure>
+<h3>Read the matrix as a graph</h3>
+<p><b>56–61</b> · A nonzero coefficient connects a constraint row to a variable. The two lists store the row and column ends of each edge. Empty rows stay separate for a feasibility check.</p>
+<p><b>64–69</b> · With six columns numbered 0–5, the first row becomes node 6. Without the offset, row 0 would collide with variable 0. The graph is undirected, so a walk can pass from one variable through its row to another.</p>
+<div class="trace"><b>Three products · six variables</b>
+<p>A uses columns 0 and 1. B uses 2 and 3. C uses 4 and 5. Nodes 6, 7 and 8 each join just one pair. A cash row at node 9 touches all six columns. Three groups become one even if the budget has money left over.</p>
+<a href="#coupling">Change the cash limit</a></div>
+<p>A row with <i>k</i> terms needs <i>k</i> edges here. Connecting every variable directly to every other would need <i>k(k−1)/2</i>. The sparse traversal costs O(rows + columns + nonzeros). Building the lists also scans stored zeros, and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L70-L74">np.unique sorts labels</a> during compaction. The optimization itself has a separate cost.</p>
+<h3>What survives a cut</h3>
+<figure class="listing"><figcaption>frontier.py <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L84-L93">Source · 84–93</a></figcaption><pre data-start="84" data-hot="86 88"><code>sub.names = [m.names[i] for i in cols]
+sub.cost = [0.] * len(cols)
+sub.lower = [m.lower[i] for i in cols]
+sub.upper = [m.upper[i] for i in cols]
+sub.integer = [m.integer[i] for i in cols]
+for r in np.flatnonzero(part.row_label == component):
+    sub.rows.append({col_map[c]: v for c, v in m.rows[r].items() if v})
+    sub.lo.append(m.lo[r])
+    sub.hi.append(m.hi[r])
+return sub, col_map</code></pre></figure>
+<p>The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L50-L93">partition and extraction functions</a> renumber columns locally, carry over lower and upper bounds and preserve integer decisions. A whole case cannot turn into half a case. Each retained row keeps both limits.</p>
+<h3>The block with no score</h3>
+<p>A local optimum extends to a full plan only if every other independent block has a feasible assignment. Imagine an unscored SKU that must order at least six cases but can store only five. Even a perfect score elsewhere would describe an impossible plan.</p>
+<p>The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L194-L226">actual test</a> uses a feasible third SKU. It needs one extra feasibility solve without a known plan and zero with a usable plan as evidence. The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/frontier.py#L140-L169">solver</a> can also certify simple blocks directly.</p>
+<p>The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L38-L96">reference test</a> optimizes each service on the full model with the same deterministic inputs. It requires an optimal reference and compares service values with absolute tolerance 10⁻⁹, including shared supply and cash cases.</p></section>
 <section id="coupling" aria-labelledby="couplingTitle">
 <p class="eyeline">Synthetic example · three products</p>
 <h2 id="couplingTitle">One row can join three groups</h2>
@@ -60,9 +106,11 @@
 </details>
 
 </section>
-<section class="measured">
+<section class="measured" id="timing">
 <p class="eyeline">Measured separately · 50 products</p>
 <h2>Planning time fell from 784 to 158 seconds</h2>
+<p><b>783.7 s versus 157.7 s</b> on the same 50-product benchmark. The orders stayed the same. Two solves hit the 90-second limit and their best plans so far were reported as ceilings.</p>
+<p>For SKU-0021, the split solve proved 94.8% fill was possible on its own, up from a reported 44.7%. That changed the diagnosis. The target was reachable alone but incompatible with the other targets. SKU-0030 went from 83.3% to 100%. <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md?plain=1#L256-L266">Read the measured differences</a></p>
 <p>ZAAD’s <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">published benchmark</a> timed a complete sample plan. Shared cash prevented any speedup on the coupled requests. A separate replay returned unchanged decisions on all 86 dates. The three-product counts above measure search work, not elapsed time.</p>
 <p class="note">The <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">three-product test</a> and <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/zaad/full/fixtures_p1.py#L18-L49">fixture economics</a> inform the example. Lot size and budget range are local simplifications.</p>
 <details><summary>Compare the recorded solver runs</summary>

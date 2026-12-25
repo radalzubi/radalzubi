@@ -3,23 +3,61 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wasel · Ride dispatch after a restart | Rad AlZubi</title>
 <meta name="description" content="How Wasel chooses a driver, records a 15-second offer and recovers an unanswered ride request.">
-<link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="dispatch.css?v=5777371c366a092cfa9a"></head>
+<link rel="stylesheet" href="../paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="dispatch.css?v=5777371c366a092cfa9a"><link rel="stylesheet" href="../reading.css?v=3367c6f302dd0ba735df"><script defer src="../reading.js?v=2dc283371baedbae6489"></script>
+</head>
 <body>
 <header class="byline"><a href="../index.html">Rad AlZubi</a><span>Product work / 03</span></header>
 <main>
 <article>
 <p class="eyeline">Wasel · Ride hailing in Jordan</p>
-<h1>A ride offer that survives a restart</h1>
+<h1>Two workers, one ride request</h1>
 <p class="lead">A rider has booked. A driver has 15 seconds to answer. If the server restarts halfway through, an <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L258-L270">in-memory timer disappears</a>. The rider could wait indefinitely.</p>
 <p>I started with a <a href="https://github.com/radalzubi/wasel-prototype/blob/a88ea6cb08d0b9f978ff3ba144c87e166632b56d/README.md#L5-L9">React and Capacitor prototype</a>. I built separate Arabic and English rider and driver experiences in two Expo React Native apps, with TypeScript dispatch and Supabase updates. The <a href="https://github.com/radalzubi/Wasel-MVP">mobile MVP</a> records the deadline in the database so another process can resume the search.</p>
 <p class="note">Public implementation for Jordan. The drivers and times below are illustrative. No operating fleet or pickup performance is assumed.</p>
+<nav class="contents"><a href="#race">Two workers</a><a href="#fifth">Fifth expiry</a><a href="#ranking">Driver ranking</a><a href="#restart">Restart</a></nav>
+<section class="essay" id="race">
+<p class="eyeline">01 / TypeScript · Hypothetical interleaving</p>
+<h2>Both workers can win</h2>
+<p>One worker expires an offer. Before it can send the next one, another process scans for stranded trips. Assume valid coordinates, a 40-second-old trip still dispatching, one expired offer, no pending offer and the same eligible winner for both workers.</p>
+<ol class="steps">
+<li><b>A and B read.</b> A continues after expiry. B sees zero pending offers. Both read the <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L61-L66">same driver history</a> before either inserts. Both <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L102-L105">exclude the previous driver</a>.</li>
+<li><b>A updates, then B updates.</b> The first write leaves the trip dispatching. The second write still matches that status. Both receive a trip ID.</li>
+<li><b>A inserts, then B inserts.</b> With both requests successful, the trip has two pending offers, even for the same driver. This is a possible execution of the public MVP, not an observed incident.</li></ol>
+<figure class="listing"><figcaption>engine.ts <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L146-L152">Source · 146–152</a></figcaption><pre data-start="146" data-hot="147 151"><code>const { data: updatedTrips, error: tripUpdateErr } = await supabase.from(&#x27;trips&#x27;).update({
+  status:    &#x27;dispatching&#x27;,
+  driver_id: winner.driverId,
+  bmp_score: winner.score,
+}).eq(&#x27;id&#x27;, tripId)
+  .in(&#x27;status&#x27;, [&#x27;requested&#x27;, &#x27;dispatching&#x27;])
+  .select(&#x27;id&#x27;);</code></pre></figure>
+<p>This check protects a trip that is already cancelled or accepted. It does not grant exclusive ownership. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/supabase/migrations/002_core_tables.sql#L54-L61">offer table</a> gives each insert a fresh ID. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/supabase/migrations/010_schema_fixes.sql#L13-L23">unique index</a> protects one active trip per rider. Neither offer lookup index is unique.</p>
+<figure class="listing"><figcaption>engine.ts <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L164-L179">Source · 164–179</a></figcaption><pre data-start="164" data-hot="166 172 175 176 177"><code>const expiresAt = new Date(Date.now() + OFFER_TIMEOUT_SECONDS * 1_000).toISOString();
+
+const { error: offerInsertErr } = await supabase.from(&#x27;trip_offers&#x27;).insert({
+  trip_id:    tripId,
+  driver_id:  winner.driverId,
+  expires_at: expiresAt,
+});
+
+if (offerInsertErr) {
+  console.error(&#x27;[dispatch] offer insert failed for trip&#x27;, tripId, &#x27;:&#x27;, offerInsertErr.message);
+  // Rollback the trip status so the poller will retry from &#x27;requested&#x27;
+  await supabase.from(&#x27;trips&#x27;)
+    .update({ status: &#x27;requested&#x27;, driver_id: null, bmp_score: null })
+    .eq(&#x27;id&#x27;, tripId);
+  return null;
+}</code></pre></figure>
+<h3>Why a unique index alone falls short</h3>
+<p>Imagine a new constraint allowing only one pending offer per trip. B’s insert would fail. The existing error handler resets the trip by ID alone. A’s offer could remain pending while its trip goes back to requested with no driver.</p>
+<div class="trace"><b>Proposed change · not shipped</b><p>Lock the trip row in one database transaction. Recheck status, outstanding offers and the round limit under the lock. Insert the offer and assign its driver together. Keep the unique pending-offer index as a backstop. A failed transaction rolls back only its own writes.</p></div>
+</section>
 <h2>From quote to pickup</h2>
 <ol>
 <li>The rider app requests a <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/rider/app/(app)/home.tsx#L399-L423">fare estimate</a> and sends the <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/rider/app/(app)/home.tsx#L986-L1015">booking</a>. The server calculates the fare, records the trip and <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/routes/trips.ts#L87-L150">starts dispatch</a>.</li>
 <li>The backend considers approved, online, available drivers. It excludes anyone already offered this trip, checks distance against each tier’s radius and ranks the remaining drivers. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/driver/app/(app)/dashboard.tsx#L917-L965">driver app</a> lets the winner accept or decline.</li>
 <li>Acceptance moves the trip through <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/routes/trips.ts#L19-L27">accepted, en route, arrived, in progress and completed</a>. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/driver/app/(app)/dashboard.tsx#L154-L158">driver controls</a> advance the trip. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/rider/app/(app)/home.tsx#L578-L613">rider app subscribes to changes</a>. A <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/routes/trips.ts#L355-L391">decline</a> triggers another search immediately.</li>
 </ol>
-<h2>Why the nearer driver can lose</h2>
+<h2 id="ranking">Why the nearer driver can lose</h2>
 <p>Both drivers have 0.8 activity, 15 idle minutes and a 4.6 rating. The subscription affects both eligibility and score. Distance is measured relative to the driver’s own radius.</p>
 <table><caption>Weighted contributions to the first offer</caption>
 <thead><tr><th>Term</th><th>Silver</th><th>Gold</th></tr></thead>
@@ -54,6 +92,38 @@ if (!updatedRows?.length) continue;</code></pre>
 <p>A database error can also leave <code>updatedRows</code> missing. This code skips the offer in that case too. It doesn’t check the error, so the skipped step alone cannot prove another worker handled it.</p>
 <p><a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L376-L383">Dispatch code, lines 376–383 (reformatted)</a></p>
 <p class="note">Expiry and redispatch are separate writes. A crash between them can still delay a request. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L325-L370">recovery scan</a> looks for dispatching trips with no pending offer. The five-offer check is specific to expiry, not a global guarantee across every decline or race.</p>
+<section class="essay" id="fifth">
+<p class="eyeline">02 / Failure boundary</p>
+<h2>Five expiries, then a sixth offer?</h2>
+<p>The normal path checks that the trip is still dispatching and counts <em>all</em> its offers, including declines. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L376-L430">expiry and cancellation writes</a> are separate.</p>
+<figure class="listing"><figcaption>engine.ts <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L396-L405">Source · 396–405</a></figcaption><pre data-start="396" data-hot="401 404"><code>const { count: offerCount } = await supabase
+  .from(&#x27;trip_offers&#x27;)
+  .select(&#x27;*&#x27;, { count: &#x27;exact&#x27;, head: true })
+  .eq(&#x27;trip_id&#x27;, offer.trip_id);
+
+if ((offerCount ?? 0) &gt;= MAX_DISPATCH_ROUNDS) {
+  // All rounds exhausted — cancel the trip.
+  const { error: cancelErr } = await supabase.from(&#x27;trips&#x27;)
+    .update({ status: &#x27;cancelled&#x27; })
+    .eq(&#x27;id&#x27;, offer.trip_id);</code></pre></figure>
+<p>Suppose offers start at 0, 20, 40, 60 and 80 seconds. With ideal five-second ticks and a 15-second deadline, the <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L276-L294">strict expiry query</a> skips the fifth at 95 s. At 100 s the worker marks it expired and crashes before cancellation. The database holds five expired offers, zero pending and a dispatching trip.</p>
+<h3>Two alternative restart times</h3>
+<figure class="listing"><figcaption>engine.ts <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L340-L351">Source · 340–351</a></figcaption><pre data-start="340" data-hot="346 349"><code>const { count: pendingCount } = await supabase
+  .from(&#x27;trip_offers&#x27;)
+  .select(&#x27;*&#x27;, { count: &#x27;exact&#x27;, head: true })
+  .eq(&#x27;trip_id&#x27;, trip.id)
+  .eq(&#x27;status&#x27;, &#x27;pending&#x27;);
+
+if ((pendingCount ?? 0) &gt; 0) continue; // pending offer exists — wait for expiry/accept
+
+const ageMs = Date.now() - new Date(trip.created_at).getTime();
+if (ageMs &gt; MAX_REQUESTED_AGE_MS) {
+  const { error: cancelErr } = await supabase
+    .from(&#x27;trips&#x27;).update({ status: &#x27;cancelled&#x27; }).eq(&#x27;id&#x27;, trip.id);</code></pre></figure>
+<p>The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L331-L368">recovery scan</a> selects dispatching trips older than ten seconds. It checks pending offers and trip age. It never repeats the five-offer count. The age limit is 5 × 15 + 30 = 105 seconds.</p>
+<dl><div><dt>105 s</dt><dd>Exactly at the age check, the strict greater-than comparison is false. With valid coordinates, a fresh eligible driver and successful writes, a sixth offer can be inserted.</dd></div>
+<div><dt>106 s</dt><dd>Starting again from the crash state, the age check is true. The worker attempts cancellation instead.</dd></div></dl>
+<p class="note">These are alternative evaluations, not consecutive ticks. They assume a successful pending-count query, no concurrent acceptance and exact elapsed times at the comparison. Poll scheduling and database latency can shift the outcome.</p></section>
 <h2>Testing the marketplace assumption</h2>
 <p>Would enough drivers stay if they paid a monthly subscription? My separate <a href="https://github.com/radalzubi/wasel-sim">Python simulation</a> advances 60 months. Demand and driver capacity limit completed rides. Utilization affects recruitment and churn, changing next month’s supply. Subscription fees and attrition are assumptions, so a scenario is only as credible as those inputs.</p>
 <p><a href="https://github.com/radalzubi/wasel-sim/blob/826e211f8f3adb87032b9a3b3d389cbf9957fcc1/simulation_code/wasel_sim/src/simulation/engine.py#L12-L62">Monthly model</a> · <a href="https://github.com/radalzubi/wasel-sim/blob/826e211f8f3adb87032b9a3b3d389cbf9957fcc1/simulation_code/wasel_sim/tests/test_matching.py">Supply and demand tests</a> · <a href="../index.html">All projects</a></p>

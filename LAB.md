@@ -141,6 +141,9 @@ Choose **Add a shared $825 budget**. One row joins all six columns, so the compo
 
 ## Run a local copy
 
+The homepage runs the same three-product search as the ZAAD exhibit. Use Share budget to compare the group count, combinations checked and feasible plans. For the numbered Python and TypeScript passages, `python3 check_excerpts.py` optionally downloads the two pinned public files and compares the displayed lines after removing common indentation. The site itself requires no source downloads.
+
+
 From the profile checkout, serve the bundled site and open [localhost](http://127.0.0.1:8235/).
 
 ```sh

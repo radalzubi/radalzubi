@@ -26,6 +26,9 @@ with sync_playwright() as p:
         # An exam hint used to send learners to the entire instructor bundle.
         # Exercise both rendered student paths, including the recorded example.
         page.tap('label:has([value=exam])')
+        assert not page.locator("#moreTallam").evaluate("el=>el.open")
+        page.locator("#moreTallam > summary").press("Enter")
+        page.tap("#sources > summary")
         current_url=page.url
         for target in ["#student",".permitted"]:
             region=page.locator(target)
@@ -42,7 +45,9 @@ with sync_playwright() as p:
         assert page.locator('a[href*="/examples/suite.json"]').count()==1
         page.tap('label:has([value=practice])')
         page.tap('[data-try="42"]')
-        assert "1 distinct wrong · duplicate ignored" in page.inner_text("#log")
+        assert page.inner_text("#decision")=="Give a hint only"
+        assert "1 of 2" in page.inner_text("#reason")
+        assert "1 attempt counted · repeat ignored" in page.inner_text("#log")
         page.locator("#student summary").press("Enter")
         quote="Divide the total duration by the interval length."
         assert page.inner_text("#student mark")==quote
@@ -55,6 +60,11 @@ with sync_playwright() as p:
         page.tap('[value="rates-4"]')
         page.select_option("#threshold","1")
         assert "56" in page.inner_text("#response")
+        assert page.inner_text("#decision")=="Show the worked solution"
+        page.tap("#intent")
+        assert page.inner_text("#decision")=="Give a hint only"
+        assert "56" not in page.locator("#student").aria_snapshot()
+        page.tap("#intent")
         page.select_option("#trace","3")
         assert page.locator(".turn .pass").count()==2
         page.tap("#restore")

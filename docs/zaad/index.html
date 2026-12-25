@@ -4,32 +4,31 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZAAD · Purchase planner</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=e4a1e40c5446683d3ed2">
-<script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=22c295a7f78afb003a4c"></script>
+<link rel="stylesheet" href="style.css?v=8a6ba7874d259b32c9eb">
+<script defer src="planner.js?v=4b344c2bc949285b31ef"></script><script defer src="console.js?v=edcd4f01967e010be592"></script>
 </head>
 <body>
-<header><a href="../index.html">← Lab</a><strong><i></i> ZAAD</strong><span>Synthetic distributor</span></header>
+<header><a href="../index.html">Lab</a><strong><i></i> ZAAD</strong><span>Buying demo</span></header>
 <main>
 <div class="floorTitle">
-  <h1>Two doors. <em>One rush order.</em></h1>
-  <div class="note">I built <a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md#what-i-built">ZAAD’s planning engine</a> to weigh shortages against excess stock. This demo uses synthetic orders.</div>
-  <p>You owe <strong>123 units</strong>. You have <strong>96 confirmed</strong> (12 on hand + 7 cases of 12). A prepaid shipment of <strong>48 units</strong> still has no receipt.</p>
+  <h1>Pay for rush stock <em>now?</em></h1>
+  <p>You need <strong>123 units</strong>. You have <strong>96</strong> (12 on hand and seven cases of 12). You prepaid for <strong>48 units</strong>. The truck may already be here. Decide before the warehouse checks.</p>
 </div>
 <section id="floor" aria-label="Receiving floor">
   <div class="control">
-    <h2>Receiving floor · 09:00</h2>
-    <h3>Rush how many cases?</h3>
-    <p id="odds">With no receipt, the odds are <strong>48.28% on site</strong> or <strong>51.72% late</strong>.</p>
+    <h2>Synthetic order · 9 am</h2>
+    <h3>Choose extra cases</h3>
+    <p id="odds">The truck has a <strong>48.28% chance of being here</strong> and a <strong>51.72% chance of being late</strong>.</p>
     <dl class="terms">
       <div><dt>Regular order</dt><dd>$210 fixed</dd></div>
       <div><dt>Rush 12 units</dt><dd>$51 per case</dd></div>
       <div><dt>Shortage</dt><dd>$9 per unit</dd></div>
       <div><dt>Surplus</dt><dd>$0.80 per unit</dd></div>
     </dl>
-    <p id="goal">Minimize cost across nine outcomes. Only these two change. Score = ½ mean + ½ average of the worst 10%.</p>
-    <fieldset><legend>Rush cases</legend><div id="choices"></div></fieldset>
+    <p id="goal">Aim for the lowest cost. Across nine outcomes, average cost and the average of the worst 10% count equally. You change two.</p>
+    <fieldset><legend>Rush cases · 0 means wait</legend><div id="choices"></div></fieldset>
     <p id="commitment" aria-live="polite"></p>
-    <button id="lock" disabled aria-expanded="false" aria-controls="settlement">Lock &amp; reveal</button>
+    <button id="lock" disabled aria-expanded="false" aria-controls="settlement">Show both truck outcomes</button>
   </div>
   <div class="warehouse">
     <div id="bayVisual" aria-hidden="true"></div>
@@ -37,37 +36,46 @@
   </div>
 </section>
 <div id="settlement" hidden>
-  <p class="calculation">Given a pending receipt, the shipment is either on time but unposted (70% × 40%) or late (30%). Divide by their combined 58% probability to get the chances above.</p>
-  <div class="matchControls"><h2>Same demand · same two outcomes</h2>
+  <p id="branchCosts" role="status"></p>
+  <div class="matchControls"><h2>Compare another order</h2>
     <label>Compare with <select id="other" aria-label="Alternative rush cases"></select></label>
   </div>
   <div class="scroll" tabindex="0" role="region" aria-label="Rush order comparison">
-    <table><thead><tr><th>Rush cases</th><th>Unposted</th><th>Late</th><th>Mean if pending<br>at 123 units</th><th>Full plan<br>score</th></tr></thead>
+    <table><thead><tr><th>Rush cases</th><th>Truck arrived</th><th>Truck late</th><th>Average cost<br>at 123 units</th><th>Full plan<br>score</th></tr></thead>
     <tbody id="matched"></tbody></table>
   </div>
   <p id="verdict" aria-live="polite"></p>
-  <p><a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L108-L131">Public two-case bills ↗</a> · <a href="planner.js">Replay code</a> · <a href="planner.test.js">Tests</a></p>
-  <button id="nextCase">Next case · Every on-time delivery posts immediately →</button>
-  <details><summary>Trace the two bills</summary>
+  <p><a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/plan.json#L108-L131">Two-case example</a> · <a href="planner.js">Demo source</a> · <a href="planner.test.js">Tests</a></p>
+  <button id="nextCase">Try instant truck check-in</button>
+  <details><summary>Check both bills and the odds</summary>
+  <p class="calculation">Given a pending receipt, the shipment is either on time but unposted (70% × 40%) or late (30%). Divide by their combined 58% probability to get the chances above.</p>
+
     <div id="receipts"></div>
     <p>Only this rush decision changes in the nine-outcome plan. The full score weights expected cost and average cost in the worst 10% equally. The conditional mean prices only these two doors.</p>
   </details>
 </div>
-<p class="note">Fixed synthetic exercise from <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/distributor.json">Commitment Lab inputs</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan ↓</a> · <a href="#coupling">Explore shared cash ↓</a></p>
+<div class="product">
+<h2>My work on ZAAD</h2>
+<p>I worked on <a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md#what-i-built">ERP imports, purchasing models and the buyer review screen</a> for <a href="https://github.com/radalzubi/radalzubi/blob/main/README.md">three distributors</a>.</p>
+<p>Splitting independent products cut a sample 50-product plan from <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">784 to 158 seconds</a>. There was no speedup when products shared a cash limit. A separate replay found unchanged decisions on all 86 dates.</p>
+</div>
+<details id="moreZaad">
+<summary>Test a scanner, change order costs or add a shared cash limit</summary>
+<p class="note">The truck example uses <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/examples/distributor.json">Commitment Lab inputs</a>. The editable planner below starts before demand is known. <a href="#planning">Edit the full plan</a> · <a href="#coupling">Explore shared cash</a></p>
 <section id="signal" aria-labelledby="signalTitle">
-<h2>Receipt experiment v1 · synthetic costs</h2>
+<h2>Truck check-in</h2>
 <h3 id="signalTitle">Pay $20 to know what arrived?</h3>
 <p>A scanner promises perfect receipts before rush orders. You pay once per cycle, even if everything arrives on time. Does the deal still work if you already placed the regular order?</p>
 <button id="priceSignal" aria-controls="signalAudit" aria-expanded="false">Price the scanner both ways</button>
 <div id="signalAudit" hidden>
-<p>The locked order is the best regular order without a scanner, independent of the order slider. Replanning lets you change it before demand is known. Both use the costs and probabilities below. The scanner changes what you know at rush time, never when the truck arrives.</p>
+<p>The locked order is the best regular order without a scanner, independent of the order slider. Replanning lets you change it before demand is known. Both use the assumptions below. A scanner reports arrivals sooner. Delivery times stay the same.</p>
 <label for="fee">Fee per cycle <output id="feeOut" for="fee"></output></label>
 <input id="fee" type="range" min="0" max="60" value="20" step="1">
 <p id="signalResult" role="status"></p>
 <div id="signalBars"></div>
 <p id="signalReason"></p>
 <p class="note">Each bar shows the fee that breaks even, rounded to cents. The white line marks your fee. These differences measure modeled risk and cost together. They do not establish cash savings.</p>
-<a href="#planning">Change the assumptions ↓</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#one-decision-in-numbers">Published comparison</a> · <a href="planner.js">Price calculation</a> · <a href="planner.test.js">Tests</a>
+<a href="#planning">Change the assumptions</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/fca7f3cfb0b7866873dc4b9981edcc5b89f38dac/README.md#one-decision-in-numbers">Published comparison</a> · <a href="planner.js">Price calculation</a> · <a href="planner.test.js">Tests</a>
 </div>
 </section>
 <h3 id="planning" tabindex="-1">How many cases <em>today?</em></h3>
@@ -75,13 +83,13 @@
 <p>12 units on hand. 48 inbound could arrive late. Buy in packs of 12 before demand is known.</p>
 <div class="grid">
 <section>
-<h2>01 / Commit</h2>
+<h2>Order before demand is known</h2>
 <p>Try five or seven cases. Which protects you better on a bad day?</p>
 <div class="choices"><button data-cases="5">5 cases</button> <button data-cases="7">7 cases</button></div>
 <label>Your order <output id="amount" for="cases"></output><input id="cases" type="range" min="0" max="16" value="5"></label>
-<div class="controls"><button id="optimal">Use optimum</button><button id="mean">Order to mean</button></div>
+<div class="controls"><button id="optimal">Use best order</button><button id="mean">Order for average demand</button></div>
 <details id="settings" open><summary>Change assumptions</summary>
-<div class="choices"><button data-risk="0">Mean only</button> <button data-risk="0.5">Equal weights</button> <button data-risk="1">Tail only</button></div>
+<div class="choices"><button data-risk="0">Average cost only</button> <button data-risk="0.5">Equal weights</button> <button data-risk="1">Worst 10% only</button></div>
 <div id="params"></div>
 <details><summary>Unit costs in USD</summary><div id="costs"></div></details>
 </details><button id="reset">Reset example</button>
@@ -89,7 +97,7 @@
 <section aria-label="Optimizer">
 <div class="headline" aria-live="polite"><div><span>Optimal order</span><strong id="opt"></strong></div><div><span>Your score</span><strong id="score"></strong></div></div>
 <div id="plot"></div>
-<p class="legend"><b>●</b> Optimal score &nbsp; <span>◆</span> Your score &nbsp; / &nbsp; Regular cases →</p>
+<p class="legend"><b>●</b> Optimal score &nbsp; <span>◆</span> Your score &nbsp; / &nbsp; Regular cases</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Regular order costs and scores">
 <table><thead><tr><th>Plan</th><th>Cases</th><th>Mean</th><th>Worst 10%<br>average</th><th>Score</th></tr></thead><tbody id="comparison"></tbody></table>
 </div>
@@ -98,7 +106,7 @@
 </section>
 </div>
 <section class="lower">
-<h2>02 / Review &amp; rush</h2>
+<h2>After demand is known</h2>
 <h3>What if the receipt is still pending?</h3>
 <p>Now you know demand. You can rush up to four cases. A pending receipt can mean the shipment is late or the paperwork is late. The buyer must take the same action in both worlds.</p>
 <p id="conditional"></p>
@@ -117,7 +125,7 @@
 </details>
 </section>
 <section id="coupling" aria-labelledby="couplingTitle">
-<h2>03 / Engineering experiment</h2>
+<h2>Shared cash limit</h2>
 <h3 id="couplingTitle">When can we solve products separately?</h3>
 <p>Three products have separate suppliers. Can we solve each product independently? Add a cash constraint and follow the connections it creates.</p>
 <div class="experiment">
@@ -161,6 +169,7 @@
 <p>The published 25-product frontier benchmark went from 46.4 to 2.9 seconds with eight groups. A separate stress case with shared cash and supplier-order terms had just one group and took 17.5 seconds both ways. These are recorded solver timings for two different fixtures. The three-product browser experiment above runs a separate finite search. Its counts and local timings cannot reproduce those benchmark durations.</p>
 <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/docs/zaad_full/FRONTIER_ORACLE_DECOMPOSITION.md#13-baseline-and-after--the-oracle-alone-3-14">Benchmark record</a> · <a href="https://github.com/radalzubi/harvestmind/blob/de0cca97b0cab838631fef21b95a52a072943c74/tests/unit/test_zaad_frontier.py#L85-L96">Cash coupling test</a></details>
 </section>
+</details>
 <section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>
 <footer>Illustrative Commitment Lab model · No orders placed or realized savings claimed. The separate ZAAD resilience prototype retains its “needs further engineering” verdict.

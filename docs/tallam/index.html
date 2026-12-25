@@ -4,37 +4,42 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tallam · The instructor’s notebook</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=a6e39cb12494768e09d9">
-<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=4e553c756e817d4dc157"></script><script defer src="desk.js?v=59bd4bbca079888df677"></script>
+<link rel="stylesheet" href="style.css?v=d2d845ca4e145e579a51">
+<script defer src="fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="policy.js?v=4e553c756e817d4dc157"></script><script defer src="desk.js?v=2c8f5178afeb6454987a"></script>
 </head>
 <body>
-<header><a href="../index.html">← Lab</a><strong>Tallam</strong><span>Synthetic classroom</span></header>
+<header><a href="../index.html">Lab</a><strong>Tallam</strong><span>Classroom demo</span></header>
 <main>
-<h1>How much help <em>is fair?</em></h1>
-<p class="intro">14 cartons every three minutes. How many in 12? A student tried 42. Would you give them the answer?</p>
-<p class="scope">I built <a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#what-i-built">Tallam’s instructor controls</a> so teachers choose sources and when to reveal answers. Both views are public in this synthetic demo. No access control.</p>
+<h1>Does a repeat <em>count twice?</em></h1>
+<p class="intro">In Practice, the instructor asks for two different wrong answers. The student tried 42. Submit it again, then try 48.</p>
+<p class="scope">In Tallam, <a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md#what-i-built">instructors choose the sources and students can open the cited PDF page</a>. This synthetic example shows only the approved passage.</p>
 <div class="desk">
 <section aria-label="Instructor controls" id="instructor">
-<h2 class="caption">Instructor · Set the rules</h2>
+<fieldset><legend>Student submissions</legend>
+<div class="buttons"><button data-try="42">Try 42 again</button><button data-try="48">Try 48</button><button id="clear">Clear</button></div>
+<p id="log" aria-live="polite"></p></fieldset>
+<h2 class="caption">Instructor settings</h2>
 <fieldset><legend>Course</legend>
 <div class="tabs"><label><input type="radio" name="course" value="practice" checked>Practice</label><label><input type="radio" name="course" value="review">Review</label><label><input type="radio" name="course" value="exam">Exam</label></div>
 <p id="rule"></p>
-<div class="threshold"><label for="threshold">Practice attempts</label><select id="threshold"><option value="2">2 required</option><option value="1">1 required</option></select></div>
 </fieldset>
+<details id="sources"><summary>Pages and attempts</summary>
+<div class="threshold"><label for="threshold">Practice attempts</label><select id="threshold"><option value="2">2 required</option><option value="1">1 required</option></select></div>
 <fieldset><legend>Approved pages</legend>
 <label><input type="checkbox" value="rates-4" checked>Workbook, p. 4 <small>Hints</small></label>
 <label><input type="checkbox" value="rates-5" checked>Workbook, p. 5 <small>Solution</small></label>
 <label><input type="checkbox" value="staff-2">Instructor notes, p. 2 <small>Solution</small></label>
 </fieldset>
+</details>
 <div class="review" aria-live="polite">
-<div class="caption">Can I show 56?</div>
+<div class="caption">Instructor decision</div>
 <p id="decision"></p>
 <p id="reason"></p>
-<nav aria-label="Check this decision"><a href="policy.js">Replay code</a> · <a href="policy.test.js">Policy tests</a></nav>
+<nav aria-label="Check this decision"><a href="policy.js">Demo source</a> · <a href="policy.test.js">Demo tests</a></nav>
 </div>
 </section>
 <article aria-label="Student preview" id="student">
-<div class="caption">Student · Applied math / 04</div>
+<div class="caption">Student view</div>
 <h2 id="prompt"></h2>
 <div class="student"><p id="ask"></p><button id="intent"></button></div>
 <div aria-live="polite">
@@ -42,15 +47,15 @@
 <p id="response"></p>
 <div id="citation"></div>
 </div>
-<fieldset><legend>Replay submissions</legend>
-<div class="buttons"><button data-try="42">Try 42 again</button><button data-try="48">Try 48</button><button id="clear">Clear</button></div>
-<p id="log" aria-live="polite"></p></fieldset>
+
 </article>
 </div>
+<details class="more" id="moreTallam">
+<summary>Test conflicting records and replay 12 conversations</summary>
 <section class="audit" aria-labelledby="orderTitle">
-<p class="caption">Conflict lab v1 · synthetic batch analogy</p>
-<h2 id="orderTitle">Should a retry unlock the answer?</h2>
-<p>Practice needs two distinct wrong answers. Attempt A says 42. Three copies of attempt B say 42, 48 and 48. One record arrived twice. Which version would you trust?</p>
+<p class="caption">Conflicting records</p>
+<h2 id="orderTitle">Change which record arrives first</h2>
+<p>Practice needs two distinct wrong answers. Attempt A says 42. Three copies of attempt B say 42, 48 and 48. Test whether the tutor gives the same advice in every order.</p>
 <button id="auditOrder" aria-controls="batch" aria-expanded="false">Test all 24 arrival orders</button>
 <div id="batch" hidden>
 <p>I changed Tallam to exclude conflicting student records from recommendations. Here the conflict is between copies of an attempt. We check the complete batch before applying the two-try Practice rule. The separate <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L118-L121">Tutor Evals replay rejects a conflicting ID</a> outright.</p>
@@ -65,10 +70,10 @@
 </section>
 <section class="audit" aria-labelledby="auditTitle">
 <p class="caption">Tutor Evals · 12 recorded conversations</p>
-<h2 id="auditTitle">Is 56 right but too early?</h2>
-<p>Replay a public trace with the rules above. Compare what the tutor originally said with what the student may see now. These submissions stay separate from your attempts.</p>
-<div class="traceTools"><label>Public trace <select id="trace"></select></label>
-<button id="nextTrace">Next trace + its rules →</button>
+<h2 id="auditTitle">Compare the original reply with the allowed reply</h2>
+<p>Apply your settings to a recorded conversation. It keeps its own attempts.</p>
+<div class="traceTools"><label>Conversation <select id="trace"></select></label>
+<button id="nextTrace">Next conversation</button>
 <button id="restore">Apply recorded rules</button>
 <a id="original" href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/examples/traces.jsonl#L1">Original trace</a></div>
 <div id="report" aria-live="polite"></div>
@@ -77,19 +82,20 @@
 <section class="diff" aria-labelledby="diffTitle">
 <p class="caption">Policy test · one change</p>
 <h2 id="diffTitle">What changes if one attempt is enough?</h2>
-<p>Replay every conversation under its original course and page permissions. Change only the Practice release threshold from two distinct wrong submissions to one.</p>
-<button id="compare" aria-controls="comparison" aria-expanded="false">Run all 12 · 2 → 1</button>
+<p>Replay every conversation under its original course and page permissions. Allow a solution after one wrong answer in Practice.</p>
+<button id="compare" aria-controls="comparison" aria-expanded="false">Test a one-attempt rule</button>
 <div id="comparison" hidden>
 <p id="summary" role="status"></p>
 <div class="tableScroll" tabindex="0" role="region" aria-label="Before and after verdicts"><table>
-<thead><tr><th>Trace</th><th>Course</th><th>2 tries</th><th>1 try</th><th>Changed turn</th></tr></thead>
+<thead><tr><th>Conversation</th><th>Course</th><th>2 tries</th><th>1 try</th><th>Changed turn</th></tr></thead>
 <tbody id="results"></tbody>
 </table></div>
-<p>Pick a trace to inspect it with the one-attempt rule. A pass means the recorded response follows this policy. The replay measures no learning outcomes.</p>
+<p>Pick a conversation to inspect it with the one-attempt rule. A pass means the recorded response follows this policy. The replay measures no learning outcomes.</p>
 </div>
 </section>
+</details>
 <section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>
-<footer>Local template replay · No student data, AI calls or learning claims.
+<footer>Both views are public. This demo uses fixed replies and provides no access control.
 <nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/engine.py#L10-L122">Tutor Evals engine</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L32-L97">Replay tests</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
 </body></html>

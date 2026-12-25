@@ -1,18 +1,22 @@
 # Rad AlZubi
 
-**[Open the engineering lab →](https://radalzubi.github.io/radalzubi/)**
+**Software engineer · Purdue Industrial Engineering · Open to roles in New York City**
 
-[Close the Brooklyn Bridge at 8am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302), then turn on **Also suspend the L**. With demand fixed at 100%, bus lanes add 1,166 modeled passenger hours in the first case and save 13,030 in the second. Open **Who gains, who waits?** for the bottleneck and freight tradeoff.
+[Contact me on LinkedIn](https://www.linkedin.com/in/rad-alzubi/) · [Portfolio](https://radalzubi.github.io/radalzubi/) · [GitHub](https://github.com/radalzubi) · [Original site](https://rad-alzubi.snugcactus.chatgpt.site)
 
-[Follow trip 854](https://radalzubi.github.io/radalzubi/metropolis/trip.html) through the noon reopening. You’re 104th at noon and 100th when the first train leaves with 14 modeled places. Would you wait or change trains?
+## Products I helped build
 
-[Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) · [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) · [Tallam](https://radalzubi.github.io/radalzubi/tallam/index.html) · [ZAAD](https://radalzubi.github.io/radalzubi/zaad/index.html)
+**Tallam** · I built [controls for professors](TALLAM.md#what-i-built) to choose which PDF pages an AI tutor can cite and when it can show a solution. [Test the tutor](https://radalzubi.github.io/radalzubi/tallam/index.html) with a repeated submission. A retry should count once.
 
-**AI & software engineer · Purdue University · Open to roles in New York City**
+**ZAAD** · I built ERP imports, the [order planner](ZAAD.md#what-i-built) and the buyer review screen for three distributors. Solving independent groups separately cut a [50-product benchmark](https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md#L46-L48) from 784 to 158 seconds with the same orders. Shared cash required a joint solve. [Plan an order](https://radalzubi.github.io/radalzubi/zaad/index.html) before the truck arrives.
 
-“Can you walk me through the last time this went wrong?” That’s my favorite way to start a project. I studied Industrial Engineering at Purdue because I wanted to understand how things work. I learned to write software because I kept wanting to change them.
+Both demos use fictional cases.
 
-[Portfolio](https://rad-alzubi.snugcactus.chatgpt.site) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/)
+## Engineering projects
+
+- [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) · [Close the Brooklyn Bridge](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302) and suspend the L. Bus lanes go from costing riders time to saving it. [Follow a commuter](https://radalzubi.github.io/radalzubi/metropolis/trip.html) through reopening.
+- [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · Make a hiring decision using the first jobs report, then see how two revisions change the recommendation.
+- [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · Teach a rule for partial deliveries and send it to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) to compare customer outcomes. In a separate crash test, two bills compete for one $800 delivery.
 
 ## Original portfolio and demos
 
@@ -27,9 +31,9 @@ For the original shuttle experiment, **[send the spare bus to DUMBO at 7:33](htt
 
 The demos run in your browser with public data and simulated cases. Each repository includes the Python implementation and instructions for reproducing the results.
 
-## Products I’ve built
+## Product history and public evidence
 
-### Tallam · What should a tutor say on the first try?
+### Tallam · Instructor controls
 
 *November 2026 – present*
 
@@ -37,7 +41,7 @@ I’m building a learning platform where instructors choose the readings an AI t
 
 [Visit Tallam](https://tallamlms.com/) · [How it works](TALLAM.md) · [Try the evaluation harness](https://github.com/radalzubi/tutor-evals) · [Tallam organization](https://github.com/talam-edu)
 
-### ZAAD · What if the upload worked but the confirmation never arrived?
+### ZAAD · Order retries
 
 *Indiana · October 2025 – October 2026*
 

@@ -105,6 +105,7 @@ el("mean").onclick=()=>{el("cases").value=solution.baseline.q;render();};
 el("cases").oninput=render;
 el("reset").onclick=()=>{revealed=false;Object.assign(params,planner.defaults);el("cases").value=5;update();};
 el("nextCase").onclick=()=>{
+  el("moreZaad").open=true;
   revealed=false;
   Object.assign(params,planner.defaults,{confirmation:1});
   el("cases").value=7;
@@ -198,8 +199,8 @@ function renderMatched(){
   el("matched").innerHTML=[current,other].map((s,i)=>
     `<tr><th>${i?"Instead":"Yours"} · ${s.r}</th>${s.doors.map(o=>`<td>${money(o.total)}<br>${balance(o)}</td>`).join("")}<td>${money(s.conditional)}</td><td>${money(s.score)}</td></tr>`).join("");
   const gap=current.score-other.score;
-  el("verdict").textContent="Using "+rush+" rush cases makes the full score "+money(Math.abs(gap))+
-    (gap>0?" higher":" lower")+" than using "+alternative+". The public plan uses two in both worlds.";
+  el("verdict").textContent="Your plan scores "+money(Math.abs(gap))+
+    (gap>0?" higher":" lower")+" than the alternative. Two rush cases give the lowest score.";
   el("receipts").replaceChildren();
   for(const o of current.doors){
     const receipt=document.createElement("p");
@@ -216,20 +217,26 @@ function renderFloor(){
     b.disabled=locked;
   });
   el("lock").disabled=rush===null;
-  el("commitment").textContent=rush===null?"Select 0–4 cases to unlock the doors.":96+12*rush+" units before the pending shipment · "+money(51*rush)+" rush cost";
-  el("lock").textContent=locked?"Reset the doors":"Lock & reveal";
+  el("commitment").textContent=rush===null?"Choose before checking the truck.":rush===0?"Wait. No rush fee.":"Pay "+money(51*rush)+" for "+12*rush+" extra units.";
+  el("lock").textContent=locked?"Try another order":"Show both truck outcomes";
   el("lock").setAttribute("aria-expanded",String(locked));
   el("settlement").hidden=!locked;
   warehouse();
   if (!locked){
     el("bayLabels").innerHTML='<span>Receipt pending</span><span>Receipt pending</span>';
-    for(const id of ["matched","verdict","receipts","other"]) el(id).replaceChildren();
+    for(const id of ["matched","verdict","receipts","other","branchCosts"]) el(id).replaceChildren();
     return;
   }
   const {doors}=planner.review(rush);
+  const [onsite,late]=doors;
+  const cost=o=>money(o.total)+" including "+money(o.costs[2]+o.costs[3])+
+    (o.net<0?" for missing units":" for leftover stock");
+  el("branchCosts").textContent="Both bills include "+money(onsite.costs[0])+" for the regular order and "+
+    money(onsite.costs[1])+" for rush stock. If the truck arrived, you pay "+cost(onsite)+
+    ". If it’s late, you pay "+cost(late)+".";
   el("bayLabels").innerHTML=doors.map(o=>
-    `<div><span>${o.inbound?"48 arrived · unposted":"0 arrived · late"}</span><strong>${balance(o)}</strong>
-      <span>${money(o.total)}</span><small>${(o.given*100).toFixed(2)}% if pending</small></div>`).join("");
+    `<div><span>${o.inbound?"48 arrived":"0 arrived · late"}</span><strong>${balance(o)}</strong>
+      <span>${money(o.total)}</span><small>${(o.given*100).toFixed(2)}% chance</small></div>`).join("");
   el("other").replaceChildren();
   for(let r=0;r<=4;r++) if(r!==rush) el("other").add(new Option(r+" "+(r===1?"case":"cases"),r));
   el("other").value=alternative;
@@ -361,8 +368,8 @@ function renderSignal(open){
   el("feeOut").textContent=money(fee);
   const describe=x=>Math.abs(x.net)<.005?"break even to the cent":
     (x.net>0?"buy":"skip")+" · "+money(Math.abs(x.net))+(x.net>0?" lower":" higher");
-  el("signalResult").textContent="Regular order locked → "+describe(locked)+
-    ". Free to reorder → "+describe(flexible)+".";
+  el("signalResult").textContent="Order placed, "+describe(locked)+
+    ". Order still open, "+describe(flexible)+".";
   const max=Math.max(fee,flexible.ceiling,1)*1.05;
   el("signalBars").innerHTML=[["Locked",locked],["Replanned",flexible]].map(([title,row])=>
     '<div><strong>'+title+' · '+row.q+' cases · fee ceiling '+money(Math.max(0,row.ceiling))+'</strong>'+
@@ -376,11 +383,14 @@ el("priceSignal").onclick=()=>renderSignal(el("signalAudit").hidden);
 el("fee").oninput=()=>renderSignal(true);
 
 function saveState(){
-  return new URLSearchParams({...params,scanner:Number(!el("signalAudit").hidden),fee:el("fee").value,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
+  return new URLSearchParams({...params,more:Number(el("moreZaad").open),scanner:Number(!el("signalAudit").hidden),fee:el("fee").value,cases:el("cases").value,reveal:Number(revealed),bill:inspected,
     rushCases:rush??"",locked:Number(locked),alternative,cash:Number(sharedCash),limit:el("limit").value});
 }
 function loadReplay(){
   const args=new URLSearchParams(location.hash.slice(1));
+  el("moreZaad").open=args.get("more")==="1" || args.get("scanner")==="1" ||
+    args.get("reveal")==="1" || args.get("cash")==="1" ||
+    ["#planning","#coupling","#signal"].includes(location.hash);
   const smallInt=(key,fallback)=>/^[0-4]$/.test(args.get(key))?Number(args.get(key)):fallback;
   rush=smallInt("rushCases",null);
   locked=rush!==null && args.get("locked")==="1";
@@ -412,6 +422,7 @@ window.addEventListener("hashchange",()=>{
 });
 loadReplay();
 
+el("moreZaad").ontoggle=clearShare;
 el("share").onclick=async()=>{
   const link=new URL(location.href);
   link.hash=saveState().toString();

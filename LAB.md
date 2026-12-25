@@ -4,7 +4,7 @@
 
 ## Metropolis · when does the recommendation change?
 
-On the home page, drag the East River view or focus it and use the arrow keys. Home resets the camera. Choose **Close the bridge** to open [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) at 08:00 with only the Brooklyn Bridge closed. The model reroutes 25,305 passenger trips over 72 hours. Move the hour slider or select **Jump to reopening** to reach 14:00. If you open Metropolis directly, turn off **Also suspend the L** to isolate the bridge. Compare **Try bus lanes** with the shock alone, then select **All 59 districts** to inspect the map. The skyline uses simplified NYC building footprints, roof heights, shoreline, piers and bridge geometry. Lighting, bridge details and water motion are illustrative. The scene runs from bundled geometry. In the [Metropolis repository](https://github.com/radalzubi/metropolis), inspect `public/geometry.py` for the conversion and `lab/skyline.js` for the renderer.
+On the home page, drag the East River view or focus it and use the arrow keys. Home resets the camera. Choose **Close the Brooklyn Bridge** to open [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) at 08:00 with only the Brooklyn Bridge closed. The closure displaces 25,305 modeled crossings over six hours. Move the hour slider or select **Jump to reopening** to reach 14:00. If you open Metropolis directly, turn off **Also suspend the L** to isolate the bridge. Compare **Try bus lanes** with the shock alone, then select **District map** to inspect the map. The skyline uses simplified NYC building footprints, roof heights, shoreline, piers and bridge geometry. Lighting, bridge details and water motion are illustrative. The scene runs from bundled geometry. In the [Metropolis repository](https://github.com/radalzubi/metropolis), inspect `public/geometry.py` for the conversion and `lab/skyline.js` for the renderer.
 
 ### [Noon crossing v1](docs/metropolis/trip.html) · follow trip 854
 
@@ -34,7 +34,7 @@ Start from a fixed noon queue. Giving one rider the suggestion saves that person
 
 ### Reproduce the ranking
 
-Run the bridge closure from 08:00 to 14:00. Toggle **Also suspend the L** to add the 08:00 to noon closure. **Who gains, who waits?** shows the exact remaining slots on the transit path and which district picks up the most truck waits. Check the two parsed intervals. Compare bus lanes against the shock with no intervention over all 72 hours. The right column reports the modeled change in burden, rounded after subtraction.
+Run the bridge closure from 08:00 to 14:00. Toggle **Also suspend the L** to add the 08:00 to noon closure. **Who waits longer and why?** shows the exact remaining slots on the transit path and which district picks up the most truck waits. Check the two parsed intervals. Compare bus lanes against the shock with no intervention over all 72 hours. The right column reports the modeled change in burden, rounded after subtraction.
 
 | Scenario | Travel demand | Hours per missed trip | Bus lanes vs. shock alone |
 |---|---:|---:|---:|
@@ -64,7 +64,7 @@ Adding transfers increased the terminal miss by about 454 entries. The first res
 
 [Second-window design, results and reproduction](https://github.com/radalzubi/metropolis/tree/main/public/gcheck) · [Failure tests](https://github.com/radalzubi/metropolis/blob/main/public/gcheck/test_gcheck.py)
 
-## Five more decisions to challenge
+## More experiments
 
 ### [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · trust the first release?
 
@@ -76,7 +76,7 @@ Start with July 2024. The fictional hiring rule expands only above 100,000 jobs.
 | September 6, 2024 | +89,000 | Hold |
 | October 4, 2024 | +144,000 | Expand |
 
-Choose **Neither agreed** to inspect August while the July votes stay pinned. August moves from +142,000 to +159,000 and then +78,000. Withdraw the November 1 release. August falls back to +159,000, September returns to +254,000 and October loses its only reading. Withdrawing the survey removes every estimate and forces abstention.
+Choose the group where neither report matched to inspect August while the July votes stay pinned. August moves from +142,000 to +159,000 and then +78,000. Withdraw the November 1 release. August falls back to +159,000, September returns to +254,000 and October loses its only reading. Withdrawing the survey removes every estimate and forces abstention.
 
 Restore all sources and select **All 550 months · retrospective**. At the strict 100,000 threshold, waiting for the second estimate fixes 25 disagreements with the third estimate and introduces 12. Both early calls agree with the third in 496 months and both disagree in 17. Total disagreements fall from 42 to 29. July is one of the 12 new disagreements. Equality means hold. The third estimate can change again, and there is no modeled cost of waiting.
 
@@ -88,7 +88,7 @@ Only 120 months have scheduled dates. The other 430 support release order only. 
 
 ### [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · pay for 32 of 96?
 
-First try **Pay now** twice and search for a counterexample. In the finite 96-carton domain, 304,192 of 556,101 combinations disagree with North's target rule. The first failure includes 96 received and one returned. Repair the second answer and recheck. The revision clears that domain. Send the actual revision to Trial and diagnose it against both customer policies. Applying it to South exposes eight valid invoices that would be delayed. These counts describe the enumerated cases, not rates in production.
+With zero allowance, choose **Pay now** for 32 received and 32 billed. All 42 rules agree. Checking the order alone would also pay for 96 when only 95 arrived. Checking the delivery would hold that bill. Choose **Pay now** again and search for a counterexample. In the finite 96-carton domain, 304,192 of 556,101 combinations disagree with North's target rule. The first failure includes 96 received and one returned. Repair the second answer and recheck. The revision clears that domain. Send the actual revision to Trial and diagnose it against both customer policies. Applying it to South exposes eight valid invoices that would be delayed. These counts describe the enumerated cases, not rates in production.
 
 For the separate tolerance experiment, set the allowance to +4. Pay the 32-carton bill for $800, then hold the bill for 96 when 91 arrived. Five of 42 combinations survive, all using net receipts with allowances from zero to four. The selected allowance remains an assumption. Contradict an answer to block export, undo it and use the saved answers. Probe a return, a price change and a missing receipt. Approve the validated [workflow.v2](https://github.com/radalzubi/imprint/blob/main/LAB.md) for sandbox testing and send it directly to Trial. The contract covers one matched-price line and whole bills. A correction requires a new bill.
 
@@ -98,7 +98,7 @@ At an allowance of four, answer Pay twice. If both policy and quantity tolerance
 
 **Can two valid invoices claim one delivery?** Only 32 of 96 cartons arrived at $25 each. INV-A and INV-B each claim 32 and pass the individual quantity check. Paying both would leave $800 unsupported. Different invoice IDs mean a duplicate-ID check alone cannot protect the receipt.
 
-Choose **B first**, enable **Crash after commit**, then **Run both invoices**. The winning worker stops before confirming its result. Follow the shared ledger through these steps.
+Choose **B first**, enable **Crash after saving**, then **Run both invoices with a crash**. The winning worker stops before confirming its result. Follow the shared ledger through these steps.
 
 | Step | Received | Reserved | Free | Backed amount |
 |---|---:|---:|---:|---:|
@@ -107,11 +107,11 @@ Choose **B first**, enable **Crash after commit**, then **Run both invoices**. T
 | Receive 32 more | 64 | 32 | 32 | $800 |
 | Reconcile A | 64 | 64 | 0 | $1,600 |
 
-Reset and try **Simultaneous**. Each worker opens its own IndexedDB connection. One read/write transaction checks the shared balance and records the claim. Either worker can win. The total must stay at 32 until delivery 2 advances the receipt revision. The browser reopens the ledger after a lost reply. Reset deletes the active run. Prior synthetic records may remain in browser storage after closing a page.
+Reset and try **Both at once**. Each worker opens its own IndexedDB connection. One read/write transaction checks the shared balance and records the claim. Either worker can win. The total must stay at 32 until delivery 2 advances the receipt revision. The browser reopens the ledger after a lost reply. Reset deletes the active run. Prior synthetic records may remain in browser storage after closing a page.
 
 The [SQLite reproduction](https://github.com/radalzubi/trial/blob/main/reservations.py) locks before reading capacity. Its [failure tests](https://github.com/radalzubi/trial/blob/main/test_reservations.py) cover simultaneous connections, customer isolation, repeated requests, revised invoices, transaction rollback and child-process exit 86 after commit. The [browser checks](https://github.com/radalzubi/trial/blob/main/test_race_browser.py) also exercise both arrival orders and concurrent workers.
 
-**Would a stricter rule help both customers?** Open **Compare a rollout on 24 held-out bills**. An approved Imprint handoff opens this section automatically. The portable workflow.v2 still evaluates one line. The shared-pallet experiment never changes the frozen holdout. Choose **Crash a worker** to inspect the imported rule on a single invoice. Changed bills and other customers are blocked. An unchanged retry reads the original result. This separate worker demonstration uses page memory, which clears on reload. A browser without workers labels its in-thread fallback. [Reproduce that single-invoice failure in SQLite](https://github.com/radalzubi/trial/blob/main/replay_worker.py).
+**Would a stricter rule help both customers?** Open **Test an Imprint rule on 24 other invoices**. An approved Imprint handoff opens this section automatically. The portable workflow.v2 still evaluates one line. The shared-pallet experiment never changes the frozen holdout. Choose **Test a worker crash** to inspect the imported rule on a single invoice. Changed bills and other customers are blocked. An unchanged retry reads the original result. This separate worker demonstration uses page memory, which clears on reload. A browser without workers labels its in-thread fallback. [Reproduce that single-invoice failure in SQLite](https://github.com/radalzubi/trial/blob/main/replay_worker.py).
 
 Load the zero-allowance sample. It fixes eight North cases and creates eight South regressions. Adjust costs, abstain on disagreements, roll back and undo. Matching teaching examples are excluded. The other customer’s comparison is hypothetical. Public cases cannot establish generalization after tuning. [Scoring and recovery checks](https://github.com/radalzubi/trial/blob/main/LAB.md)
 
@@ -162,6 +162,8 @@ node docs/metropolis/test.cjs
 node docs/metropolis/geometry.test.cjs
 node docs/metropolis/decision.test.cjs
 node docs/metropolis/corridor.test.cjs
+node docs/metropolis/advice.test.cjs
+(cd ../metropolis && python3 -B public/check_advice.py)
 node docs/tallam/policy.test.js
 node docs/zaad/planner.test.js
 python3 -B ../metropolis/public/gcheck/test_gcheck.py
@@ -173,6 +175,6 @@ python3 -B ../metropolis/public/gcheck/test_gcheck.py
 
 With Python Playwright and Chromium installed, keep the local server running and run `python3 verify_lab.py` in another terminal. Set `CHROMIUM` to the executable path if necessary. The [integration test](verify_lab.py) checks the six flows, July’s two locked decisions, actual Imprint-to-Trial transfer, worker retries and shared-pallet reconciliation at 320, 390, 1024 and 1440 CSS pixels with touch, keyboard and reduced motion. Use `URL=https://radalzubi.github.io/radalzubi/ python3 verify_lab.py` to check the hosted package. Run `python3 docs/tallam/check_student.py` for accessibility snapshots after source withdrawal and `python3 docs/zaad/check_exhibits.py` for both exhibit replays.
 
-## Overnight review
+## Remaining limits
 
 Validate observed travel and route choice, especially the residual seats in the separate timed corridor. Test more independent disruption windows before generalizing to the citywide model. Obtain archived publication dates before assigning calendar meaning to earlier payroll rows. Check the cumulative ledger against split settlements, returns and price changes before extending the single-line workflow. Verify keyboard order, screen readers and physical touch devices separately from browser emulation.

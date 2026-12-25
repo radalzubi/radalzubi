@@ -28,6 +28,9 @@ with sync_playwright() as p:
             metrics = page.evaluate("name=>{\n    const t=performance.getEntriesByType('navigation')[0];\n    const bytes=[...performance.getEntriesByType('resource'),t].reduce((a,b)=>a+b.decodedBodySize,0);\n    const times=[];\n    for(let i=0;i<35;i++){\n      const start=performance.now();\n      if(name==='tallam') document.querySelectorAll('input[type=radio]')[i%2].click();\n      else {const s=document.querySelector('#risk');s.value=i%2 ? .45 : .5;s.dispatchEvent(new Event('input'))}\n      document.body.offsetHeight;\n      if(i>=5)times.push(performance.now()-start)\n    }\n    return [bytes,t.domContentLoadedEventEnd,times];\n   }", name)
             print(name, width, 'bytes / DOM ready ms / median full update ms', metrics[0], round(metrics[1], 1), round(statistics.median(metrics[2]), 2), flush=True)
             if name == 'tallam':
+                assert not page.locator("#moreTallam").evaluate("e=>e.open")
+                page.tap("#moreTallam > summary")
+                page.tap("#sources > summary")
                 assert "16/24" not in page.locator("main").aria_snapshot()
                 page.locator("#student summary").press("Enter")
                 page.locator(".permitted summary").press("Enter")
@@ -68,6 +71,8 @@ with sync_playwright() as p:
                 for spoiler in ("$348.00","$339.00","48 arrived","$16.02","$3.98 higher"):
                     assert spoiler not in main_snapshot
                 # Changing this independent experiment must not reveal either door.
+                assert not page.locator("#moreZaad").evaluate("e=>e.open")
+                page.locator("#moreZaad > summary").press("Enter")
                 page.locator("#priceSignal").press("Enter")
                 assert "$3.98 higher" in page.locator("#signalAudit").aria_snapshot()
                 assert page.inner_text("#amount")=="5 cases"
@@ -78,6 +83,19 @@ with sync_playwright() as p:
                 page.tap("#priceSignal")
                 assert "$3.98 higher" not in page.locator("main").aria_snapshot()
                 assert page.is_hidden("#settlement")
+                if width==390:
+                    for n in (0,3,4):
+                        page.tap(f'[data-rush="{n}"]')
+                        assert page.is_hidden("#settlement")
+                        page.tap("#lock")
+                        for units in [96+12*n,144+12*n]:
+                            net=units-123
+                            charge=abs(net)*(9 if net<0 else .8)
+                            total=210+51*n+charge
+                            assert f"${total:.2f}" in page.inner_text("#branchCosts")
+                            assert f"${charge:.2f}" in page.inner_text("#branchCosts")
+                        page.tap("#lock")
+                        assert not page.text_content("#branchCosts")
                 page.tap('[data-rush="2"]')
                 assert page.is_enabled("#lock")
                 assert page.locator("#bayLabels").inner_text().count("Receipt pending")==2
@@ -87,6 +105,8 @@ with sync_playwright() as p:
                 assert page.locator("#floor [data-rush]:disabled").count()==5
                 for text in ("48 arrived","45 left","$348.00","48.28%","0 arrived","3 short","$339.00","51.72%"):
                     assert text in page.inner_text("#bayLabels"),text
+                for amount in ("$210.00","$102.00","$348.00","$36.00","$339.00","$27.00"):
+                    assert amount in page.inner_text("#branchCosts")
                 assert "15 short" in page.inner_text("#matched")
                 page.select_option("#other","3")
                 assert "$408.60" in page.inner_text("#matched")
@@ -106,7 +126,9 @@ with sync_playwright() as p:
                 assert "$16.02" in page.inner_text("#signalBars")
                 page.locator("#fee").press("ArrowRight")
                 assert "$5.00 lower" in page.inner_text("#signalResult")
+                page.tap("#moreZaad > summary")
                 page.tap("#nextCase")
+                assert page.locator("#moreZaad").evaluate("e=>e.open")
                 assert page.inner_text("#signalResult").count("$21.00 higher")==2
                 assert page.input_value("#confirmation")=="1"
                 assert page.inner_text("#opt")=="6 cases"

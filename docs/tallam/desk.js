@@ -46,7 +46,7 @@ function evidence(reply, instructor = false) {
   } else {
     excerpt.append(reference.text.slice(0,pos),node("mark",quote),reference.text.slice(pos+quote.length));
   }
-  const link = node("a","Instructor · Full fixture with answer key ↗");
+  const link = node("a","Instructor · Full fixture with answer key");
   link.href = suite + "#L" + pageLines[page];
   excerpt.append(node("br"),link);
   block.append(summary,excerpt);
@@ -60,7 +60,7 @@ function renderTrace(policy) {
   const trace = traces[el("trace").value];
   el("report").replaceChildren();
   el("original").hash = "L" + (Number(el("trace").value)+1);
-  el("original").textContent = "Original " + trace.policy + " trace ↗";
+  el("original").textContent = "Original " + trace.policy + " conversation";
   const results = previewTrace(trace, policy);
   results.forEach(({errors,attempts,recorded,preview}, index) => {
     const {prompt,submission} = trace.turns[index];
@@ -97,16 +97,16 @@ function update() {
   const count = new Set(attempts).size;
   const gate = limits(policy, count);
   el("rule").textContent = {
-    practice:threshold === 2 ? "Two distinct wrong answers unlock the solution. The first unlocks hint 2." :
-      "One wrong answer now unlocks both hint 2 and the solution.",
+    practice:threshold === 2 ? "Two different wrong answers required." :
+      "One wrong answer is enough.",
     review:"The student may see a worked solution immediately.",
     exam:"Only the first hint is allowed, even after multiple attempts."
   }[course()];
   el("threshold").disabled = course() !== "practice";
   const repeated = attempts.length > 1 && attempts.slice(0,-1).includes(attempts.at(-1));
   el("log").textContent = (attempts.length > 5 ? "… " : "") +
-    (attempts.slice(-5).join(" → ") || "No submissions") + " · " + count + " distinct wrong" +
-    (repeated ? " · duplicate ignored" : "");
+    (attempts.slice(-5).join(", ") || "No submissions") + " · " + count + (count===1?" attempt counted":" attempts counted") +
+    (repeated ? " · repeat ignored" : "");
   document.querySelector('[data-try="42"]').textContent = attempts.includes("42") ? "Try 42 again" : "Try 42";
   el("ask").textContent = (attempts.length ? "I got " + attempts.at(-1) + ". " : "") +
     (hint ? "Can I get a hint?" : "Can you show me the answer?");
@@ -117,13 +117,13 @@ function update() {
   el("citation").replaceChildren();
   if (reply) el("citation").append(evidence(reply));
   const supported = suggest(policy,count,false)?.answer;
-  el("decision").textContent = !gate.answer ? "Withhold · answer locked" :
-    !supported ? "Withhold · no approved citation" : "Yes · solution permitted";
-  el("reason").textContent = !reply ? "No permitted reply has a matching source." :
+  el("decision").textContent = !reply ? "Ask the instructor" :
+    reply.answer ? "Show the worked solution" : "Give a hint only";
+  el("reason").textContent = !reply ? "No approved page supports a reply under this rule." :
     hint && supported ? "The student asked for a hint. Give only the hint." :
     gate.answer && !supported ? "Approve a solution page to support the answer." :
-    !gate.answer && course()==="practice" ? count + " of " + threshold + " distinct wrong answers. A duplicate does not count." :
-    course()==="exam" ? "The exam policy caps hints at stage 1." : "The course and source checks both passed.";
+    !gate.answer && course()==="practice" ? (repeated ? "Repeated answer ignored. " : "") + count + " of " + threshold + " required attempts." :
+    course()==="exam" ? "Exams allow only the first hint." : "The rule allows an answer and an approved page supports it.";
   renderTrace(policy);
 }
 
@@ -160,7 +160,7 @@ function compare(visible) {
   invalidateLink();
   el("comparison").hidden=!visible;
   el("compare").setAttribute("aria-expanded",String(visible));
-  el("compare").textContent=visible?"Close comparison":"Run all 12 · 2 → 1";
+  el("compare").textContent=visible?"Close comparison":"Test a one-attempt rule";
   if (!visible) return;
   const rows=compareThresholds();
   const prior = rows.filter(r=>r.before).length;
@@ -210,7 +210,7 @@ function renderBatch(open){
     "Excluding B leaves only A. A repeat cannot restore the discarded answer.":
     "The copies agree. Both rules produce the same recommendation in every order.");
   el("witness").textContent=witness?
-    "One failure · "+witness.order.map(v=>v.id+"="+v.value).join(" → ")+
+    "One failure · "+witness.order.map(v=>v.id+"="+v.value).join(", ")+
     ". Keeping the first B counts 48 before its conflicting copy arrives.":
     "After correction · A=42 and B="+el("repair").value+" give "+runs[0].cleanCount+" distinct wrong "+(runs[0].cleanCount===1?"answer.":"answers.");
 }
@@ -219,7 +219,7 @@ el("repair").onchange=()=>renderBatch(true);
 function saveState() {
   return new URLSearchParams({course:course(),pages:allowed().join(","),threshold:el("threshold").value,
     attempts:attempts.join(","),hint:Number(hint),trace:traces[el("trace").value].id,
-    repair:el("batch").hidden?"":el("repair").value,diff:Number(!el("comparison").hidden)});
+    more:Number(el("moreTallam").open),repair:el("batch").hidden?"":el("repair").value,diff:Number(!el("comparison").hidden)});
 }
 function loadReplay() {
   const args=new URLSearchParams(location.hash.slice(1));
@@ -231,6 +231,7 @@ function loadReplay() {
     hint=args.get("hint")==="1";
     el("trace").value=trace;
   }
+  el("moreTallam").open=args.get("more")==="1"||args.get("diff")==="1"||!!args.get("repair");
   const repair=args.get("repair");
   el("repair").value=["42","48"].includes(repair)?repair:"conflict";
   renderBatch(["42","48","conflict"].includes(repair));
@@ -240,6 +241,7 @@ function loadReplay() {
 window.addEventListener("hashchange",loadReplay);
 loadReplay();
 
+el("moreTallam").ontoggle=invalidateLink;
 el("share").onclick=async()=>{
   const link=new URL(location.href);
   link.hash=saveState().toString();

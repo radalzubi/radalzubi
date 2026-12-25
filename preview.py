@@ -8,7 +8,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,dire
 Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
-    page=b.new_page(viewport={'width':1200,'height':630},reduced_motion='reduce')
+    page=b.new_page(viewport={'width':1600,'height':840},device_scale_factor=0.75,reduced_motion='reduce')
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.locator('[data-sky][data-ready]').wait_for()
     page.screenshot(path='docs/lab-preview.png')

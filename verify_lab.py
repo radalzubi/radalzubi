@@ -22,6 +22,10 @@ with sync_playwright() as pw:
         visit("")
         assert page.locator(".list .case").count()==6
         page.wait_for_selector("[data-sky][data-ready]")
+        assert page.inner_text("h1")=="Rad AlZubi"
+        for name in ("tallam","zaad"):
+            assert page.locator(f'.products [href="{name}/index.html"]').bounding_box()["y"] < 720
+        assert page.locator('.products article').last.locator('a[href*="ZAAD_RELEASE_LEDGER"]').count()==1
         page.tap(".riverAction")
         page.wait_for_url("**/metropolis/index.html#**")
         expect(page.locator("#riverImpact")).to_contain_text("25,305")
@@ -65,6 +69,7 @@ with sync_playwright() as pw:
         assert "302 → 103 → 101" in page.inner_text("#route")
         assert "6.3 mph" in page.text_content("#bus")
         assert page.locator("#district option").count()==59
+        page.tap("#settings > summary")
         page.tap("#flip")
         expect(page.locator("#flipped")).to_contain_text("No switch", timeout=30000)
         page.locator("#hour").press("End")
@@ -90,14 +95,16 @@ with sync_playwright() as pw:
         assert "Expand → Hold → Expand" in page.inner_text("#revisionNow")
         assert "13" in page.inner_text("#delta")
         assert page.locator("#editions a").count()==3
-        assert "Waiting hurt" in page.inner_text("#revisionTitle")
+        assert "The recommendation changed twice" in page.inner_text("#revisionTitle")
         assert page.locator("#groups button").count()==4
         page.tap('[data-group="neither"]')
         assert "+78,000" in page.inner_text("#number")
         page.select_option("#scope","full")
         assert page.locator("#grid i").count()==550
+        page.tap("#counts > summary")
         page.tap("#ledger summary")
         expect(page.locator("#rows tr")).to_have_count(550)
+        page.tap("#sources > summary")
         page.tap("#changeCalendar")
         page.wait_for_url("**/index.html?calendar=v2")
         expect(page.locator("#number")).to_have_text("0")
@@ -112,6 +119,7 @@ with sync_playwright() as pw:
         page.locator("#pallet").press("ArrowUp")
         assert "33 kept" in page.text_content("#counts")
         page.locator("#pallet").press("ArrowDown")
+        page.tap("#lessonSettings > summary")
         page.fill("#tolerance","4")
         page.get_by_role("button",name="Pay now").tap()
         page.get_by_role("button",name="Hold",exact=True).tap()
@@ -153,9 +161,12 @@ with sync_playwright() as pw:
                 assert stored["tenant"]==workflow["tenant"]
             assert effects["stored"]==stored
             assert (effects["lastAttempt"]==stored)==(phase in ("lost","deduplicated"))
+        page.tap("#allowanceTest > summary")
         page.tap("#small")
-        assert "42 → hold" in page.inner_text("#limits")
+        assert "42, so hold" in page.inner_text("#limits")
         visit("trial")
+        assert page.is_checked("#crashRace") and page.input_value("#arrival")=="simultaneous"
+        page.tap("#raceSettings > summary")
         page.select_option("#arrival","B")
         page.check("#crashRace")
         ledger=page.locator("#reserveLedger")
@@ -169,6 +180,7 @@ with sync_playwright() as pw:
         page.tap("#find")
         assert "south" in page.inner_text("#trace")
         before = page.inner_text("#summary")
+        page.tap("#comparisonSettings > summary")
         page.fill("#hold","22")
         assert before != page.inner_text("#summary")
         page.tap("#guard")
@@ -179,15 +191,19 @@ with sync_playwright() as pw:
         assert page.locator("#cohorts button.review").count()==0
         page.tap("#undoRollback")
         assert page.is_checked("#guard")
-        page.tap(".experiments summary")
+        page.tap("details:has(> #next) > summary")
         for expected in ["SQLite recorded", "dropped after commit", "Found CLEAR", "no second write"]:
             page.tap("#next")
             assert expected in page.inner_text("#log")
         page.tap("#isolate")
         assert "Denied" in page.inner_text("#log")
         visit("imprint")
-        for _ in range(2):
-            page.tap("#actions button:first-child")
+        assert "Pay the whole" not in page.inner_text("body")
+        page.tap("#actions button:first-child")
+        assert "All 42" in page.inner_text("#candidates")
+        assert page.input_value("#arrived")=="95" and page.input_value("#bill")=="96"
+        assert "$25" in page.inner_text("#money")
+        page.tap("#actions button:first-child")
         page.tap("#hunt")
         assert "96 arrived − 1 returned" in page.inner_text("#witness")
         page.tap("#repair")
@@ -203,6 +219,7 @@ with sync_playwright() as pw:
         assert "8 fixed" in page.inner_text("#delta")
         # The only new evidence is the visitor's answer to each suggested bill.
         visit("imprint")
+        page.tap("#lessonSettings > summary")
         page.fill("#tolerance","4")
         for _ in range(2):
             page.tap("#actions button:first-child")
@@ -222,6 +239,7 @@ with sync_playwright() as pw:
         assert "identify this rule alone" in page.inner_text("#specificity")
         assert json.loads(page.text_content("#json"))==taught
         visit("tallam")
+        page.tap("#moreTallam > summary")
         page.tap("#auditOrder")
         assert "16/24" in page.inner_text("#orderResult")
         assert "0/24" in page.inner_text("#orderResult")
@@ -229,6 +247,7 @@ with sync_playwright() as pw:
         assert "Hint 2" in page.text_content("#stage")
         page.tap('[data-try="48"]')
         assert "56" in page.inner_text("#response")
+        page.tap("#sources > summary")
         page.tap('[value="rates-5"]')
         assert "56" not in page.locator("#student").aria_snapshot()
         assert "Hint 2" in page.text_content("#stage")
@@ -244,6 +263,7 @@ with sync_playwright() as pw:
         assert "45 left" in page.inner_text("#bayLabels")
         assert "3 short" in page.inner_text("#bayLabels")
         assert "$300.98" in page.inner_text("#matched")
+        page.tap("#moreZaad > summary")
         page.tap("#priceSignal")
         assert "$3.98 higher" in page.inner_text("#signalResult")
         assert "$6.00 lower" in page.inner_text("#signalResult")

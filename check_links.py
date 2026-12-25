@@ -14,3 +14,18 @@ class Links(HTMLParser):
 for name in ['','metropolis','hindsight','imprint','trial','tallam','zaad']:
     page=Path('docs')/name/'index.html'
     Links().feed(page.read_text())
+
+class Head(HTMLParser):
+    fields={}
+    def handle_starttag(self, tag, attrs):
+        a=dict(attrs)
+        if tag=='meta': self.fields[a.get('property') or a.get('name')]=a.get('content')
+        if tag=='link' and a.get('rel')=='canonical': self.fields['canonical']=a['href']
+head=Head()
+head.feed(Path('docs/index.html').read_text().split('</head>')[0])
+url='https://radalzubi.github.io/radalzubi/'
+assert head.fields['og:url']==head.fields['canonical']==url
+assert all(head.fields[k] for k in ('og:title','og:description','og:type','description'))
+assert head.fields['og:image']==url+'lab-preview.png'
+import struct
+assert struct.unpack('>II',Path('docs/lab-preview.png').read_bytes()[16:24])==(1200,630)

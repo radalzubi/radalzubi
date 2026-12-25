@@ -24,6 +24,12 @@ The clock shows the live position in the simulated queue. Trip 854 is 104th at n
 
 Open **Account for all trips** for the denominator. In these hours, the modeled pair covers 9.92% of MTA’s estimated trips starting at Bedford. The all-destination series averages 11,502 trips against 11,481 in the related hourly station series. Neither series measures how many places are left on each train.
 
+### [Who gets the shortcut?](https://radalzubi.github.io/radalzubi/metropolis/advice.html)
+
+Start from a fixed noon queue. Giving one rider the suggestion saves that person 5.5 minutes. Give the same advice to everyone and trip 854 takes 62.5 minutes longer than staying. **Save the most time** finds a more subtle failure. Telling the last 41 saves 1,060.5 minutes overall but delays all 41 people who followed the advice. **Delay nobody** tells 12 and saves 575 minutes. The search tests each possible size at the back of the line, holding the set of finishers fixed for both rankings.
+
+[Independent seat assignment](https://github.com/radalzubi/metropolis/blob/main/public/check_advice.py) checks all 122 bulletin sizes. The model assumes complete compliance and uniform walking time. The first 12 people in a simultaneous tie get the next M according to synthetic ID.
+
 ### Reproduce the ranking
 
 Run the bridge closure from 08:00 to 14:00. Toggle **Also suspend the L** to add the 08:00 to noon closure. **Who gains, who waits?** shows the exact remaining slots on the transit path and which district picks up the most truck waits. Check the two parsed intervals. Compare bus lanes against the shock with no intervention over all 72 hours. The right column reports the modeled change in burden, rounded after subtraction.

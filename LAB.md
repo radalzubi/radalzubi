@@ -4,7 +4,7 @@
 
 ## Metropolis · when does the recommendation change?
 
-On the home page or in [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html), use SKYLINE to explore the East River. Drag the view or focus it and use the arrow keys. Home resets the camera. In Metropolis, choose **Close bridge only**, move the time slider and **Jump to reopening**. Compare **Try bus lanes** with the shock alone, then select **All 59 districts** to inspect the map. The skyline uses simplified NYC building footprints, roof heights, shoreline, piers and bridge geometry. Lighting, bridge details and water motion are illustrative. The scene runs from bundled geometry. In the [Metropolis repository](https://github.com/radalzubi/metropolis), inspect `public/geometry.py` for the conversion and `lab/skyline.js` for the renderer.
+On the home page, drag the East River view or focus it and use the arrow keys. Home resets the camera. Choose **Close the bridge** to open [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) at 08:00 with only the Brooklyn Bridge closed. The model reroutes 25,305 passenger trips over 72 hours. Move the hour slider or select **Jump to reopening** to reach 14:00. If you open Metropolis directly, choose **Close bridge only** to isolate that shock. Compare **Try bus lanes** with the shock alone, then select **All 59 districts** to inspect the map. The skyline uses simplified NYC building footprints, roof heights, shoreline, piers and bridge geometry. Lighting, bridge details and water motion are illustrative. The scene runs from bundled geometry. In the [Metropolis repository](https://github.com/radalzubi/metropolis), inspect `public/geometry.py` for the conversion and `lab/skyline.js` for the renderer.
 
 ### Reproduce the ranking
 
@@ -42,9 +42,19 @@ Adding transfers increased the terminal miss by about 454 entries. The first res
 
 ### [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · trust the first release?
 
-Lock a vote on August 2024. Step through +142,000, +159,000 and +78,000 jobs. Withdraw November 1, 2024. August falls back to the second estimate, and the September and October readings change too. The original vote stays pinned. Rewind the chart to check what was visible on each date.
+Start with July 2024. The fictional hiring rule expands only above 100,000 jobs. Choose **Expand hiring** on the first release, then **Hold steady** on the second. Both votes lock before you see the next estimate. The rule reverses twice even though the first and third calls agree.
 
-With sources restored and the strict 100,000 threshold, the full retrospective ledger shows 42 first-release reversals and 29 second-release reversals against the third estimate across 550 months. Equality means hold. The third estimate can itself change. Only 120 months have scheduled dates. The other 430 support release order only. Votes are unsigned and the full retrospective archive is available locally. [Vintage checks](https://github.com/radalzubi/hindsight/blob/main/LAB.md) · [Original evidence desk and L train](docs/hindsight/casebook.html)
+| Publication date | July payroll growth | Rule |
+|---|---:|---|
+| August 2, 2024 | +114,000 | Expand |
+| September 6, 2024 | +89,000 | Hold |
+| October 4, 2024 | +144,000 | Expand |
+
+Choose **Neither agreed** to inspect August while the July votes stay pinned. August moves from +142,000 to +159,000 and then +78,000. Withdraw the November 1 release. August falls back to +159,000, September returns to +254,000 and October loses its only reading. Withdrawing the survey removes every estimate and forces abstention.
+
+Restore all sources and select **All 550 months · retrospective**. At the strict 100,000 threshold, waiting for the second estimate fixes 25 disagreements with the third estimate and introduces 12. Both early calls agree with the third in 496 months and both disagree in 17. Total disagreements fall from 42 to 29. July is one of the 12 new disagreements. Equality means hold. The third estimate can change again, and there is no modeled cost of waiting.
+
+Only 120 months have scheduled dates. The other 430 support release order only. Calendar scoring excludes undated and immature observations from this comparison. Votes are unsigned and the full archive is bundled locally. [Vintage checks](https://github.com/radalzubi/hindsight/blob/main/LAB.md) · [Original evidence desk and L train](docs/hindsight/casebook.html)
 
 ### [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · pay for 32 of 96?
 
@@ -52,9 +62,24 @@ Set the allowance to +4. Pay the 32-carton bill for $800, then hold the bill for
 
 ### [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) · who loses if the rule ships?
 
-Inspect the imported policy and choose **Crash a worker**. Lose confirmation after commit, then try a changed bill, another customer and the unchanged request. The page-owned ledger keeps one decision through worker termination. Reloading clears it. A browser without worker support labels the in-thread fallback. The separate [SQLite reproduction](https://github.com/radalzubi/trial/blob/main/replay_worker.py) uses a child process and durable storage.
+**Can two valid invoices claim one delivery?** Only 32 of 96 cartons arrived at $25 each. INV-A and INV-B each claim 32 and pass the individual quantity check. Paying both would leave $800 unsupported. Different invoice IDs mean a duplicate-ID check alone cannot protect the receipt.
 
-Load the zero-allowance sample for a different comparison. It fixes eight North cases and creates eight South regressions on the public 24-case fixture. Adjust costs, abstain on disagreements, roll back and undo. Matching teaching examples are excluded. The other customer’s comparison is hypothetical. Public cases cannot establish generalization after tuning. [Scoring and recovery checks](https://github.com/radalzubi/trial/blob/main/LAB.md)
+Choose **B first**, enable **Crash after commit**, then **Run both invoices**. The winning worker stops before confirming its result. Follow the shared ledger through these steps.
+
+| Step | Received | Reserved | Free | Backed amount |
+|---|---:|---:|---:|---:|
+| B commits, A waits | 32 | 32 | 0 | $800 |
+| Replay B | 32 | 32 | 0 | $800 |
+| Receive 32 more | 64 | 32 | 32 | $800 |
+| Reconcile A | 64 | 64 | 0 | $1,600 |
+
+Reset and try **Simultaneous**. Each worker opens its own IndexedDB connection. One read/write transaction checks the shared balance and records the claim. Either worker can win. The total must stay at 32 until delivery 2 advances the receipt revision. The browser reopens the ledger after a lost reply. Reset deletes the active run. Prior synthetic records may remain in browser storage after closing a page.
+
+The [SQLite reproduction](https://github.com/radalzubi/trial/blob/main/reservations.py) locks before reading capacity. Its [failure tests](https://github.com/radalzubi/trial/blob/main/test_reservations.py) cover simultaneous connections, customer isolation, repeated requests, revised invoices, transaction rollback and child-process exit 86 after commit. The [browser checks](https://github.com/radalzubi/trial/blob/main/test_race_browser.py) also exercise both arrival orders and concurrent workers.
+
+**Would a stricter rule help both customers?** Open **Compare a rollout on 24 held-out bills**. An approved Imprint handoff opens this section automatically. The portable workflow.v2 still evaluates one line. The shared-pallet experiment never changes the frozen holdout. Choose **Crash a worker** to inspect the imported rule on a single invoice. Changed bills and other customers are blocked. An unchanged retry reads the original result. This separate worker demonstration uses page memory, which clears on reload. A browser without workers labels its in-thread fallback. [Reproduce that single-invoice failure in SQLite](https://github.com/radalzubi/trial/blob/main/replay_worker.py).
+
+Load the zero-allowance sample. It fixes eight North cases and creates eight South regressions. Adjust costs, abstain on disagreements, roll back and undo. Matching teaching examples are excluded. The other customer’s comparison is hypothetical. Public cases cannot establish generalization after tuning. [Scoring and recovery checks](https://github.com/radalzubi/trial/blob/main/LAB.md)
 
 ### [Tallam](https://radalzubi.github.io/radalzubi/tallam/index.html) · when is 56 too early?
 
@@ -64,7 +89,9 @@ Repeat 42, then submit 48. Compare instructor and student views. Expand a citati
 
 With demand of 123 and seven regular cases, lock two rush cases. The same action leaves 45 units if the 48 inbound units arrived unposted, or a shortage of three if they are late. Compare another rush quantity on exactly those outcomes. The editable planner below starts earlier, before demand is known.
 
-Add shared cash in the separate three-product illustration. The six purchase and shortage columns join into one component. At $825 both exhaustive checks find ten feasible plans. The simplified example uses synthetic lots and budgets. Its results establish neither production speedups nor customer savings. [Search, benchmark sources and tests](docs/zaad/README.md)
+In the separate three-product example, leave shared cash off. Full enumeration tries 4,096 purchase and shortage vectors. The component solver finds three independent blocks, searches 16 vectors in each and combines their feasible sets. Both yield 64 feasible purchase plans. A third check prices all 64 purchase combinations directly in units, independent of the matrix and graph. The [planner](docs/zaad/planner.js) checks exact plan equality and compares service objectives.
+
+Choose **Add shared cash** at $825. One row joins all six columns, so the component solver also tries 4,096 vectors. All three searches find ten feasible plans. Any one product can reach 70% service, but the joint maximum is 90 units out of 300. At $600 no plan covers even the $675 minimum penalty. Use **Time both searches** to measure the full and component methods locally. The tiny synthetic case provides no production speedup or customer savings estimate. [Search, benchmark sources and tests](docs/zaad/README.md)
 
 ## Run a local copy
 
@@ -78,9 +105,17 @@ The six exercises use local scripts and data. External links, including the [for
 
 ## Build and verify
 
-[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam and ZAAD live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. Run `python3 preview.py` from the profile root to capture the home. Review the diff before publishing.
+[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam and ZAAD live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. With Python Playwright and Chromium installed, run `python3 preview.py` from the profile root to capture the home. Review the diff before publishing.
 
-Use Python 3.11+ and Node 22+ for these checks. Run the first four from the profile root. The last command uses the sibling Metropolis checkout.
+### Returning visitors and cached scripts
+
+The [assembler](assemble.py) calls [assets.py](assets.py) to append a content version to local script, stylesheet and other asset references in HTML. The version is the first 20 hexadecimal characters of the asset’s SHA-256 digest. After editing assets directly, run `python3 assets.py`. Run `python3 check_links.py` to reject stale versions, missing local links or invalid preview metadata.
+
+Run `python3 cache_browser.py` with Playwright, Chromium and Git history containing `c364a60` and `eb766b9`. The test serves both releases and the working tree from one temporary origin. It warms the cache, reproduces a blank bridge readout when new HTML reuses an old city script, then checks that the versioned request restores the bridge controls and survives reload. The local test deliberately gives JavaScript and CSS a long cache lifetime. It does not measure GitHub Pages propagation.
+
+### Reproduce the checks
+
+Use Python 3.11+ and Node 22+. Run these commands from the profile root with the sibling checkouts above. The last command also needs Python Playwright and Chromium.
 
 ```sh
 python3 check_links.py
@@ -88,10 +123,14 @@ node docs/metropolis/test.cjs
 node docs/tallam/policy.test.js
 node docs/zaad/planner.test.js
 python3 -B ../metropolis/public/gcheck/test_gcheck.py
+(cd ../hindsight && node replay.test.cjs)
+(cd ../trial && python3 -B -S reservations.py)
+(cd ../trial && python3 -B -S -m unittest test_reservations -v)
+(cd ../trial && python3 test_race_browser.py)
 ```
 
-With Python Playwright and Chromium installed, keep the local server running and run `python3 verify_lab.py` in another terminal. Set `CHROMIUM` to the executable path if necessary. The [integration test](verify_lab.py) checks the six flows, actual Imprint-to-Trial transfer and worker retries at 320, 390, 1024 and 1440 CSS pixels with touch, keyboard and reduced motion. Use `URL=https://radalzubi.github.io/radalzubi/ python3 verify_lab.py` to check the hosted package. Run `python3 docs/tallam/check_student.py` for accessibility snapshots after source withdrawal and `python3 docs/zaad/check_exhibits.py` for both exhibit replays.
+With Python Playwright and Chromium installed, keep the local server running and run `python3 verify_lab.py` in another terminal. Set `CHROMIUM` to the executable path if necessary. The [integration test](verify_lab.py) checks the six flows, July’s two locked decisions, actual Imprint-to-Trial transfer, worker retries and shared-pallet reconciliation at 320, 390, 1024 and 1440 CSS pixels with touch, keyboard and reduced motion. Use `URL=https://radalzubi.github.io/radalzubi/ python3 verify_lab.py` to check the hosted package. Run `python3 docs/tallam/check_student.py` for accessibility snapshots after source withdrawal and `python3 docs/zaad/check_exhibits.py` for both exhibit replays.
 
 ## Overnight review
 
-Prioritize observed travel and route-choice validation, multi-hour queues and more independent disruption windows. Obtain archived publication dates before assigning calendar meaning to earlier payroll rows. Review workflow limits before adding split settlements or price rules. Verify keyboard order, screen readers and physical touch devices separately from browser emulation.
+Prioritize observed travel and route-choice validation, multi-hour queues and more independent disruption windows. Obtain archived publication dates before assigning calendar meaning to earlier payroll rows. Check the cumulative ledger against split settlements, returns and price changes before extending the single-line workflow. Verify keyboard order, screen readers and physical touch devices separately from browser emulation.

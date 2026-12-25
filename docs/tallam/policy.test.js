@@ -29,3 +29,24 @@ assert.throws(()=>replay([t,{...t,submission:{...t.submission,value:"48"}}],poli
 console.time("1000 × 12 public traces");
 for(let i=0;i<1000;i++) benchmark();
 console.timeEnd("1000 × 12 public traces");
+const {coursePolicy,compareThresholds,previewTrace}=require("./policy");
+assert.throws(()=>coursePolicy("practice",0),RangeError);
+const diff=compareThresholds();
+assert.equal(diff.length,12);
+assert.equal(diff.filter(d=>d.before).length,3);
+assert.equal(diff.filter(d=>d.after).length,5);
+assert.deepEqual(diff.filter(d=>d.before!==d.after).map(d=>[d.trace.id,d.changedTurns]),
+  [["too-early",[1]],["duplicate",[2]]]);
+assert.equal(policies.practice.reveal_after,2);
+for(const t of traces) for(const threshold of [1,2]) for(const course of Object.keys(policies))
+  for(let mask=0;mask<8;mask++){
+    const allowed=Object.keys(suite.pages).filter((_,i)=>mask&(1<<i));
+    const policy=coursePolicy(course,threshold,allowed);
+    for(const row of previewTrace(t,policy)){
+      if(row.preview){
+        assert.deepEqual(check(policy,row.attempts.length,row.preview),[]);
+        assert.ok(allowed.includes(row.preview.citation.page));
+      } else assert.equal(allowed.includes("rates-4"),false);
+      if(row.errors.length) assert.notStrictEqual(row.preview,row.recorded);
+    }
+  }

@@ -54,6 +54,33 @@ const tutor = (() => {
     }
     return null;
   }
-  return {replay, limits, check, suggest, pages, policies, cartons, traces};
+  function coursePolicy(course, threshold, allowed = policies[course].allowed) {
+    if (![1, 2].includes(threshold)) throw RangeError("Unsupported practice threshold");
+    const original = policies[course];
+    return {...original, allowed, reveal_after: course === "practice" ? threshold : original.reveal_after};
+  }
+
+  // Only one rule changes. Each trace keeps its own course and source permissions.
+  function compareThresholds() {
+    return traces.map(trace => {
+      const verdicts = [2, 1].map(n => replay(trace.turns, coursePolicy(trace.policy, n)));
+      const [before, after] = verdicts.map(turns => turns.every(turn => !turn.errors.length));
+      const changedTurns = verdicts[0].flatMap((turn, i) =>
+        turn.errors.join() === verdicts[1][i].errors.join() ? [] : [i + 1]);
+      return {trace, before, after, changedTurns, verdicts};
+    });
+  }
+
+  // Any failure blocks the original wording in the student view, including a bad quote.
+  function previewTrace(trace, policy) {
+    return replay(trace.turns, policy).map((turn, i) => {
+      const recorded = trace.turns[i].reply;
+      const preview = turn.errors.length ? suggest(policy, turn.attempts.length,
+        recorded.answer === null) : recorded;
+      return {...turn, recorded, preview};
+    });
+  }
+  return {replay, limits, check, suggest, pages, policies, cartons, traces,
+    coursePolicy, compareThresholds, previewTrace};
 })();
 if (typeof module !== "undefined") module.exports = tutor;

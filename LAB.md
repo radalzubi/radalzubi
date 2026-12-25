@@ -28,6 +28,8 @@ Open **Account for all trips** for the denominator. In these hours, the modeled 
 
 Start from a fixed noon queue. Giving one rider the suggestion saves that person 5.5 minutes. Give the same advice to everyone and trip 854 takes 62.5 minutes longer than staying. **Save the most time** finds a more subtle failure. Telling the last 41 saves 1,060.5 minutes overall but delays all 41 people who followed the advice. **Delay nobody** tells 12 and saves 575 minutes. The search tests each possible size at the back of the line, holding the set of finishers fixed for both rankings.
 
+[Challenge the tie-break](https://radalzubi.github.io/radalzubi/metropolis/advice.html#last=41). By 12:52 the 41 recipients originally reached work. With the bulletin, only 12 of their arrival times fall that early. Even if these slots could be traded freely, at least 29 people would arrive late. The 12-person plan delays nobody under any reassignment of those particular slots.
+
 [Independent seat assignment](https://github.com/radalzubi/metropolis/blob/main/public/check_advice.py) checks all 122 bulletin sizes. The model assumes complete compliance and uniform walking time. The first 12 people in a simultaneous tie get the next M according to synthetic ID.
 
 ### Reproduce the ranking

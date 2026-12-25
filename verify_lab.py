@@ -49,7 +49,10 @@ with sync_playwright() as pw:
         expect(page.locator("#arrival")).to_have_text("13:49:30")
         page.tap("#most")
         assert "41 of 41" in page.inner_text("#recipientsCost")
+        assert page.locator("#proof b").all_inner_texts()==["41","12"]
+        assert "29 and 41" in page.inner_text("#bounds")
         page.locator("#safe").press("Enter")
+        assert "No delays" in page.inner_text("#bounds")
         assert page.input_value("#recipients")=="12"
         page.tap("#return")
         expect(page.locator("#outcome")).to_contain_text("12:53:30")

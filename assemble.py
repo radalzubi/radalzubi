@@ -26,3 +26,6 @@ for name in ['metropolis','hindsight','imprint','trial']:
         (dest/asset).write_bytes(data)
     print(name,sha)
 Path('docs/revisions.json').write_text(json.dumps(revisions,indent=2)+'\n')
+
+from assets import version_assets
+version_assets()

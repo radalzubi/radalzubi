@@ -29,3 +29,6 @@ assert all(head.fields[k] for k in ('og:title','og:description','og:type','descr
 assert head.fields['og:image']==url+'lab-preview.png'
 import struct
 assert struct.unpack('>II',Path('docs/lab-preview.png').read_bytes()[16:24])==(1200,630)
+
+from assets import version_assets
+version_assets(check=True)

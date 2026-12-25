@@ -1,5 +1,11 @@
 # Rad AlZubi
 
+**[Open the engineering lab →](https://radalzubi.github.io/radalzubi/)**
+
+Close the Brooklyn Bridge at 8am and suspend the L train until noon. Compare missed trips and freight under bus lanes versus freight priority.
+
+[Metropolis](https://radalzubi.github.io/radalzubi/metropolis/index.html) · [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) · [Tallam](https://radalzubi.github.io/radalzubi/tallam/index.html) · [ZAAD](https://radalzubi.github.io/radalzubi/zaad/index.html)
+
 **AI & software engineer · Purdue University · Open to roles in New York City**
 
 “Can you walk me through the last time this went wrong?” That’s my favorite way to start a project. I studied Industrial Engineering at Purdue because I wanted to understand how things work. I learned to write software because I kept wanting to change them.

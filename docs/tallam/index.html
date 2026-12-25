@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tallam · The instructor’s notebook</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="fixtures.js"></script><script defer src="policy.js"></script><script defer src="desk.js"></script>
+</head>
+<body>
+<header><a href="../index.html">← Lab</a><strong>Tallam</strong><span>Synthetic classroom</span></header>
+<main>
+<h1>How much help <em>is fair?</em></h1>
+<p class="intro">One student, one question. Set the course rules and see what the tutor can say.</p>
+<div class="desk">
+<section aria-label="Instructor controls">
+<fieldset><legend>01 &nbsp; Choose a course</legend>
+<div class="tabs"><label><input type="radio" name="course" value="practice" checked>Practice</label><label><input type="radio" name="course" value="review">Review</label><label><input type="radio" name="course" value="exam">Exam</label></div>
+<p id="rule"></p></fieldset>
+<fieldset><legend>02 &nbsp; Approve pages</legend>
+<label><input type="checkbox" value="rates-4" checked>Workbook, p. 4 <small>Hints</small></label>
+<label><input type="checkbox" value="rates-5" checked>Workbook, p. 5 <small>Solution</small></label>
+<label><input type="checkbox" value="staff-2">Instructor notes, p. 2 <small>Solution</small></label>
+</fieldset>
+<fieldset><legend>03 &nbsp; Replay submissions</legend>
+<div class="buttons"><button data-try="42">Try 42</button><button data-try="48">Try 48</button><button id="clear">Clear</button></div>
+<p id="log"></p></fieldset>
+</section>
+<article aria-label="Student preview">
+<div class="caption">Applied math &nbsp; / &nbsp; Exercise 04</div>
+<h2 id="prompt"></h2>
+<div class="student"><span class="caption">Student</span><p id="ask"></p><button id="intent"></button></div>
+<div aria-live="polite">
+<div class="caption" id="stage"></div>
+<p id="response"></p>
+<div id="citation"><q id="quote"></q><br><span id="source"></span></div>
+<p id="reason"></p>
+</div>
+</article>
+</div>
+<section class="audit">
+<h2>Would the original reply pass?</h2>
+<p>Inspect the instructor’s copy of a recorded example. Changing course or page access regrades its original turns. Your practice submissions stay separate.</p>
+<label>Public trace <select id="trace"></select></label>
+<div id="report" aria-live="polite"></div>
+<details><summary>Open the synthetic source book</summary><div id="book"></div></details>
+</section>
+</main>
+<footer>Local template replay · No student data, AI calls or learning claims.
+<nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/tree/main/examples">Fixtures</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
+</body></html>

@@ -1,0 +1,15 @@
+name: Lab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 check_links.py
+      - run: node docs/metropolis/test.cjs
+      - run: node docs/tallam/policy.test.js
+      - run: node docs/zaad/planner.test.js

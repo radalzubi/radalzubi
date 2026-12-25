@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAAD · Purchase planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="planner.js"></script><script defer src="console.js"></script>
+</head>
+<body>
+<header><a href="../index.html">← Lab</a><strong><i></i> ZAAD</strong><span>Synthetic distributor</span></header>
+<main>
+<h1>How many cases <em>today?</em></h1>
+<p>12 units on hand. 48 inbound could arrive late. Buy in packs of 12 before demand is known.</p>
+<div class="grid">
+<section>
+<h2>01 / Commit</h2>
+<p>Try a different order. A lower score wins.</p>
+<label>Your order <output id="amount" for="cases"></output><input id="cases" type="range" min="0" max="16" value="5"></label>
+<div class="controls"><button id="optimal">Use optimum</button><button id="mean">Order to mean</button></div>
+<details id="settings" open><summary>Change assumptions</summary>
+<div id="params"></div>
+<details><summary>Unit costs in USD</summary><div id="costs"></div></details>
+</details><button id="reset">Reset example</button>
+</section>
+<section aria-label="Optimizer">
+<div class="headline" aria-live="polite"><div><span>Optimal order</span><strong id="opt"></strong></div><div><span>Your score</span><strong id="score"></strong></div></div>
+<div id="plot"></div>
+<p class="legend"><b>●</b> Optimal score &nbsp; <span>◆</span> Your score &nbsp; / &nbsp; Regular cases →</p>
+<div class="scroll">
+<table><thead><tr><th>Plan</th><th>Cases</th><th>Mean</th><th>Worst 10%<br>average</th><th>Score</th></tr></thead><tbody id="comparison"></tbody></table>
+</div>
+<p id="trade"></p>
+<p id="weights"></p>
+</section>
+</div>
+<section class="lower">
+<h2>02 / Review &amp; rush</h2>
+<h3>What if the receipt is still pending?</h3>
+<p>Now you know demand. You can rush up to four cases. A pending receipt can mean the shipment is late or the paperwork is late. The buyer must take the same action in both worlds.</p>
+<p id="conditional"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Outcome ledger for your regular order">
+<table>
+<thead><tr><th>Demand</th><th>Receipt</th><th>Rush cases</th><th>Actual inbound</th><th>Chance</th><th>Balance</th><th>Cost</th><th>Inspect</th></tr></thead>
+<tbody id="ledger"></tbody>
+</table></div>
+<div id="bill" aria-live="polite"></div>
+<details><summary>How the search works</summary>
+<p>Demand takes three values around the center, separated by 28% of that center rounded to whole units. Their probabilities are 25%, 50% and 25%. Delivery is independent. Posted means an on-time shipment was recorded by review. The 48 inbound units are prepaid. All new regular and rush orders arrive before fulfillment.</p>
+<p>For every fixed regular order, the planner searches rush quantities for each observable demand and receipt pair. It checks all possible loss thresholds to price the worst tenth of outcomes, then independently recomputes the selected plan’s score. The baseline rounds expected net demand up to whole cases and uses the same rush optimization.</p>
+</details>
+</section>
+</main>
+<footer>Illustrative Commitment Lab model · No orders placed or realized savings claimed. The separate ZAAD resilience prototype retains its “needs further engineering” verdict.
+<nav><a href="https://github.com/radalzubi/radalzubi/blob/main/ZAAD.md">Project</a> · <a href="https://github.com/radalzubi/harvestmind/blob/main/zaad/full/model.py">ZAAD implementation</a> · <a href="https://github.com/radalzubi/commitment-lab/blob/main/examples/plan.json">Reference plan</a> · <a href="planner.js">Exhibit code</a> · <a href="planner.test.js">Tests</a> · <a href="README.md">Method</a></nav>
+</footer>
+</body></html>

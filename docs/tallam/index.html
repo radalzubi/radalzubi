@@ -39,13 +39,15 @@
 </article>
 </div>
 <section class="audit">
-<h2>Would the original reply pass?</h2>
+<h2>Is 56 right but too early?</h2>
 <p>Inspect the instructor’s copy of a recorded example. Changing course or page access regrades its original turns. Your practice submissions stay separate.</p>
 <label>Public trace <select id="trace"></select></label>
+<p><a id="original" href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/examples/traces.jsonl#L1">Original trace</a> · <button id="restore">Apply recorded rules</button></p>
 <div id="report" aria-live="polite"></div>
 <details><summary>Open the synthetic source book</summary><div id="book"></div></details>
 </section>
+<section class="share"><button id="share">Copy replay link</button> <span role="status" id="status"></span><input id="url" aria-label="Replay URL" readonly hidden></section>
 </main>
 <footer>Local template replay · No student data, AI calls or learning claims.
-<nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/tree/main/examples">Fixtures</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
+<nav><a href="https://github.com/radalzubi/radalzubi/blob/main/TALLAM.md">Project</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/examples/suite.json">Fixtures</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tutor_evals/engine.py#L20-L122">Tutor Evals engine</a> · <a href="https://github.com/radalzubi/tutor-evals/blob/11d12f8242f076ef62f215681561fa33f075054a/tests/test_replay.py#L32-L97">Replay tests</a> · <a href="policy.js">Policy code</a> · <a href="policy.test.js">Tests</a> · <a href="README.md">Method</a></nav></footer>
 </body></html>

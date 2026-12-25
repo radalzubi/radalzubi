@@ -49,6 +49,10 @@ function draw(curve,best,actual){
   </svg>`;
 }
 function render(){
+  el("url").hidden=true;
+  el("status").textContent="";
+  for(const b of document.querySelectorAll("[data-cases]")) b.setAttribute("aria-pressed",String(el("cases").value===b.dataset.cases));
+  for(const b of document.querySelectorAll("[data-risk]")) b.setAttribute("aria-pressed",String(params.risk===Number(b.dataset.risk)));
   const {curve,best,baseline}=solution;
   const current=curve[Number(el("cases").value)], rows=current.outcomes;
   el("amount").textContent=current.q+" cases";
@@ -63,6 +67,23 @@ function render(){
   el("weights").textContent="Score = "+pct(1-params.risk)+" × mean + "+pct(params.risk)+" × worst-tenth average. Both include optimized rush orders.";
   const pending=params.late+(1-params.late)*(1-params.confirmation);
   el("conditional").textContent=pending?"Given a pending receipt, the chance of a late shipment is "+pct(params.late/pending)+". Row chances below are unconditional.":"All receipts are posted on time. Pending has zero probability.";
+  el("settled").hidden=!revealed;
+  el("signals").hidden=revealed;
+  el("reveal").setAttribute("aria-expanded",String(revealed));
+  el("reveal").textContent=revealed?"Hide arrivals & costs":"Reveal arrivals & costs";
+  if(!revealed){
+    const signals=new Map();
+    for(const o of rows){
+      const key=o.demand+o.signal;
+      if(!signals.has(key)) signals.set(key,{...o,prob:0});
+      signals.get(key).prob+=o.prob;
+    }
+    el("signals").innerHTML='<table><thead><tr><th>Demand</th><th>Receipt</th><th>Rush cases</th><th>Chance</th></tr></thead><tbody>'+
+      [...signals.values()].map(o=>`<tr><th>${o.demand}</th><td>${o.signal}</td><td>${o.r}</td><td>${pct(o.prob)}</td></tr>`).join("")+"</tbody></table>";
+    el("ledger").replaceChildren();
+    el("bill").textContent="";
+    return;
+  }
   el("ledger").innerHTML=rows.map((o,i)=>`<tr><th>${o.demand}</th><td>${o.signal}</td><td>${o.r}</td><td>${o.inbound}</td><td>${pct(o.prob)}</td><td>${o.net<0?(-o.net)+" short":o.net+" left"}</td><td>${money(o.total)}</td><td><button aria-label="Inspect outcome ${i+1}" data-row="${i}">Bill</button></td></tr>`).join("");
   document.querySelectorAll("[data-row]").forEach(btn=>btn.onclick=()=>inspect(Number(btn.dataset.row),rows));
   inspect(inspected<0?rows.length-1:inspected,rows);
@@ -80,6 +101,51 @@ function inspect(i,rows){
 el("optimal").onclick=()=>{el("cases").value=solution.best.q;render();};
 el("mean").onclick=()=>{el("cases").value=solution.baseline.q;render();};
 el("cases").oninput=render;
-el("reset").onclick=()=>{Object.assign(params,planner.defaults);el("cases").value=5;update();};
-update();
+el("reset").onclick=()=>{revealed=false;Object.assign(params,planner.defaults);el("cases").value=5;update();};
 if (matchMedia("(max-width:820px)").matches) el("settings").open=false;
+
+let revealed=false;
+el("reveal").onclick=()=>{revealed=!revealed; render();};
+for(const button of document.querySelectorAll("[data-cases]")) button.onclick=()=>{
+  el("cases").value=button.dataset.cases;
+  render();
+};
+for(const button of document.querySelectorAll("[data-risk]")) button.onclick=()=>{
+  params.risk=Number(button.dataset.risk);
+  update();
+};
+function saveState(){
+  return new URLSearchParams({...params,cases:el("cases").value,reveal:Number(revealed),bill:inspected});
+}
+function loadReplay(){
+  const args=new URLSearchParams(location.hash.slice(1));
+  for(const [key] of fields){
+    const input=el(key);
+    if(!args.has(key)) continue;
+    const value=Number(args.get(key));
+    input.value=value;
+    if(Number(input.value)===value) params[key]=value;
+  }
+  if(args.has("cases")) el("cases").value=args.get("cases");
+  revealed=args.get("reveal")==="1";
+  update();
+  const rows=solution.best.outcomes;
+  const i=Number(args.get("bill"));
+  if(revealed && Number.isInteger(i) && i>=0 && i<rows.length) inspect(i,solution.curve[Number(el("cases").value)].outcomes);
+}
+window.addEventListener("hashchange",loadReplay);
+loadReplay();
+
+el("share").onclick=async()=>{
+  const link=new URL(location.href);
+  link.hash=saveState().toString();
+  el("url").value=link.href;
+  el("url").hidden=false;
+  try{
+    await navigator.clipboard.writeText(link.href);
+    el("status").textContent="Replay link copied.";
+  }catch{
+    el("url").select();
+    el("status").textContent="Select and copy this replay link.";
+  }
+};

@@ -1,6 +1,6 @@
 # ZAAD · Purchase planner
 
-Open index.html locally. Drag the order slider, use the optimum, then scroll to the two pending rows at the highest demand. They have identical rush decisions but different final balances. Inspect each bill. Set receipt posting to 100% to remove this uncertainty.
+Open index.html locally. Drag the order slider, use the optimum, then reveal arrivals and inspect the two pending rows at the highest demand. They have identical rush decisions but different final balances. Inspect each bill. Set receipt posting to 100% to remove this uncertainty.
 
 ## Public scope
 
@@ -17,3 +17,11 @@ For each q we enumerate all reachable costs as thresholds t plus zero. At each t
 ## Verification
 
 Run `node planner.test.js` here with Node 20+. Tests compare with the public reference plan, independently enumerate all 15,625 rush vectors at four initial order sizes, reject invalid inputs, and time 64 settings with 17 initial orders each plus perfect-visibility comparisons. The grid checks conservation, shared actions, probabilities, cost components and the information bound. Timings vary by machine.
+
+## Replay and browser checks
+
+Select five or seven cases. Compare mean-only, equal-weight and tail-only scoring under Change assumptions. Before reveal, only the visible signal and suggested rush order appear for each demand level. Reveal arrivals to split pending outcomes and inspect individual bills. **Copy replay link** encodes the inputs, case choice, reveal flag and selected outcome in the URL fragment. Nothing is posted.
+
+From the profile root, run `python docs/zaad/check_exhibits.py` with Python Playwright and Chromium at /usr/bin/chromium or set CHROMIUM to its path. The script checks both exhibits at 320, 390, 1024 and 1440 CSS pixels, including offline interaction after load, touch, keyboard, reduced motion and replay restoration.
+
+At those widths a Chromium 156 run against profile commit 00c5edf recorded median synchronous updates of 6.75, 10.30, 7.30 and 7.30 ms. With replay and the new aggregated pre-reveal state the same test measured 5.30, 4.70, 4.15 and 6.90 ms. The test alternates risk weights 0.45 and 0.50 for five warmups and 30 measurements including layout. Rendered rows differ between versions. These local measurements exclude paint and are sensitive to machine load. The separate frontier timings in the exhibit come directly from HarvestMind’s published benchmark.

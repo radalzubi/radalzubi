@@ -1,0 +1,82 @@
+"""Run from profile root with a local Chromium, Python Playwright and Python 3.10+."""
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import os, statistics
+
+class Quiet(SimpleHTTPRequestHandler):
+
+    def log_message(self, *args):
+        pass
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory='docs'))
+Thread(target=server.serve_forever, daemon=True).start()
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM', '/usr/bin/chromium'))
+    print(browser.version)
+    for width in [320, 390, 1024, 1440]:
+        page = browser.new_page(viewport={'width': width, 'height': 900}, has_touch=True, reduced_motion='reduce')
+        page.set_default_timeout(5000)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(e.message))
+        for name in ('tallam', 'zaad'):
+            url = f'http://127.0.0.1:{server.server_port}/{name}/index.html'
+            page.goto(url)
+            assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches && !document.getAnimations().length")
+            assert page.evaluate('document.documentElement.scrollWidth') <= width
+            page.context.set_offline(True)
+            metrics = page.evaluate("name=>{\n    const t=performance.getEntriesByType('navigation')[0];\n    const bytes=[...performance.getEntriesByType('resource'),t].reduce((a,b)=>a+b.decodedBodySize,0);\n    const times=[];\n    for(let i=0;i<35;i++){\n      const start=performance.now();\n      if(name==='tallam') document.querySelectorAll('input[type=radio]')[i%2].click();\n      else {const s=document.querySelector('#risk');s.value=i%2 ? .45 : .5;s.dispatchEvent(new Event('input'))}\n      document.body.offsetHeight;\n      if(i>=5)times.push(performance.now()-start)\n    }\n    return [bytes,t.domContentLoadedEventEnd,times];\n   }", name)
+            print(name, width, 'bytes / DOM ready ms / median full update ms', metrics[0], round(metrics[1], 1), round(statistics.median(metrics[2]), 2), flush=True)
+            if name == 'tallam':
+                page.tap('[data-try="42"]')
+                assert 'Hint 2' in page.text_content('#stage')
+                page.locator('[data-try="48"]').press('Space')
+                assert '56' in page.inner_text('#response')
+                page.tap('label:has([value=exam])')
+                page.tap('[value=rates-4]')
+                assert 'Refusal' in page.text_content('#stage')
+            else:
+                page.tap('#optimal')
+                assert page.inner_text('#score') == '$300.98'
+                page.locator('#cases').press('ArrowRight')
+                assert page.inner_text('#amount') == '8 cases'
+            if page.locator('#share').count():
+                if name == 'zaad':
+                    assert page.locator('#ledger tr').count() == 0
+                    page.tap('[data-cases="5"]')
+                    assert page.inner_text('#score') == '$310.28'
+                    page.tap('[data-cases="7"]')
+                    if width < 821:
+                        page.tap('#settings>summary')
+                    page.tap('[data-risk="0"]')
+                    assert page.inner_text('#score') == '$256.66'
+                    page.tap('[data-risk="0.5"]')
+                    page.tap('#reveal')
+                    assert page.locator('#ledger tr').count() == 9
+                    page.tap('[data-row="7"]')
+                    assert '$348.00' in page.inner_text('#bill')
+                else:
+                    page.select_option('#trace', '4')
+                    page.tap('#restore')
+                    assert 'quote lacks approved support' in page.inner_text('#report')
+                    page.tap('label:has([value=exam])')
+                page.tap('#share')
+                replay = page.input_value('#url')
+                assert replay.startswith(url + '#')
+                page.context.set_offline(False)
+                page.goto(url + '?fresh')
+                page.goto(replay)
+                if name == 'zaad':
+                    assert '$348.00' in page.inner_text('#bill')
+                    assert page.inner_text('#score') == '$300.98'
+                    page.tap('#reveal')
+                    assert page.locator('#ledger tr').count() == 0
+                else:
+                    assert page.input_value('#trace') == '4'
+                    assert 'solution locked' in page.inner_text('#report')
+                    assert 'Hint 1' in page.text_content('#stage')
+            assert not errors, errors
+            page.context.set_offline(False)
+        page.close()
+    browser.close()
+server.shutdown()

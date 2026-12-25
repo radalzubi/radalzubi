@@ -47,3 +47,4 @@ footer{border-top:1px solid var(--line);padding:1.4rem 0 2rem;color:var(--dim);f
 nav{margin-top:.8rem}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.grid section:first-child{border-right:none}header span{font-size:.65rem}header strong{font-size:1.25rem}.grid section:last-child{padding:1.6rem 0}table{font-size:.85rem}th,td{padding:.5rem .35rem}}
 #settings>summary{color:var(--mint);font:bold .82rem/1.5 monospace;letter-spacing:.08em;text-transform:uppercase}
+.share{padding:1rem 0}.share input{display:block;width:100%;height:42px;font:1rem monospace}.share input[hidden]{display:none}.choices{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}.choices button{min-height:44px}#signals{margin:1rem 0;overflow:auto}#reveal{margin:.5rem 0}.lower summary{color:var(--sky)}

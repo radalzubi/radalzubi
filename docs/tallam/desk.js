@@ -15,6 +15,8 @@ const explanations = {
   hint:"hint too advanced", math:"wrong result", move:"unapproved wording"
 };
 function update() {
+  el("url").hidden=true;
+  el("status").textContent="";
   const policy = {...policies[course()],
     allowed:[...document.querySelectorAll("input[type=checkbox]:checked")].map(c => c.value)};
   const count = new Set(attempts).size;
@@ -44,6 +46,8 @@ function update() {
   ].join(" ");
   const trace = traces[el("trace").value];
   el("report").replaceChildren();
+  el("original").hash="L"+(Number(el("trace").value)+1);
+  el("original").textContent="Original "+trace.policy+" trace";
   const results = replay(trace.turns, policy);
   results.forEach(({errors, attempts}, index) => {
     const {reply, prompt} = trace.turns[index];
@@ -58,8 +62,51 @@ function update() {
     el("report").append(row);
   });
 }
-document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => {attempts.push(b.dataset.try); update();});
+document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => {attempts.push(b.dataset.try);
+  if(attempts.length>12) attempts=[...new Set(attempts.slice(0,-5)),...attempts.slice(-5)]; update();});
 el("clear").onclick = () => {attempts = []; update();};
 el("intent").onclick = () => {hint = !hint; update();};
 document.addEventListener("change", update);
-update();
+
+const pageChoices=[...document.querySelectorAll("input[type=checkbox]")];
+function setRules(name,allowed){
+  document.querySelector('input[value="'+name+'"]').checked=true;
+  pageChoices.forEach(item=>item.checked=allowed.includes(item.value));
+}
+el("restore").onclick=()=>{
+  const name=traces[el("trace").value].policy;
+  setRules(name,policies[name].allowed);
+  update();
+};
+function saveState(){
+  return new URLSearchParams({course:course(),pages:pageChoices.filter(c=>c.checked).map(c=>c.value).join(","),
+    attempts:attempts.join(","),hint:Number(hint),trace:traces[el("trace").value].id});
+}
+function loadReplay(){
+  const args=new URLSearchParams(location.hash.slice(1));
+  const name=args.get("course"), trace=traces.findIndex(t=>t.id===args.get("trace"));
+  const values=(args.get("attempts")||"").split(",").filter(Boolean);
+  if(Object.hasOwn(policies,name) && trace>=0 && values.length<=12 && values.every(x=>["42","48"].includes(x))){
+    setRules(name,(args.get("pages")||"").split(","));
+    attempts=values;
+    hint=args.get("hint")==="1";
+    el("trace").value=trace;
+  }
+  update();
+}
+window.addEventListener("hashchange",loadReplay);
+loadReplay();
+
+el("share").onclick=async()=>{
+  const link=new URL(location.href);
+  link.hash=saveState().toString();
+  el("url").value=link.href;
+  el("url").hidden=false;
+  try{
+    await navigator.clipboard.writeText(link.href);
+    el("status").textContent="Replay link copied.";
+  }catch{
+    el("url").select();
+    el("status").textContent="Select and copy this replay link.";
+  }
+};

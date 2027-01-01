@@ -33,3 +33,4 @@ button{border:0;cursor:pointer;color:var(--accent);background:#fff1e9;padding:12
 .notes li.active button{background:var(--ink);color:white}
 footer{flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:none;font-size:15px;color:var(--soft)}
 @media(max-width:840px){main{grid-template-columns:minmax(0,1fr);padding-top:20px}header{padding:14px 0}.name{font-size:21px}.heading{align-items:flex-start}.heading small{font-size:11px}.notes li{grid-template-columns:56px 1fr}.links{gap:10px 15px;font-size:15px}footer{gap:10px}}
+.additional{display:block;margin:16px 0;padding:12px 14px;background:var(--ink);color:white;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none}.additional:hover{text-decoration:underline}

@@ -11,7 +11,8 @@ with sync_playwright() as pw:
     reader=browser.new_page(java_script_enabled=False,viewport=dict(width=320,height=850))
     for path,term in [("","What I’ve built"),("metropolis/","13,030"),("metropolis/trip.html","12:02:30"),
                       ("hindsight/","114"),("imprint/","41"),("trial/","$800"),
-                      ("tallam/","16"),("zaad/","4,096"),("wasel/","0.725")]:
+                      ("tallam/","16"),("zaad/","4,096"),("wasel/","0.725"),
+                      ("previews/examples.html","Order 7 cases")]:
         reader.goto(urljoin(base,path if path.endswith(".html") else path+"index.html"))
         assert term in reader.inner_text("body"), path
         assert reader.evaluate("document.documentElement.scrollWidth<=innerWidth"),path
@@ -35,6 +36,20 @@ with sync_playwright() as pw:
         expect(page.locator("h1")).to_have_text("Two invoices, one delivery")
         assert page.locator(".notes button").count() == 5
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.locator("aside > a.additional").press("Enter")
+        expect(page.locator("h1")).to_have_text("Seven engineering examples")
+        assert page.locator("main section").count() == 7
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.select_option("#risk", "0")
+        expect(page.locator("#cases")).to_have_text("Order 4 cases")
+        distance = page.get_by_role("slider", name="Platinum distance")
+        distance.press("End")
+        expect(page.locator("#winner")).to_have_text("Only Silver qualifies")
+        page.select_option("#period", label="December 2025")
+        expect(page.locator("#closer")).to_have_text("Median closer by 0.100 pp")
+        assert page.get_attribute("#release", "href").endswith("/USDL-26-0042.source.json")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors, errors
         visit("tallam")
         assert page.locator(".audit pre").first.evaluate(
             "el => getComputedStyle(el).backgroundColor") == "rgb(16, 28, 49)"

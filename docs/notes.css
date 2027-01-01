@@ -25,3 +25,4 @@
 .entries details p{font-size:16px;margin:0 0 15px}
 @media(max-width:780px){.diary{grid-template-columns:minmax(0,1fr);gap:36px}.index{position:static}.index a{padding:12px 0}.entries article{padding-bottom:42px}.entries .kicker{margin-bottom:17px}.notebook .mast nav{gap:12px}.notebook .identity span{max-width:165px}.notebook .mast{gap:8px}.notebook .identity .name{font-size:25px}}
 @media(max-width:700px){.notebook .identity span{max-width:none}.notebook .mast{gap:11px}.notebook .mast nav{justify-content:space-between}.entries pre{font-size:15px}}
+#captions{--tone:#d8fa79}

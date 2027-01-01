@@ -14,11 +14,11 @@ PROJECTS = [
      'I co-founded Tallam and built its course controls in Next.js and TypeScript. Professors choose the readings the tutor can cite and when a student can see a solution.',
      'Why did the plants grow taller?', 'A student checks a claim against page two, then changes one variable at a time. The second half switches to the public classroom demo.',
      [('Open Tallam', 'https://tallamlms.com/'), ('Try the tutor rules', 'tallam/index.html#student'), ('Evaluation code', GIT+'tutor-evals')]),
-    ('zaad', 'ZAAD', 'Inventory planning', '#ff9464', 'Supply chains',
+    ('zaad', 'ZAAD', 'Purchasing software', '#ff9464', 'Supply chains',
      'I built the Next.js workspace and FastAPI backend for three distributors. When a saved report crashed the page after sign-in, every API request had succeeded.',
      'A shipment falls short.', 'Trace a supplier delay through the network. The dashboard uses sample orders so you can see the shortage without exposing customer records.',
      [('Open ZAAD', 'https://zaadsupply.com/'), ('Read the incident', 'engineering.html#reports'), ('Benchmark', 'zaad/index.html#timing'), ('Code', GIT+'harvestmind')]),
-    ('wasel', 'Wasel', 'Ride dispatch', '#ffcf70', 'Ride hailing',
+    ('wasel', 'Wasel', 'Bilingual apps', '#ffcf70', 'Ride hailing',
      'I built two React Native apps in Arabic and English. When two requests race for the same rider, PostgreSQL admits one trip and my TypeScript API returns a conflict for the other.',
      'The nearest driver loses.', 'An annotated replay of the ranking formula and four PostgreSQL transactions. No live rides are booked.',
      [('Race two workers', 'wasel/index.html#replay'), ('Booking race', 'engineering.html#booking'), ('Ranking formula', 'wasel/index.html#ranking'), ('Code', GIT+'Wasel-MVP')]),
@@ -38,10 +38,10 @@ PROJECTS = [
      'I built a replay tool for invoice policies. A worker can crash after claiming a delivery and retry safely. The same rule still fails eight cases for a second customer.',
      'Two invoices, one delivery.', 'Follow the claim through a crash, recovery and rollback using sample invoices.',
      [('Reproduce the crash', 'trial/index.html#reserveLedger'), ('Compare customers', 'trial/index.html#holdout'), ('Code', GIT+'trial')]),
-    ('workspace', 'Workspace Signal', 'Deal economics', '#ffe382', 'Publishing',
+    ('workspace', 'Workspace Signal', 'Publishing tools', '#ffe382', 'Publishing',
      'I built a Next.js dashboard, a FastAPI service and background workers for a publishing queue. Editors can compare deals before approving a post.',
      'What is a click worth?', 'Open the deal queue and change the traffic cost in the sample campaign.',
-     [('Follow a failed request', 'engineering.html#publishing'), ('Run the dashboard', GIT+'workspace-signal#run-the-dashboard-locally'), ('Lost reply test', GIT+'workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/tests/test_publication_delivery.py#L46-L92')]),
+     [('Follow a failed request', 'engineering.html#publishing'), ('Run the dashboard', GIT+'workspace-signal#run-the-dashboard-locally'), ('Worker race', GIT+'workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/tests/test_publication_delivery.py#L135-L205')]),
     ('agri', 'Agri-AI', 'Produce supply', '#84e2b6', 'Demand planning',
      'I matched the names buyers use for the same crop. A season with 97.5% coverage still leaves a 320-pound tomato shortage in week 24 of the sample plan.',
      'The missing tomatoes.', 'Compare weekly orders with expected harvests. Extra supply in a later week can’t cover this delivery.',
@@ -70,7 +70,7 @@ def render(data, gallery):
     first=data['tallam']
     label='Project films' if gallery else 'Selected work'
     title='Rad AlZubi · '+('Project films' if gallery else 'Full-stack software engineer')
-    desc='I build web and mobile software with React, TypeScript, Python and PostgreSQL. Watch nine projects and read how I fixed a production crash.'
+    desc='Edit a film’s captions in your browser, follow a tutor’s citation or see how I tracked down a crash in a React application.'
     alt='Rad AlZubi, full-stack software engineer. An engraved plant from Tallam’s garden experiment.'
     og=(DOCS/'share.txt').read_text().strip()
     here=SITE+('previews/' if gallery else '')
@@ -105,7 +105,7 @@ def render(data, gallery):
 <a href="#screen" class="skip">Skip to film</a>
 <header class="mast">
 <div class="identity"><h1><a href="{root}index.html">Rad AlZubi</a></h1><span>Full-stack software engineer</span></div>
-<nav aria-label="Main"><a href="{root}engineering.html">Engineering notes</a><a href="#about">About</a><a href="{GIT[:-1]}" class="out">GitHub</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main"><a href="{root}engineering.html">Engineering notes</a><a href="{root}cut/index.html">Caption desk</a><a href="{GIT[:-1]}" class="out">GitHub</a><a href="#contact">Contact</a></nav>
 </header>
 <main>
 <noscript><h2>Project videos</h2><ul>{"".join(alternative)}</ul></noscript>
@@ -131,15 +131,16 @@ def render(data, gallery):
 <details id="transcript">
 <summary>Film notes &amp; transcript</summary>
 <p id="scene"></p><ol class="notes"></ol>
-<a id="download" href="{films}tallam.mp4" download>Download MP4</a></details>
+<a id="download" href="{films}tallam.mp4" download>Download MP4</a> &ensp; <a id="retime" href="{root}cut/index.html?film=tallam">Edit this film’s captions →</a></details>
 </section></div>
 <section class="bio incident" aria-labelledby="incident-title">
-<h2 id="incident-title">From production</h2>
-<div><h3><a href="{root}engineering.html#reports">Every request returned 200. The page still crashed.</a></h3>
-<p>Two report layouts carried the same version number. One missing field took down a workspace after sign-in.</p>
-<a class="more" href="{root}engineering.html#reports">Read the fix and the test →</a></div>
+<h2 id="incident-title">Caption desk</h2>
+<div><h3><a href="{root}cut/index.html">Where does the sentence end?</a></h3>
+<p>I made a subtitle editor for these nine films. Loop a line, drag its edge on the waveform and export a new track. You can also open your own video. It stays in your browser.</p>
+<a class="more" id="edit-film" href="{root}cut/index.html?film=tallam">Edit the Tallam captions →</a></div>
 </section>
 <nav class="further" id="studies" aria-label="Experiments">
+<a href="{root}engineering.html#reports">How I fixed a production crash</a>
 <a href="{root}lab.html#dispatch">Interactive demos</a>
 <a href="{films}examples.html" class="additional">Seven worked examples</a>
 <a href="{GIT}radalzubi/blob/main/LAB.md" class="out">Reproduce the results</a>

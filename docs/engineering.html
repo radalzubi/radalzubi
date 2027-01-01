@@ -5,10 +5,10 @@
 <title>Engineering notes · Rad AlZubi</title>
 <meta name="description" content="A production page that crashed on HTTP 200, two requests racing for one booking and a publishing queue that lost a response. Code, decisions and regression tests.">
 <link rel="canonical" href="https://radalzubi.github.io/radalzubi/engineering.html">
-<link rel="icon" href="icon.svg?v=0be351cb6994bf9c1ed1"><link rel="stylesheet" href="folio.css?v=eb549decd6c77d29eace"><link rel="stylesheet" href="notes.css?v=d71a29beb4fbe9e64f7f">
+<link rel="icon" href="icon.svg?v=0be351cb6994bf9c1ed1"><link rel="stylesheet" href="folio.css?v=eb549decd6c77d29eace"><link rel="stylesheet" href="notes.css?v=f910555672fa3771cc85">
 </head>
 <body class="notebook" id="top">
-<a href="#reports" class="skip">Skip to the first case</a>
+<a href="#captions" class="skip">Skip to the first case</a>
 <header class="mast">
 <div class="identity"><a class="name" href="index.html">Rad AlZubi</a><span>Full-stack software engineer</span></div>
 <nav aria-label="Main"><a href="index.html">Projects</a><a href="https://github.com/radalzubi" class="out">GitHub</a><a href="index.html#contact">Contact</a></nav>
@@ -17,14 +17,32 @@
 <h1>Engineering notes</h1>
 <div class="diary">
 <nav class="index" aria-label="Engineering cases">
-<a href="#reports"><b>01</b> A page that wouldn’t load</a>
-<a href="#booking"><b>02</b> Two taps, one ride</a>
-<a href="#publishing"><b>03</b> A missing confirmation</a>
-<a href="#teaching"><b>04</b> A correct answer, too soon</a>
+<a href="#captions"><b>01</b> Editing a spoken line</a>
+<a href="#reports"><b>02</b> A page that wouldn’t load</a>
+<a href="#booking"><b>03</b> Two taps, one ride</a>
+<a href="#publishing"><b>04</b> A missing confirmation</a>
+<a href="#teaching"><b>05</b> A correct answer, too soon</a>
 </nav>
 <div class="entries">
+<article id="captions">
+<p class="kicker">01 &ensp; Caption desk &nbsp; / &nbsp; Browser media editor</p>
+<h2>Two channels can look like silence.</h2>
+<p>To time the captions on my films, I wanted to see where a voice trails off. Drawing a waveform means turning thousands of audio samples into a few pixels. Averaging can hide a short consonant. It can even turn a loud stereo signal into a flat line.</p>
+<p>If one channel reads +0.8 and the other reads −0.8, their average is zero. I keep the largest absolute sample across both channels for each four-millisecond interval. The waveform keeps the peak. Playback uses the original audio.</p>
+<figure><pre tabindex="0"><code>for (let i = 0, k = 0; i &lt; samples.length; i += stride, k++) {
+    let peak = bins[k];
+    const end = Math.min(i + stride, samples.length);
+    for (let j = i; j &lt; end; j++) {
+        peak = Math.max(peak, Math.abs(samples[j]));
+    }
+    bins[k] = peak;
+}</code></pre>
+<figcaption>Peak calculation, simplified. <a href="https://github.com/radalzubi/radalzubi/blob/main/docs/cut/wave.mjs#L22-L40">Read the waveform code</a></figcaption></figure>
+<p>Dragging a boundary snaps to whole milliseconds. A caption cannot cross its neighbor. When the cursor falls inside a combined character, the split operation looks for a word boundary so it won’t break an emoji or a letter with a diacritic.</p>
+<nav class="refs" aria-label="Editor evidence"><a href="cut/index.html">Open the editor</a><a href="https://github.com/radalzubi/radalzubi/blob/main/docs/cut/wave.test.mjs">Audio tests</a><a href="https://github.com/radalzubi/radalzubi/blob/main/docs/cut/captions.test.mjs">Unicode tests</a><a href="https://github.com/radalzubi/radalzubi/blob/main/verify_captions.py">Offline file test</a></nav>
+</article>
 <article id="reports">
-<p class="kicker">01 &ensp; ZAAD &nbsp; / &nbsp; Production incident &nbsp; / &nbsp; October 2026</p>
+<p class="kicker">02 &ensp; ZAAD &nbsp; / &nbsp; Production incident &nbsp; / &nbsp; October 2026</p>
 <h2>Every request returned 200. The page still crashed.</h2>
 <p>One workspace failed to open after sign-in. The API logs looked fine. I reproduced the crash by loading the saved report directly into the React component.</p>
 <p>The report had no <code>executive_summary.benchmark</code>. The component tried to read its label. Two different layouts carried the same version number, so a version check would have let the broken case through.</p>
@@ -52,7 +70,7 @@ npx --no-install tsx --test src/lib/diagnostic/__tests__/report-shape.test.ts</c
 </details>
 </article>
 <article id="booking">
-<p class="kicker">02 &ensp; Wasel &nbsp; / &nbsp; Integration test</p>
+<p class="kicker">03 &ensp; Wasel &nbsp; / &nbsp; Integration test</p>
 <h2>Two taps, one ride.</h2>
 <p>I built Wasel’s rider and driver apps in React Native and the dispatch API in TypeScript. Two requests from the same rider can each see an empty trip list before either request inserts a row.</p>
 <p>PostgreSQL already prevented a second active trip. My API still treated the losing request as a server error. That distinction matters to a rider deciding whether to try again.</p>
@@ -71,31 +89,39 @@ npm run build
 bash tests/ride.sh</code></pre></details>
 </article>
 <article id="publishing">
-<p class="kicker">03 &ensp; Workspace Signal &nbsp; / &nbsp; Publishing workflow</p>
+<p class="kicker">04 &ensp; Workspace Signal &nbsp; / &nbsp; Publishing workflow</p>
 <h2>Did the post go out?</h2>
 <p>An editor clicks Publish. The network drops before the response arrives. The editor can’t tell whether the provider received the post.</p>
 <p>I found two places a reply could get lost. A failed request in the browser used to freeze every card in the queue. Further down, the worker retried a request to create a post just as it would retry a request to list boards. If the first write succeeded, that retry could publish the same post twice.</p>
 <h3>What the editor can safely do</h3>
-<p>Each card now handles its own errors. When the browser loses a reply, <strong>Check status</strong> reads the saved record. When the worker can’t confirm a write, it records <code>delivery_unknown</code>. The API blocks further changes to that item until someone can verify what happened at the destination.</p>
-<figure><pre tabindex="0"><code>if prior and prior.status == DELIVERY_UNKNOWN:
-    # A stale client may have scheduled a held item. Remove it from future runs.
-    variant.status = DELIVERY_UNKNOWN
-    db.commit()
-    raise DeliveryUnknown()</code></pre>
-<figcaption><a href="https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/apps/api/services/publishing.py#L189-L205">publishing.py</a> · The publication record protects the hold even if the queue status changes.</figcaption></figure>
-<p>The test simulates a provider timeout, another API request and a stale client putting the item back on the schedule. The provider sees one POST. Concurrent first attempts and a worker crash before the database commit are still separate risks.</p>
-<nav class="refs" aria-label="Queue evidence"><a href="https://github.com/radalzubi/workspace-signal/pull/15">Pull request</a><a href="https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/apps/web/src/components/Queue.tsx#L35-L93">React queue</a><a href="https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/tests/test_publication_delivery.py#L46-L92">Lost reply test</a><a href="https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/docs/DELIVERY.md">Recovery procedure</a><a href="index.html?project=workspace#screen">Watch the dashboard</a></nav>
+<p>Each card handles its own errors. When the browser loses a reply, <strong>Check status</strong> reads the saved record. When the worker is ready to send, it first claims the item in a database transaction.</p>
+<figure><pre tabindex="0"><code>claimed = db.scalar(
+    update(ContentVariant)
+    .where(
+        ContentVariant.id == variant.id,
+        ContentVariant.status == expected,
+        ContentVariant.platform == variant.platform,
+    )
+    .values(status=DELIVERY_UNKNOWN)
+    .returning(ContentVariant.id)
+)</code></pre>
+<figcaption><a href="https://github.com/radalzubi/workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/apps/api/services/publishing.py#L217-L251">publishing.py</a> · Only one worker can change the row from its expected state.</figcaption></figure>
+<p>Under the lock, the worker checks for an existing receipt. It saves the hold and releases the lock before calling the provider. If the worker crashes after an HTTP 201 but before saving the receipt, its replacement sees the hold and stops.</p>
+<h3>One request, even with two workers</h3>
+<p>I synchronized two database sessions after validation. The simulated provider withheld its reply until the other session stopped. I counted outbound requests because a single database row could hide two writes. The count was one on SQLite and PostgreSQL.</p>
+<p>The cost is a possible missed post. Even a crash <em>before</em> the send can leave a hold that someone has to investigate.</p>
+<nav class="refs" aria-label="Queue evidence"><a href="https://github.com/radalzubi/workspace-signal/pull/15">First fix</a><a href="https://github.com/radalzubi/workspace-signal/pull/16">Crash recovery</a><a href="https://github.com/radalzubi/workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/apps/web/src/components/Queue.tsx#L35-L93">React queue</a><a href="https://github.com/radalzubi/workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/tests/test_publication_delivery.py#L135-L205">Race and restart tests</a><a href="https://github.com/radalzubi/workspace-signal/actions/runs/53190798273">CI results</a></nav>
 <details><summary>Reproduce a second bug in the dashboard</summary>
 <p>Use the sample campaign in Analytics. At zero cost per click, the profit is $185.70. Enter $0.15 per click and calculate again. The same 1,800 clicks now cost $270, leaving a loss of $84.30.</p>
 <p>The React form used to reset the cost to zero while showing the loss. The form now retains the inputs, clears an outdated result on edit and ignores late responses. <a href="https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/apps/web/tests/economics.test.mjs">Read the component tests</a> or <a href="https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/docs/ANALYTICS.md">repeat the calculation</a>.</p></details>
 </article>
 <article id="teaching">
-<p class="kicker">04 &ensp; Tallam &nbsp; / &nbsp; Tutor evaluation</p>
+<p class="kicker">05 &ensp; Tallam &nbsp; / &nbsp; Tutor evaluation</p>
 <h2>A correct answer can come too soon.</h2>
 <p>I co-founded Tallam and built controls for the readings a tutor may cite and when it can reveal a solution. One subtle question is whether submitting the same wrong answer twice should unlock the solution.</p>
 <p>The public Python evaluator keeps a set of distinct wrong attempts. Replaying a submission doesn’t advance the count. Reusing a submission ID with different content is an input error. Both checks happen before the evaluator credits a solution.</p>
-<p>On the same recorded examples, reducing the requirement from two wrong attempts to one changes two verdicts. The tutor’s answers stay identical. The experiment measures a policy change.</p>
-<nav class="refs" aria-label="Tutor evidence"><a href="tallam/index.html#student">Try a duplicate</a><a href="https://github.com/radalzubi/tutor-evals/blob/a805ef02afd0814146304e60b2e2ef8723a55064/tutor_evals/contract.py#L133-L154">Input validation</a><a href="https://github.com/radalzubi/tutor-evals/blob/a805ef02afd0814146304e60b2e2ef8723a55064/tests/test_compare.py#L23-L36">Policy diff</a></nav>
+<p>In a <a href="https://github.com/radalzubi/tutor-evals#ab-testing-lesson">fictional A/B testing lesson</a>, three conversations end with the same correct explanation of relative lift. Reducing the threshold from two attempts to one changes a single verdict. A reply citing the instructor’s private answer key still fails.</p>
+<nav class="refs" aria-label="Tutor evidence"><a href="tallam/index.html#student">Try a duplicate</a><a href="https://github.com/radalzubi/tutor-evals/blob/a805ef02afd0814146304e60b2e2ef8723a55064/tutor_evals/contract.py#L133-L154">Input validation</a><a href="https://github.com/radalzubi/tutor-evals/blob/deed3ae6ade0db3f622fe620f1e202cd9714e895/tests/test_lift.py">Policy diff</a></nav>
 <p class="aside">The evaluator uses fictional transcripts. Tallam’s application code and student data stay private.</p>
 </article>
 </div>

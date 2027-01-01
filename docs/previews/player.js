@@ -63,6 +63,9 @@ function display(key) {
     copy: row.copy, scene: row.scene, headline: row.headline
   })) get(id).textContent = text;
   get('download').href = prefix + row.movie;
+  const edit = prefix + 'cut/index.html?film=' + encodeURIComponent(key);
+  get('retime').href = get('edit-film').href = edit;
+  get('edit-film').textContent = 'Edit the ' + row.name + ' captions →';
   get('links').replaceChildren(...row.links.map(([text,href])=>{
     const anchor = document.createElement('a');
     const outside = href.startsWith('https://');

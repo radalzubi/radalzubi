@@ -22,6 +22,9 @@ def check_player(page, key):
     assert page.locator("details#transcript").count() == 1
     assert page.locator(".notes button").count() >= 2
     assert page.locator("a#download").count() == 1
+    for control in ("#edit-film", "#retime"):
+        href = urlsplit(page.locator(control).evaluate("a => a.href"))
+        assert href.path.endswith("/cut/index.html") and href.query == f"film={key}", href
     download = page.locator("a#download").evaluate("a => a.href")
     assert urlsplit(download).path.endswith(f"/previews/{key}.mp4"), (key, download)
     assert page.locator('#contact a[href^="mailto:"]').count() == 2
@@ -131,8 +134,8 @@ with sync_playwright() as pw:
                 assert not errors, (key, errors)
         expect(page.get_by_role("link", name="Engineering notes", exact=True)).to_be_visible()
         visit("engineering.html")
-        expect(page.locator("article")).to_have_count(4)
-        for anchor in ("reports", "booking", "publishing", "teaching"):
+        expect(page.locator("article")).to_have_count(5)
+        for anchor in ("captions", "reports", "booking", "publishing", "teaching"):
             page.locator(f'.index a[href="#{anchor}"]').press("Enter")
             assert urlsplit(page.url).fragment == anchor
             case = page.locator(f"article#{anchor}")

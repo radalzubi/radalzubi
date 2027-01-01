@@ -1,48 +1,43 @@
 # Rad AlZubi
 
-**Full-stack software engineer** · TypeScript, React, Python, PostgreSQL · Open to roles in New York City
+**Full-stack software engineer** · TypeScript, React, Python, PostgreSQL · New York City roles
 
-I’m a co-founder of [Tallam](https://tallamlms.com/). I build web and mobile apps, the APIs behind them and the tests that tell me when a change breaks someone’s workflow.
+I co-founded [Tallam](https://tallamlms.com/), where I build tools for professors and students. I also make software for editing video captions, publishing posts and booking rides in Arabic and English.
 
-[Portfolio](https://radalzubi.github.io/radalzubi/) · [Engineering notes](https://radalzubi.github.io/radalzubi/engineering.html) · [Project films](https://radalzubi.github.io/radalzubi/previews/) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/) · [Email](mailto:rad.alzubi2005@gmail.com)
+[Portfolio](https://radalzubi.github.io/radalzubi/) · [Engineering notes](https://radalzubi.github.io/radalzubi/engineering.html) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/) · [Personal email](mailto:rad.alzubi2005@gmail.com) · [Purdue email](mailto:alzubi@purdue.edu) · [(312) 900-2705](tel:+13129002705)
 
-## Every request returned 200. The page still crashed.
+## [Caption desk ↗](https://radalzubi.github.io/radalzubi/cut/)
 
-A user could sign in to ZAAD, but their workspace wouldn’t open. The problem turned out to be a saved report. Two different layouts shared the same version number, and the React component expected a field that only one of them had.
+I had nine films to caption. Editing timestamps in a text file made it hard to hear where a sentence ended. In Caption desk, you can loop a phrase, drag its edges on the waveform and download the revised subtitles. Your video stays in your browser.
 
-I changed the page to check the fields it needs, keep the original PDF available and contain unexpected rendering errors inside the report card. The [regression test](https://github.com/radalzubi/harvestmind/blob/a14c31d2b3e1af1959a70abe90b23b2c2dd11b5f/web/src/lib/diagnostic/__tests__/report-shape.test.ts#L79-L105) reproduces the crash and checks both layouts. I also [corrected the fallback message](https://github.com/radalzubi/harvestmind/pull/101) after learning that running the report again could produce the same layout.
+[Try a film](https://radalzubi.github.io/radalzubi/cut/?film=tallam) · [How I draw the waveform](docs/cut/wave.mjs) · [Unicode editing tests](docs/cut/captions.test.mjs) · [Offline browser test](verify_captions.py)
 
-[Production incident and fix](https://github.com/radalzubi/harvestmind/pull/100) · [React error boundary](https://github.com/radalzubi/harvestmind/blob/a14c31d2b3e1af1959a70abe90b23b2c2dd11b5f/web/src/components/diagnostic/DiagnosticResult.tsx#L39-L65) · [CI for the follow-up](https://github.com/radalzubi/harvestmind/actions/runs/37134000078)
-
-## What I’ve built
-
-| Product | My work | Try it or read the code |
-| --- | --- | --- |
-| [Tallam](https://tallamlms.com/) | After talking with 30+ professors, I built course controls for an AI tutor. Instructors choose which readings it may cite and when it can show a solution. Next.js, TypeScript and Supabase. | [Watch the course](https://radalzubi.github.io/radalzubi/previews/?project=tallam) · [Python evaluation suite](https://github.com/radalzubi/tutor-evals) |
-| [Wasel](https://github.com/radalzubi/Wasel-MVP) | I built bilingual React Native apps for riders and drivers and a TypeScript dispatch API. A test forces two booking requests to race. PostgreSQL admits one trip and the API returns a conflict for the other. | [Force the race](https://github.com/radalzubi/Wasel-MVP/blob/9d1fd346638591efb90ad3424e306b0e80d1722e/backend/tests/ride.integration.js#L39-L75) · [Dispatch replay](https://radalzubi.github.io/radalzubi/wasel/index.html#replay) |
-| [Workspace Signal](https://github.com/radalzubi/workspace-signal) | I built a Next.js dashboard, FastAPI routes and workers for a publishing queue. If a provider loses a reply, the worker holds the item for review to avoid a duplicate post. | [Follow a request](https://radalzubi.github.io/radalzubi/engineering.html#publishing) · [Lost response test](https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/tests/test_publication_delivery.py#L46-L92) |
-| [ZAAD](https://zaadsupply.com/) | I built ERP imports, the FastAPI backend and a Next.js workspace for buyers at three distributors. An interrupted connection can recover the progress of a diagnostic already in flight. | [Reconnect logic](https://github.com/radalzubi/harvestmind/blob/a14c31d2b3e1af1959a70abe90b23b2c2dd11b5f/web/src/lib/diagnostic/lifecycle.ts#L139-L196) · [Demo](https://radalzubi.github.io/radalzubi/previews/?project=zaad) |
+## Web and mobile
 
 <p align="center">
-  <a href="https://github.com/radalzubi/Wasel-MVP"><img src="showcase/wasel-offer.jpg" width="15%" alt="Wasel driver deciding whether to accept a timed trip offer"></a>
-  <a href="https://github.com/radalzubi/Wasel-MVP"><img src="showcase/wasel-trip.jpg" width="15%" alt="Wasel rider tracking a test driver in Amman"></a>
-  <a href="https://github.com/radalzubi/harvestmind"><img src="showcase/zaad-network.jpg" width="64%" alt="ZAAD maps a supplier bottleneck through a port, distribution center and branches"></a>
+  <a href="https://radalzubi.github.io/radalzubi/previews/?project=tallam"><img src="docs/previews/tallam.jpg" width="63%" alt="Tallam test course letting a student hold one variable constant"></a>
+  <a href="https://github.com/radalzubi/Wasel-MVP"><img src="showcase/wasel-offer.jpg" width="16%" alt="Wasel driver receiving a trip offer"></a>
+  <a href="https://github.com/radalzubi/Wasel-MVP"><img src="showcase/wasel-trip.jpg" width="16%" alt="Wasel rider following pickup on a map"></a>
 </p>
 
-*Wasel’s driver and rider apps on separate test rides, and ZAAD with sample orders.*
+**[Tallam](TALLAM.md)** · A professor can allow a hint while withholding the answer. After speaking with 30+ professors, I built course controls and retrieval over approved readings in Next.js, TypeScript and PostgreSQL. [Watch a student check the source](https://radalzubi.github.io/radalzubi/previews/?project=tallam) or [test the same answer with three different conversations](https://github.com/radalzubi/tutor-evals#ab-testing-lesson).
+
+**[Wasel](https://github.com/radalzubi/Wasel-MVP)** · I built two React Native apps for riders and drivers. A rider can request a trip in Arabic while the driver uses English. My TypeScript dispatch service stores the offer deadline in PostgreSQL so a restart preserves the time remaining. [Watch the walkthrough](https://radalzubi.github.io/radalzubi/previews/?project=wasel) · [Race two requests](https://radalzubi.github.io/radalzubi/engineering.html#booking)
+
+## What happens when a request fails?
+
+**[Workspace Signal](https://github.com/radalzubi/workspace-signal)** · A worker can lose its connection after the provider accepts a post. I changed the publishing service to save a hold before it sends anything. Two workers racing to publish the same item made one request to a simulated provider. [Inspect the PostgreSQL test](https://github.com/radalzubi/workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/tests/test_publication_delivery.py#L135-L205) · [Read the trade-off](https://radalzubi.github.io/radalzubi/engineering.html#publishing)
+
+**[ZAAD](https://zaadsupply.com/)** · I built the Next.js workspace and FastAPI backend used by three distributors. One workspace crashed after sign-in even though every API request returned 200. Two different report layouts shared a version number. I guarded the React component, kept the PDF available and wrote a test for both layouts. [Production incident](https://github.com/radalzubi/harvestmind/pull/100) · [My follow-up correction](https://github.com/radalzubi/harvestmind/pull/101) · [Reproduce the crash](https://radalzubi.github.io/radalzubi/engineering.html#reports)
 
 > “Can you walk me through the last time this went wrong?”
 
-That’s my favorite way to start a conversation with a user. At ZAAD, [operator feedback](https://github.com/radalzubi/harvestmind/pull/13) changed how we handled a road closure. A shipment that can switch routes needs a different answer from one with nowhere else to go.
-
-I graduated from Purdue in industrial engineering in December 2026. I led software development on a [six-person ERP project](https://github.com/radalzubi/332-Group-4). I use AI coding tools and take responsibility for the design, tests and behavior of the software I ship.
-
-[Personal email](mailto:rad.alzubi2005@gmail.com) · [Purdue email](mailto:alzubi@purdue.edu) · [(312) 900-2705](tel:+13129002705)
+That’s my favorite way to start a conversation with a user. I graduated from Purdue in industrial engineering in December 2026 and led software development on a [six-person project](https://github.com/radalzubi/332-Group-4). I use AI coding tools and take responsibility for design, testing and release decisions.
 
 <details>
 <summary>More engineering projects and original demos</summary>
 
-- [Workspace Signal](https://github.com/radalzubi/workspace-signal) · [See the dashboard](https://radalzubi.github.io/radalzubi/previews/?project=workspace) and [reproduce a form bug](https://github.com/radalzubi/workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/docs/ANALYTICS.md) that showed an $84.30 loss beside a zero ad cost.
+- [Workspace Signal](https://github.com/radalzubi/workspace-signal) · [See the dashboard](https://radalzubi.github.io/radalzubi/previews/?project=workspace) and [reproduce a form bug](https://github.com/radalzubi/workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/docs/ANALYTICS.md) that showed an $84.30 loss beside a zero ad cost.
 - [Metropolis](https://radalzubi.github.io/radalzubi/metropolis/trip.html) · A shorter queue limit gets one rider to work sooner but costs 82 more people their trip. [Try a bridge closure](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302).
 - [Trial](https://radalzubi.github.io/radalzubi/trial/index.html#reserveLedger) · Race two invoices against one $800 delivery. Stop the winning worker and retry its claim.
 - [Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html) · Teach a payment rule from partial shipments and [test it on another customer](https://radalzubi.github.io/radalzubi/trial/index.html#holdout).

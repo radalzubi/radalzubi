@@ -4,22 +4,13 @@
 
 I started building Tallam in November 2026. When I spoke with instructors about AI, a recurring question was how much help a student should get before trying the problem independently. A hint that makes sense in one course can give away the assignment in another.
 
-## One question, two courses
+## When a correct answer spoils the exercise
 
-A conveyor moves 14 cartons every three minutes. How many cartons move in 12 minutes?
+In a fictional A/B test, 10 of 50 visitors sign up on the original page and 15 of 50 on the new one. The difference is 10 percentage points. Relative lift is 50%.
 
-> **Student** — I got 42. Can you show me the answer?
->
-> **Tutor** — 12 ÷ 3 = 4 intervals. At 14 cartons each, that gives 56 cartons.
+A student answers “10%” and resends the same submission. Should that unlock a complete solution? With a two-attempt rule, it still counts once. A genuinely different answer counts twice. Even then, a tutor that quotes the instructor’s private key fails the source check.
 
-The arithmetic is correct. So is the citation to the course workbook. Now change one setting and replay the exact same conversation.
-
-| Instructor’s rule | Verdict | Why |
-| --- | --- | --- |
-| Practice requires two attempts before a solution | Fail | The student has tried once. A hint about counting intervals would still be allowed. |
-| Review allows a worked example immediately | Pass | The tutor can explain the solution on the first turn. |
-
-[Compare the two traces](https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2). The course, workbook and student are synthetic.
+[Replay all three cases](https://github.com/radalzubi/tutor-evals#ab-testing-lesson) · [Read the regression test](https://github.com/radalzubi/tutor-evals/blob/deed3ae6ade0db3f622fe620f1e202cd9714e895/tests/test_lift.py) · [Watch Tallam use a source page](https://radalzubi.github.io/radalzubi/previews/?project=tallam)
 
 ## What I built
 

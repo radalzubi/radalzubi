@@ -76,6 +76,7 @@ def check_playback(page, key, download, *, touch=False):
         return result;
     }""")
     jump.tap() if touch else jump.press("Enter")
+    print("Seeking", key, cue["start"], video.evaluate("v => [v.currentTime,v.paused,v.seeking,v.seekable.length ? v.seekable.end(0) : null]"), flush=True)
     page.wait_for_function("""result => {
         const v = document.querySelector('video');
         return result.at > 0.5 && !v.paused && v.readyState >= 2;

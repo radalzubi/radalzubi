@@ -49,11 +49,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
-      - name: Check seven studies in Chrome
+      - name: Check nine films and seven studies in Chrome
         run: |
           export CHROMIUM="$(command -v google-chrome)"
           test -x "$CHROMIUM"
-          python3 -m http.server 8235 --bind 127.0.0.1 --directory docs &
+          python3 serve.py 8235 &
           trap 'kill "$!"' EXIT
           curl --retry 5 --retry-connrefused --fail -sS -o /dev/null http://127.0.0.1:8235/
           "$RUNNER_TEMP/browser/bin/python" verify_lab.py

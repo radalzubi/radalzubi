@@ -184,7 +184,7 @@ The homepage runs the same three-product search as the ZAAD exhibit. Use Share b
 From the profile checkout, serve the bundled site and open [localhost](http://127.0.0.1:8235/).
 
 ```sh
-python3 -m http.server 8235 --bind 127.0.0.1 --directory docs
+python3 serve.py 8235
 ```
 
 All seven studies use local assets. Wasel replays four recorded transactions locally. The other studies include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. The [interactive demos](docs/lab.html) include a [street model](artwork/city.cjs). It uses a fixed seed and an isometric projection. Neither the road lengths nor the buildings represent a measured neighborhood. The two driver distances come from the [worked ranking](docs/wasel/index.html#ranking). Run `node --test docs/atlas/dispatch.test.cjs` to compare the scores and check the two tutor verdicts. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.

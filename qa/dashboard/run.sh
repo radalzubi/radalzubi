@@ -7,7 +7,8 @@ root="$PWD"
 mkdir -p recording
 trap 'jobs -pr | xargs -r kill 2>/dev/null || true; rm -rf "$d"' EXIT
 wait_http() {
-  for attempt in {1..150}; do
+  for attempt in {1..90}; do
+    if [[ -n "${2:-}" ]] && ! kill -0 "$2" 2>/dev/null; then break; fi
     case "$(curl --max-time 4 -s -o /dev/null -w '%{http_code}' "$1" || true)" in 2??|3??|401) return ;; esac
     sleep 1
   done
@@ -31,8 +32,9 @@ case "$DEMO" in
     export WEB_URL=http://127.0.0.1:3499 ALLOWED_ORIGINS=http://127.0.0.1:3499
     export API_INTERNAL_URL=http://127.0.0.1:8499
     export NEXT_PUBLIC_API_URL="$API_INTERNAL_URL" PUBLIC_API_URL="$API_INTERNAL_URL"
+    python -c "import skia; import apps.api.main"
     python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8499 >"$d/dashboard.log" 2>&1 &
-    wait_http http://127.0.0.1:8499/docs
+    wait_http http://127.0.0.1:8499/docs "$!"
     python - <<'WARM'
 import json, os, urllib.request
 for view in ("settings", "overview", "deals", "system-health", "opportunities"):

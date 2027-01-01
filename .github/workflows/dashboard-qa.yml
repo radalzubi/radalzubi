@@ -52,9 +52,8 @@ jobs:
       - name: Install screen recorder and isolated app
         run: |
           set -eu
-          (command -v ffmpeg && command -v Xvfb && command -v xauth) || (
-            sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg xvfb xauth
-          )
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg xvfb xauth libfontconfig1 libegl1 libegl-mesa0 libgl1 fonts-dejavu-core
           python -m pip install -q playwright==1.55.0 uv
           cd example
           case "$DEMO" in

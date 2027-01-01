@@ -2,6 +2,22 @@
 
 [Open the portfolio](https://radalzubi.github.io/radalzubi/) or [run a local copy](#run-a-local-copy). Each experiment offers a decision, a way to challenge it and a path to the calculation. These are local simulations. No payment, order, student record or hiring decision leaves the browser. Replay links can contain synthetic evidence in their URL fragments, visible in browser history. Keep real records out of the lab.
 
+## Reproduce the walkthroughs
+
+[Choose a video](https://radalzubi.github.io/radalzubi/previews/) for the screen, captions and source. Each clip uses edited screenshots. The two Wasel apps show separate test rides. Hindsight uses published payroll estimates. The customer, invoice and classroom examples use sample data.
+
+Run each command from the linked repository with Node 20+ or Python 3.10+. Put Imprint and Trial next to each other. These checks work offline after checkout.
+
+| Experiment | Command | What to check |
+| --- | --- | --- |
+| [Metropolis](https://github.com/radalzubi/metropolis) | `node bedford.cjs --from 90 --to 30 --seats 14 --csv` | Of 1,141 riders, 151 arrive earlier and 82 lose their trip. Check the missing arrival times. |
+| [Hindsight](https://github.com/radalzubi/hindsight) | `node payroll.cjs --month 2024-07 --as-of 2024-09-06` | The rule says hold. Add `--withdraw 2024-09-06` and it says expand. October’s estimate stays hidden. |
+| [Imprint](https://github.com/radalzubi/imprint) | `node examples/teach.cjs` | A one-carton shortage can identify a rule in two decisions. Paying the second bill leaves 41 possibilities. |
+| [Trial](https://github.com/radalzubi/trial) | `node ../imprint/examples/teach.cjs dock \| node examples/compare.cjs -` | The same rule matches 24 of North’s 24 decisions and 16 of South’s. Invoice h01 is the first disagreement. |
+| [Tutor Evals](https://github.com/radalzubi/tutor-evals) | `python3 -m tutor_evals.compare examples/suite.json examples/traces.jsonl --policy practice --after 1` | Passing conversations rise from three to five without changing a single tutor reply. |
+
+For the other walkthroughs, [join ZAAD’s purchasing groups with a shared budget](https://radalzubi.github.io/radalzubi/zaad/index.html#coupling), [race two Wasel dispatch workers](https://github.com/radalzubi/Wasel-MVP#reproduce-the-dispatch-checks), [retry an approved Workspace Signal job](https://github.com/radalzubi/workspace-signal#what-happens-if-the-publish-job-runs-twice) or [find the 320 lb tomato shortfall in Agri-AI](https://github.com/radalzubi/Agri-AI#try-an-eight-week-produce-plan).
+
 ## Metropolis · when does the recommendation change?
 
 Start at [Bedford Avenue](docs/metropolis/trip.html). The departure table uses the same time-stamped queue records as the rider clock. The clock shows the state after events at that second. Each departure counts the people ready just before boarding. Timeouts span the interval after the previous departure through this one, starting at noon. A passenger can board exactly at the deadline. The 90-minute case gives 470 timeouts and the 30-minute case gives 552, with 1,141 modeled trips in each.
@@ -70,8 +86,9 @@ Adding transfers increased the terminal miss by about 454 entries. The first res
 
 ### [Wasel](docs/wasel/index.html) · ride dispatch
 
-The static case follows a sample offer against the public mobile MVP at f46dff1. With activity 0.8, idle time 15 minutes and rating 4.6, [the matching code](https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/scoring.ts#L32-L52) gives Silver 0.685 and Gold 0.725 at the stated distances. The browser check recomputes every weighted term. The [poller](https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L373-L402) checks a conditional update before retrying. No ride or notification is sent.
+[The current transaction](docs/wasel/index.html#transaction) locks the trip before a worker creates an offer. [Migration 016](https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/supabase/migrations/016_dispatch.sql) must run before deployment. The browser replay reconstructs the earlier race at `f46dff1`. It sends no ride requests or notifications.
 
+[Compare the scores](docs/wasel/index.html#ranking). The browser uses 0.8 activity, 15 idle minutes and a 4.6 rating. The MVP README uses 0.5, 24 minutes and 5 stars. In both examples those three terms contribute exactly 0.305 to each driver. The difference between Silver at 0.685 and Gold at 0.725 comes entirely from proximity and subscription.
 
 ### [Hindsight](https://radalzubi.github.io/radalzubi/hindsight/index.html) · trust the first release?
 

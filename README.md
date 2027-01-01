@@ -16,7 +16,7 @@ I ask buyers and professors that question before I write code. The answer usuall
 
 *ZAAD’s supplier network with synthetic orders and Wasel’s driver and rider apps on test rides.*
 
-[Watch ZAAD](https://radalzubi.github.io/radalzubi/previews/?project=zaad) · [Watch Wasel](https://radalzubi.github.io/radalzubi/previews/?project=wasel) · [Watch Tallam](https://radalzubi.github.io/radalzubi/previews/?project=tallam) · [All nine videos](https://radalzubi.github.io/radalzubi/previews/)
+[Watch ZAAD](https://radalzubi.github.io/radalzubi/previews/?project=zaad) · [Watch Wasel](https://radalzubi.github.io/radalzubi/previews/?project=wasel) · [Watch Tallam](https://radalzubi.github.io/radalzubi/previews/?project=tallam) · [All nine videos](https://radalzubi.github.io/radalzubi/previews/) · [Reproduce the results](https://github.com/radalzubi/radalzubi/blob/main/LAB.md#reproduce-the-walkthroughs)
 
 ## What I’ve built
 

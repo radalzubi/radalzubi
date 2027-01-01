@@ -72,3 +72,7 @@ header .bar{justify-content:space-between;gap:5px}header button,header select{pa
 footer{flex-wrap:wrap;gap:7px}.strip select{max-width:72vw}.times input{font-size:16px}.edits{gap:5px}.edits button{min-height:37px}
 }
 @media(max-width:399px){.bar{gap:4px}header .bar{width:100%}header button,header select{font-size:12px;padding:6px 7px}.tools .bar span{display:none}.times input{width:75px}.edits button{font-size:12px;padding:6px}#remove{margin-left:0}.transport{font-size:12px;padding:7px}#play{min-width:43px}.transport button{font-size:12px}.tools{gap:4px}}
+
+#waiting{position:absolute;top:14px;left:14px;background:#131417f2;color:white;border-radius:5px;padding:6px 10px;font-size:13px;max-width:90%}
+#start:disabled{display:none}
+#subtitle{bottom:14%}

@@ -8,7 +8,7 @@ Choose a line, loop it, then drag its right edge. Pause inside a line and place 
 
 ## What runs locally
 
-The sample files come from this portfolio. Open a local video and a subtitle file together to edit your own footage. The browser reads the text and plays the video from a blob URL. You can disconnect after loading the page. Opening a video alone starts a new track. Refreshing discards unsaved edits.
+The editor embeds the sample subtitles and loads a lighter 768 × 432 preview in the background. If video fails, text, cue times and export still work. Full 1080p films stay in the portfolio. Open a local video and a subtitle file together to edit your own footage. The browser reads the text and plays the video from a blob URL. You can disconnect after loading the page. Opening a video alone starts a new track. Refreshing discards unsaved edits.
 
 - [Waveform](wave.mjs) uses decoded samples from every channel. Inverting the signal on one stereo channel should never make speech disappear. Four-millisecond peak bins keep the envelope small. Clips over 24 MiB or 15 minutes, unsupported audio and silence use a timing ruler instead.
 - [Edits](captions.mjs) use integer milliseconds, avoiding cumulative drift when moving every line. Split points respect Unicode grapheme boundaries. The editor refuses overlaps and durations below 100 ms. Export retains text and timing, omitting cue identifiers and metadata. Styling and placement are unsupported.

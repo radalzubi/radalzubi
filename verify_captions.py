@@ -93,4 +93,13 @@ if __name__ == "__main__":
             check_editor(page, touch)
             page.close()
             print(width, "caption edits, seek, exports and offline import passed", flush=True)
+        page=browser.new_page()
+        page.route("**/media/*.mp4*", lambda route: route.abort())
+        page.goto(urljoin(BASE, "cut/index.html?film=hindsight"))
+        expect(page.locator("#waiting")).to_contain_text("Preview unavailable")
+        assert page.locator("#list button").count() > 1
+        page.locator("#words").fill("Still editable offline")
+        assert "Still editable offline" in download(page, "vtt")
+        page.close()
+        print("Missing media still permits editing and export", flush=True)
         browser.close()

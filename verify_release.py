@@ -50,7 +50,8 @@ def targets():
         yield path, None
     for folder in ("wasel", "tallam", "zaad", "metropolis", "hindsight", "imprint", "trial"):
         yield folder + "/index.html", None
-    for row in catalogue().values():
+    for key,row in catalogue().items():
+        yield f"cut/media/{key}.mp4", 65536
         yield row["subs"], None
         yield row["print"], None
         yield row["still"], None

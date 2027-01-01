@@ -40,8 +40,8 @@ PROJECTS = [
      [('Reproduce the crash', 'trial/index.html#reserveLedger'), ('Compare customers', 'trial/index.html#holdout'), ('Code', GIT+'trial')]),
     ('workspace', 'Workspace Signal', 'Publishing tools', '#ffe382', 'Publishing',
      'I built a Next.js dashboard, a FastAPI service and background workers for a publishing queue. Editors can compare deals before approving a post.',
-     'What is a click worth?', 'Open the deal queue and change the traffic cost in the sample campaign.',
-     [('Follow a failed request', 'engineering.html#publishing'), ('Run the dashboard', GIT+'workspace-signal#run-the-dashboard-locally'), ('Worker race', GIT+'workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/tests/test_publication_delivery.py#L135-L205')]),
+     'What is a click worth?', 'This recording caught a form bug. The $0.15 input reset to zero while the loss stayed on screen. The fix keeps the cost with the result.',
+     [('Follow a failed request', 'engineering.html#publishing'), ('Form fix', GIT+'workspace-signal/pull/15'), ('Worker race', GIT+'workspace-signal/blob/4b87092299566b5867fb6a408e9051c96d78e44e/tests/test_publication_delivery.py#L135-L205')]),
     ('agri', 'Agri-AI', 'Produce supply', '#84e2b6', 'Demand planning',
      'I matched the names buyers use for the same crop. A season with 97.5% coverage still leaves a 320-pound tomato shortage in week 24 of the sample plan.',
      'The missing tomatoes.', 'Compare weekly orders with expected harvests. Extra supply in a later week can’t cover this delivery.',
@@ -166,4 +166,16 @@ if __name__=='__main__':
     data=catalogue()
     for gallery,file in [(False,'index.html'),(True,'previews/index.html')]:
         (DOCS/file).write_text(render(data,gallery))
+    # Keep subtitles available immediately, even if the video is still in flight.
+    editor=DOCS/'cut/index.html'
+    tracks={}
+    for k,row in data.items():
+        clip='media/'+k+'.mp4'
+        digest=sha256((editor.parent/clip).read_bytes()).hexdigest()[:14]
+        tracks[k]=dict(title=row['name'],duration=84000 if k=='tallam' else 42000,
+                       media=clip+'?v='+digest, poster='../'+row['still'],
+                       track=(DOCS/'previews'/(k+'.vtt')).read_text())
+    payload=json.dumps(tracks, ensure_ascii=False, separators=(',',':')).replace('<',chr(92)+'u003c')
+    pattern=r'(<script id="tracks" type="application/json">).*?(</script>)'
+    editor.write_text(re.sub(pattern,lambda m:m[1]+payload+m[2],editor.read_text(),flags=re.S))
     version_assets()

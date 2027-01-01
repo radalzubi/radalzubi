@@ -3,9 +3,9 @@ import { makeWave } from './wave.mjs';
 
 const $ = id => document.getElementById(id);
 const words = $('words'), list = $('list'), sample = $('sample'), media = $('media');
-const films = {tallam:'Tallam',workspace:'Workspace Signal',wasel:'Wasel',hindsight:'Hindsight',
-  metropolis:'Metropolis',zaad:'ZAAD',imprint:'Imprint',trial:'Trial',agri:'Agri-AI'};
-for (const [key, title] of Object.entries(films)) sample.add(new Option(title,key));
+const films = JSON.parse($('tracks').textContent);
+for (const [key, film] of Object.entries(films)) sample.add(new Option(film.title,key));
+let previewReady=false, pending;
 
 let cues = [], index = 0, duration = 0, position = 0, looping = false, loading = false;
 let name = '', localURL, saved, selection = '', draft = false;
@@ -19,6 +19,7 @@ function error(text='') {
 }
 function actions() {
   for (const id of ['export','play','loop','scrub','earlier','later','start']) $(id).disabled = !duration || loading || draft;
+  for(const id of ['start','play','loop']) $(id).disabled ||= !previewReady;
   $('undo').disabled = loading || (!undo.length && !draft);
   $('redo').disabled = loading || draft || !redo.length;
   $('remove').disabled = cues.length <= 1;
@@ -39,7 +40,7 @@ function seek(ms) {
   if (!duration) return;
   media.pause();
   position = Math.max(0,Math.min(duration,Math.round(ms)));
-  media.currentTime = position/1000;
+  if(previewReady) media.currentTime = position/1000;
   draw();
 }
 function rebuild() {
@@ -152,17 +153,17 @@ $('add').onclick=()=>{
 $('help').onclick=()=>$('instructions').showModal();
 
 function toggle() {
-  if (loading || !duration || draft) return;
+  if (!previewReady || loading || !duration || draft) return;
   if (!media.paused) {media.pause();return;}
   if (looping || media.ended) seek(looping ? cues[index].start : 0);
   media.play().catch(e=>error(e.message));
 }
 function tick() {
-  if (!duration || loading) return;
+  if (!duration || loading || !previewReady) return;
   position = Math.round(media.currentTime*1000);
   if (looping && !media.paused && position >= cues[index].end) {
     position=cues[index].start;
-    media.currentTime = position/1000;
+    if(previewReady) media.currentTime = position/1000;
   }
   draw();
 }
@@ -223,8 +224,41 @@ function metadata(src) {
   });
 }
 let version=0;
+function attach(url,file,turn) {
+  if(localURL && localURL!==url) URL.revokeObjectURL(localURL);
+  localURL=url;
+  media.src=url;
+  previewReady=true;
+  $('waiting').hidden=true;
+  $('start').hidden=false;
+  actions();
+  seek(position);
+  wave.load(file).then(ok=>{
+    if(turn===version) $('waveTitle').textContent=ok?'Waveform':'Timeline';
+  });
+}
+async function loadPreview(film,turn) {
+  const controller=new AbortController();
+  pending=controller;
+  const limit=setTimeout(()=>controller.abort(),90000);
+  let url;
+  try {
+    const response=await fetch(film.media,{signal:controller.signal});
+    if(!response.ok) throw new Error('Video unavailable');
+    const file=await response.blob();
+    if(turn!==version) return;
+    url=URL.createObjectURL(file);
+    const length=await metadata(url);
+    if (Math.abs(length-film.duration)>100) throw new Error('Unexpected duration');
+    if(turn===version) {attach(url,file,turn);url=null;}
+  } catch {
+    if(turn===version) $('waiting').textContent='Preview unavailable. You can still edit and export the text.';
+  } finally {
+    if(url) URL.revokeObjectURL(url);
+    clearTimeout(limit);
+  }
+}
 async function openProject(key,videoFile,captionFile) {
-  let pendingURL;
   if (loading) return;
   if (duration && (cues!==saved || draft) && !confirm('Replace your current edits? Export first to keep a copy.')) {
     sample.value=selection;return;
@@ -233,39 +267,30 @@ async function openProject(key,videoFile,captionFile) {
   loading=true;
   error();
   actions();
-  status('Opening video…');
+  let pendingURL;
   try {
+    const film=films[key];
     if (captionFile?.size>2*1024*1024) throw new Error('Choose a caption file under 2 MB.');
-    // One immutable media blob supplies playback, metadata and the waveform.
-    // A later seek cannot cause a network request for a discarded sample.
-    if(key) {
-      const res=await fetch('../previews/'+key+'.mp4',{signal:AbortSignal.timeout(45000)});
-      if(!res.ok) throw new Error('Cannot open this film. Try a local video.');
-      videoFile=await res.blob();
-    }
-    const source=videoFile?(pendingURL=URL.createObjectURL(videoFile)):media.src;
-    if(!source) throw new Error('Choose a video first.');
-    const nextDuration=await metadata(source);
-    let next;
-    if (key || captionFile) {
-      let raw;
-      if(key){
-        const response=await fetch('../previews/'+key+'.vtt');
-        if(!response.ok) throw new Error('Cannot open the sample captions.');
-        raw=await response.text();
-      } else raw=await captionFile.text();
-      next=parseCaptions(raw);
-    } else next=[{start:0,end:Math.min(2000,nextDuration),text:'New caption'}];
+    if(videoFile) pendingURL=URL.createObjectURL(videoFile);
+    const nextDuration=film?film.duration:videoFile?await metadata(pendingURL):duration;
+    if(!nextDuration) throw new Error('Choose a video first.');
+    const next=film?parseCaptions(film.track):captionFile?parseCaptions(await captionFile.text()):
+      [{start:0,end:Math.min(2000,nextDuration),text:'New caption'}];
     validate(next,nextDuration);
     if(next.length>5000) throw new Error('Choose a shorter track with at most 5,000 captions.');
-    const turn=++version;
-    if(key || videoFile){
-      if(localURL) URL.revokeObjectURL(localURL);
-      localURL=pendingURL;
-      pendingURL=null;
-      media.src=source;
+    if(film||videoFile){
+      ++version;
+      pending?.abort();
+      previewReady=false;
+      media.removeAttribute('src');
+      media.load();
+      media.poster=film?.poster||'';
+      if(!film) media.removeAttribute('poster');
       name=key||videoFile.name.replace(/\.[^.]+$/,'');
-      $('start').hidden=false;
+      $('waveTitle').textContent='Timeline';
+      wave.load(null);
+      $('waiting').hidden=false;
+      $('waiting').textContent='Opening preview…';
     }
     if(!key && !sample.querySelector('option[value=""]'))sample.add(new Option('Local track',''));
     selection=key||'';
@@ -283,12 +308,8 @@ async function openProject(key,videoFile,captionFile) {
     loading=false;
     sync();
     status('Select a line, then drag its edges or edit the times.');
-    if(key||videoFile){
-      $('waveTitle').textContent='Timeline';
-      wave.load(videoFile).then(ok=>{
-        if(turn===version) $('waveTitle').textContent=ok?'Waveform':'Timeline';
-      });
-    }
+    if(film) loadPreview(film,version);
+    if(videoFile) {attach(pendingURL,videoFile,version);pendingURL=null;}
   } catch(e) {
     if(pendingURL) URL.revokeObjectURL(pendingURL);
     sample.value=selection;

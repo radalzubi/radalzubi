@@ -46,7 +46,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_all_targets_available(self):
         paths = list(targets())
-        self.assertEqual(sum(offset is not None for _,offset in paths), 9)
+        self.assertEqual(sum(offset is not None for _,offset in paths), 18)
         for path,offset in paths:
             self.assertGreater((DOCS/(path.split('?')[0] or 'index.html')).stat().st_size,offset or 0)
 

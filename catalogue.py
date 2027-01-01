@@ -11,17 +11,17 @@ GIT = 'https://github.com/radalzubi/'
 SITE = 'https://radalzubi.github.io/radalzubi/'
 PROJECTS = [
     ('tallam', 'Tallam', 'Course tutor', '#d1f879', 'Learning software',
-     'I co-founded Tallam. I built the controls professors use to choose which readings the tutor can cite and when it can show a solution.',
+     'I co-founded Tallam and built its course controls in Next.js and TypeScript. Professors choose the readings the tutor can cite and when a student can see a solution.',
      'Why did the plants grow taller?', 'A student checks a claim against page two, then changes one variable at a time. The second half switches to the public classroom demo.',
-     [('Open Tallam', 'https://tallamlms.com/'), ('Test a tutor policy', 'tallam/index.html#student'), ('Evaluation code', GIT+'tutor-evals')]),
+     [('Open Tallam', 'https://tallamlms.com/'), ('Try the tutor rules', 'tallam/index.html#student'), ('Evaluation code', GIT+'tutor-evals')]),
     ('zaad', 'ZAAD', 'Inventory planning', '#ff9464', 'Supply chains',
-     'I built the order planner and buyer workspace for three distributors. On a 50-product benchmark, splitting independent orders cut runtime from 784 to 158 seconds.',
+     'I built the Next.js workspace and FastAPI backend for three distributors. When a saved report crashed the page after sign-in, every API request had succeeded.',
      'A shipment falls short.', 'Trace a supplier delay through the network. The dashboard uses sample orders so you can see the shortage without exposing customer records.',
-     [('Open ZAAD', 'https://zaadsupply.com/'), ('Share a budget', 'zaad/index.html#coupling'), ('Benchmark', 'zaad/index.html#timing'), ('Code', GIT+'harvestmind')]),
+     [('Open ZAAD', 'https://zaadsupply.com/'), ('Read the incident', 'engineering.html#reports'), ('Benchmark', 'zaad/index.html#timing'), ('Code', GIT+'harvestmind')]),
     ('wasel', 'Wasel', 'Ride dispatch', '#ffcf70', 'Ride hailing',
-     'I built Arabic and English apps for riders and drivers in Jordan. The dispatch service ranks eligible drivers, then locks the trip so two workers can’t offer it twice.',
+     'I built two React Native apps in Arabic and English. When two requests race for the same rider, PostgreSQL admits one trip and my TypeScript API returns a conflict for the other.',
      'The nearest driver loses.', 'An annotated replay of the ranking formula and four PostgreSQL transactions. No live rides are booked.',
-     [('Race two workers', 'wasel/index.html#replay'), ('Ranking formula', 'wasel/index.html#ranking'), ('Code', GIT+'Wasel-MVP')]),
+     [('Race two workers', 'wasel/index.html#replay'), ('Booking race', 'engineering.html#booking'), ('Ranking formula', 'wasel/index.html#ranking'), ('Code', GIT+'Wasel-MVP')]),
     ('metropolis', 'Metropolis', 'NYC transit', '#a4ceff', 'Simulation',
      'I modeled two New York transit disruptions. At Bedford Avenue, a shorter wait limit gets one rider to work earlier while 82 more abandon their trips.',
      'One train. Fourteen open seats.', 'Compare a bridge closure with an L train shutdown, then follow one commuter. The passenger outcomes are simulated.',
@@ -39,14 +39,17 @@ PROJECTS = [
      'Two invoices, one delivery.', 'Follow the claim through a crash, recovery and rollback using sample invoices.',
      [('Reproduce the crash', 'trial/index.html#reserveLedger'), ('Compare customers', 'trial/index.html#holdout'), ('Code', GIT+'trial')]),
     ('workspace', 'Workspace Signal', 'Deal economics', '#ffe382', 'Publishing',
-     'I built a dashboard for editors to compare deals before publishing. In the sample campaign, paying 15 cents per click turns a $186 profit into an $84 loss.',
+     'I built a Next.js dashboard, a FastAPI service and background workers for a publishing queue. Editors can compare deals before approving a post.',
      'What is a click worth?', 'Open the deal queue and change the traffic cost in the sample campaign.',
-     [('Run the dashboard', GIT+'workspace-signal#run-the-dashboard-locally'), ('Retry test', GIT+'workspace-signal/blob/main/tests/test_content.py#L63-L74')]),
+     [('Follow a failed request', 'engineering.html#publishing'), ('Run the dashboard', GIT+'workspace-signal#run-the-dashboard-locally'), ('Lost reply test', GIT+'workspace-signal/blob/e0065742b9d11349bbcd23e17db064c5c4d849ba/tests/test_publication_delivery.py#L46-L92')]),
     ('agri', 'Agri-AI', 'Produce supply', '#84e2b6', 'Demand planning',
      'I matched the names buyers use for the same crop. A season with 97.5% coverage still leaves a 320-pound tomato shortage in week 24 of the sample plan.',
      'The missing tomatoes.', 'Compare weekly orders with expected harvests. Extra supply in a later week can’t cover this delivery.',
      [('Run the sample plan', GIT+'Agri-AI#try-an-eight-week-produce-plan'), ('Code', GIT+'Agri-AI')]),
 ]
+
+# Start with the product, the public web stack, and the mobile/API implementation.
+ORDER = ('tallam', 'workspace', 'wasel', 'zaad', 'metropolis', 'hindsight', 'imprint', 'trial', 'agri')
 
 def catalogue():
     out={}
@@ -59,16 +62,16 @@ def catalogue():
                       print=url('prints/'+key+'.webp'),movie=url('previews/'+key+'.mp4'),
                       still=url('previews/'+key+'.jpg'),subs=url('previews/'+key+'.vtt'),
                       cues=json.loads((DOCS/'previews'/(key+'.json')).read_text()))
-    return out
+    return {key: out[key] for key in ORDER}
 
 def render(data, gallery):
     root='../' if gallery else ''
     films='' if gallery else 'previews/'
     first=data['tallam']
     label='Project films' if gallery else 'Selected work'
-    title='Rad AlZubi · '+('Project films' if gallery else 'Software engineer')
-    desc='Course software, ride dispatch and purchasing systems. Watch the products, run the demos and inspect the code.'
-    alt='Rad AlZubi, software engineer. An engraved plant from Tallam’s garden experiment.'
+    title='Rad AlZubi · '+('Project films' if gallery else 'Full-stack software engineer')
+    desc='I build web and mobile software with React, TypeScript, Python and PostgreSQL. Watch nine projects and read how I fixed a production crash.'
+    alt='Rad AlZubi, full-stack software engineer. An engraved plant from Tallam’s garden experiment.'
     og=(DOCS/'share.txt').read_text().strip()
     here=SITE+('previews/' if gallery else '')
     index=[]
@@ -101,8 +104,8 @@ def render(data, gallery):
 <body id="top" data-prefix="{root}">
 <a href="#screen" class="skip">Skip to film</a>
 <header class="mast">
-<div class="identity"><h1><a href="{root}index.html">Rad AlZubi</a></h1><span>Software engineer</span></div>
-<nav aria-label="Main"><a href="#about">About</a><a href="{GIT[:-1]}" class="out">GitHub</a><a href="#contact">Contact</a></nav>
+<div class="identity"><h1><a href="{root}index.html">Rad AlZubi</a></h1><span>Full-stack software engineer</span></div>
+<nav aria-label="Main"><a href="{root}engineering.html">Engineering notes</a><a href="#about">About</a><a href="{GIT[:-1]}" class="out">GitHub</a><a href="#contact">Contact</a></nav>
 </header>
 <main>
 <noscript><h2>Project videos</h2><ul>{"".join(alternative)}</ul></noscript>
@@ -130,6 +133,12 @@ def render(data, gallery):
 <p id="scene"></p><ol class="notes"></ol>
 <a id="download" href="{films}tallam.mp4" download>Download MP4</a></details>
 </section></div>
+<section class="bio incident" aria-labelledby="incident-title">
+<h2 id="incident-title">From production</h2>
+<div><h3><a href="{root}engineering.html#reports">Every request returned 200. The page still crashed.</a></h3>
+<p>Two report layouts carried the same version number. One missing field took down a workspace after sign-in.</p>
+<a class="more" href="{root}engineering.html#reports">Read the fix and the test →</a></div>
+</section>
 <nav class="further" id="studies" aria-label="Experiments">
 <a href="{root}lab.html#dispatch">Interactive demos</a>
 <a href="{films}examples.html" class="additional">Seven worked examples</a>
@@ -137,8 +146,8 @@ def render(data, gallery):
 </nav>
 <section class="bio" id="about">
 <h2>About</h2><div><blockquote>“Can you walk me through the last time this went wrong?”</blockquote>
-<p>It’s my favorite way to start an interview with a user. A professor can tell me exactly when a hint gave too much away. A buyer can point to the order that arrived a week late.</p>
-<p>I studied industrial engineering at Purdue. I’m looking for software and forward deployed engineering roles in New York City.</p></div>
+<p>It’s my favorite question to ask a user. After talking with 30+ professors, I built a tutor that can show students the exact page behind an answer. The professor decides when the tutor has to stop at a hint.</p>
+<p>I graduated from Purdue in industrial engineering in December 2026. I build web and mobile software with React, TypeScript, Python and PostgreSQL. I’m looking for full-stack and forward deployed engineering roles in New York City.</p></div>
 </section>
 <section class="bio" id="contact"><h2>Contact</h2><address>
 <a href="mailto:rad.alzubi2005@gmail.com"><span>Personal</span>rad.alzubi2005@gmail.com</a>

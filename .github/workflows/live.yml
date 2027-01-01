@@ -1,0 +1,21 @@
+name: Check published portfolio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'catalogue.py', 'verify_release.py', '.github/workflows/live.yml']
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-pages-verification
+  cancel-in-progress: true
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 -B verify_release.py --wait

@@ -1,0 +1,27 @@
+.notebook{max-width:1450px}
+.notebook .identity .name{font-weight:630;font-size:clamp(25px,2.5vw,42px);line-height:1;letter-spacing:-.055em}
+.notebook h1{font:400 clamp(48px,7.5vw,115px)/1 Instrument,Georgia,serif;letter-spacing:-.04em;margin:.53em 0}
+.diary{display:grid;grid-template-columns:minmax(238px,1fr) minmax(0,2.85fr);gap:clamp(22px,5vw,95px);padding-bottom:36px}
+.index{align-self:start;position:sticky;top:20px;display:grid;border-bottom:1px solid var(--line)}
+.index a{display:flex;align-items:center;gap:13px;padding:15px 0;border-top:1px solid var(--line);font-size:15px;font-weight:540}
+.index b{font:400 12px ui-monospace,monospace;color:#464a42}
+.entries{min-width:0;max-width:820px}
+.entries article{--tone:#ff9464;padding-bottom:56px}
+#booking{--tone:#ffcf70}
+#publishing{--tone:#ffe382}
+#teaching{--tone:#d1f879}
+.entries .kicker{font:500 clamp(12px,1vw,15px)/1.45 DM,sans-serif;margin:0 0 24px;background:var(--tone);display:inline-block;padding:6px 12px}
+.entries h2{font-size:clamp(34px,3.8vw,63px);line-height:1.03;max-width:23ch;letter-spacing:-.052em;text-wrap:balance}
+.entries p{max-width:64ch;line-height:1.55;font-size:clamp(17px,1.3vw,21px);margin-top:1em;text-wrap:pretty}
+.entries h3{font-size:clamp(21px,1.8vw,28px);letter-spacing:-.04em;margin:1.4em 0 .3em;font-weight:600}
+.entries code{font:400 .87em/1.45 ui-monospace,monospace;letter-spacing:-.02em;overflow-wrap:anywhere}
+.entries figure{margin:24px 0}
+.entries pre{color:#fafaf3;background:#191b18;white-space:pre-wrap;overflow-wrap:anywhere;padding:clamp(14px,2.2vw,32px);font-size:clamp(14px,1.23vw,19px);margin:1.1em 0 .5em;line-height:1.5}
+.entries pre:focus-visible{outline:3px solid #3852be}
+.entries figcaption,.entries .aside{font-size:14px;color:var(--gray)}
+.refs{display:flex;flex-wrap:wrap;gap:12px 28px;margin:26px 0;font-size:16px;font-weight:560}
+.entries a{text-decoration:underline;text-decoration-color:#8e9288;text-underline-offset:4px}
+.entries a:hover{text-decoration-color:var(--ink)}
+.entries details p{font-size:16px;margin:0 0 15px}
+@media(max-width:780px){.diary{grid-template-columns:minmax(0,1fr);gap:36px}.index{position:static}.index a{padding:12px 0}.entries article{padding-bottom:42px}.entries .kicker{margin-bottom:17px}.notebook .mast nav{gap:12px}.notebook .identity span{max-width:165px}.notebook .mast{gap:8px}.notebook .identity .name{font-size:25px}}
+@media(max-width:700px){.notebook .identity span{max-width:none}.notebook .mast{gap:11px}.notebook .mast nav{justify-content:space-between}.entries pre{font-size:15px}}

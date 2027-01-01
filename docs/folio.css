@@ -140,7 +140,6 @@ footer{font-size:13px;gap:14px}
 #copy{font-size:16px}
 }
 @media(max-width:362px){
-.mast nav a:first-child{display:none}
 address a{font-size:16px}
 #headline{font-size:11px}
 #play{bottom:1.5%}
@@ -151,4 +150,21 @@ address a{font-size:16px}
   #play{min-height:40px}
   .mast nav a{display:flex;align-items:center;min-height:44px}
   .mast nav a.out:after{flex-shrink:0}
+}
+.incident{border-top:1px solid var(--ink)}
+.incident h3{font:400 clamp(36px,4.15vw,69px)/1.01 Instrument,Georgia,serif;letter-spacing:-.031em;text-wrap:balance;max-width:24ch;margin:0}
+.incident h3 a:hover{text-decoration-thickness:1px;text-underline-offset:6px}
+.incident p{margin-top:15px}
+.incident .more{display:inline-block;margin-top:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){
+  body .mast{display:grid;gap:17px}
+  body .identity{display:flex;flex-wrap:wrap;gap:5px 15px;align-items:baseline}
+  body .mast nav{justify-content:space-between;gap:12px;font-size:14px}
+  body .mast nav a{display:inline-flex;align-items:center;min-height:30px}
+  body .mast{padding-bottom:12px}
+}
+@media(max-width:365px){
+ body .mast nav{font-size:13px;gap:6px}
+ body .identity{gap:4px 10px}
+ body .identity span{font-size:12px}
 }

@@ -98,6 +98,7 @@ with sync_playwright() as pw:
                       ("metropolis/","13,030"),("metropolis/trip.html","12:02:30"),
                       ("hindsight/","114"),("imprint/","41"),("trial/","$800"),
                       ("tallam/","16"),("zaad/","4,096"),("wasel/","0.725"),
+                      ("engineering.html", "Every request returned 200"),
                       ("previews/examples.html","Order 7 cases")]:
         reader.goto(urljoin(base,path if path.endswith(".html") else path+"index.html"))
         assert term in " ".join(reader.inner_text("body").split()), path
@@ -128,6 +129,17 @@ with sync_playwright() as pw:
                 page.goto(urljoin(base, f"?project={key}#screen"))
                 check_playback(page, key, check_player(page, key))
                 assert not errors, (key, errors)
+        expect(page.get_by_role("link", name="Engineering notes", exact=True)).to_be_visible()
+        visit("engineering.html")
+        expect(page.locator("article")).to_have_count(4)
+        for anchor in ("reports", "booking", "publishing", "teaching"):
+            page.locator(f'.index a[href="#{anchor}"]').press("Enter")
+            assert urlsplit(page.url).fragment == anchor
+            case = page.locator(f"article#{anchor}")
+            assert case.locator('.refs a[href^="https://github.com/"]').count() >= 2
+        for summary in page.locator("article summary").all():
+            summary.press("Enter")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         visit("previews")
         check_player(page, "tallam")
         page.locator('[data-clip="trial"]').press("Enter")

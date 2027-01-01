@@ -2,6 +2,14 @@
 
 [Open the portfolio](https://radalzubi.github.io/radalzubi/) or [run a local copy](#run-a-local-copy). Each experiment offers a decision, a way to challenge it and a path to the calculation. These are local simulations. No payment, order, student record or hiring decision leaves the browser. Replay links can contain synthetic evidence in their URL fragments, visible in browser history. Keep real records out of the lab.
 
+## Verify a deployment
+
+Run `python3 -B -m unittest test_release` offline. After Pages finishes deploying, run `python3 -B verify_release.py` from the checkout that should be live. [The release check](https://github.com/radalzubi/radalzubi/actions/workflows/live.yml) also runs on portfolio pushes to main.
+
+The probe compares public HTML, styles, player code, captions and artwork with local bytes. It requests a 1 KiB slice inside each of nine films and checks HTTP 206, the range, media type and content. This catches a stale release and a server that ignores seeking. The separate Chrome job checks playback and interaction at four widths.
+
+On failure, compare the Pages deployment SHA with the intended release. The probe retries while a deploy is in progress. If the published build is broken, revert the offending change in a new commit and verify the replacement against Pages. A passing build alone does not establish what visitors can load.
+
 ## Reproduce the walkthroughs
 
 [Choose a video](https://radalzubi.github.io/radalzubi/previews/) for the screen, captions and source. These films show working interfaces. Eight have narration, and Wasel explains the replay with timed on-screen text. Each has an original score, English captions, a transcript with seek controls and a direct download. The player fetches video only on request.

@@ -63,7 +63,7 @@ gallery = page.read_text()
 Links().feed(gallery)
 keys = re.findall(r'<article id="([a-z]+)" data-poster="\1.jpg">', gallery)
 assert len(keys) == len(set(keys)) == 9
-assert re.findall(r'href="\?project=([a-z]+)" data-clip="\1"', gallery) == keys
+assert re.findall(r'href="\?project=([a-z]+)#\1" data-clip="\1"', gallery) == keys
 for key in keys:
     poster = page.parent / (key + ".jpg")
     assert poster.read_bytes()[:3] == b"\xff\xd8\xff"
@@ -72,3 +72,11 @@ for key in keys:
     assert body[4:8] == b"ftyp" and 0 < body.find(b"moov") < body.find(b"mdat")
     assert len(body) < 1_000_000, video
     assert f'href="{key}.mp4" download' in gallery
+
+page = Path("docs/previews/examples.html")
+examples = page.read_text()
+Links().feed(examples)
+sections = re.findall(r'<section id="([a-z]+)">', examples)
+assert len(set(sections)) == 7
+assert re.findall(r'<a href="#([a-z]+)">', examples) == sections
+assert 'href="examples.html"' in gallery

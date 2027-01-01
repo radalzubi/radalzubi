@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven engineering examples · Rad AlZubi</title>
+<meta name="description" content="Change a purchasing policy, rank two drivers and inspect a historical inflation estimate. Seven worked examples with source data and tests.">
+<link rel="icon" href="../icon.svg?v=8edf49f51be47cd8ff2b"><link rel="stylesheet" href="player.css?v=83f225b29e68eb5220fa"><link rel="stylesheet" href="examples.css?v=d91ff3b4deedf79ebe9b">
+<script defer src="evidence.js?v=9715b7b5b1332e17cfcc"></script><script defer src="examples.js?v=4641e8d6d722c2111e68"></script>
+</head><body>
+<header><a class="name" href="../index.html">Rad AlZubi</a><a href="./">Nine videos ↗</a></header>
+<main class="examples">
+ <div class="lead"><h1>Seven engineering examples</h1>
+ <p>Move a driver farther away, change a buyer’s tolerance for risk or check a forecast against its first published result. Each example links to the code behind it.</p>
+ <nav aria-label="Examples"><a href="#orders">Purchasing</a><a href="#dispatch">Dispatch</a><a href="#forecasts">Inflation</a><a href="#erp">Late shipments</a><a href="#cash">Cash flow</a><a href="#property">Real estate</a><a href="#news">News</a></nav></div>
+ <section id="orders">
+ <div><span class="label">01 &nbsp; / &nbsp; Commitment Lab</span><h2>What is a safer order worth?</h2>
+ <p>A buyer has 12 units in stock and 48 in transit. The supplier sometimes arrives late. Even an on-time shipment may have no receipt when the buyer decides whether to rush more stock.</p>
+ <p>At 96 units of expected demand and 30% late deliveries, try dropping the weight on the worst outcomes to zero. The best order falls from seven cases to four.</p>
+ <small>64 precomputed scenarios · 12 units per case · Synthetic orders</small>
+ <div class="refs"><a href="https://github.com/radalzubi/commitment-lab/blob/8c90dff09d3426f320402cec78d5f2681b1c9ea1/commitment_lab/model.py">Model</a><a href="https://github.com/radalzubi/commitment-lab/blob/8c90dff09d3426f320402cec78d5f2681b1c9ea1/examples/grid.json">Scenarios</a><a href="https://github.com/radalzubi/commitment-lab/blob/8c90dff09d3426f320402cec78d5f2681b1c9ea1/scripts/check_grid.py">Independent check</a></div></div>
+ <div class="panel">
+ <div class="controls" hidden><label>Mean demand<select id="demand"><option>72</option><option selected>96</option><option>120</option><option>144</option></select></label>
+ <label>Chance of delay<select id="late"><option value=".1">10%</option><option selected value=".3">30%</option><option value=".5">50%</option><option value=".7">70%</option></select></label>
+ <label>Weight on worst 10%<select id="risk"><option value="0">0%</option><option value=".25">25%</option><option value=".5" selected>50%</option><option value=".75">75%</option></select></label></div>
+ <div aria-live="polite" aria-atomic="true">
+ <div class="result" id="cases">Order 7 cases</div>
+ <p id="costs">Expected cost $256.66. Average cost in the worst 10% of outcomes $345.30.</p></div>
+ <p class="fine">The buyer minimizes a weighted average of those two costs. The chosen quantity is the first order, before any rush purchase.</p>
+ </div></section>
+ <section id="dispatch"><div><span class="label">02 &nbsp; / &nbsp; Wasel prototype</span><h2>How far can a paid tier move a driver up the queue?</h2>
+ <p>The Silver driver is at pickup. The Platinum driver starts 1 km away, earns 0.18 extra points for membership and loses 0.08 points per kilometre. Both have the same activity score and zero idle time.</p>
+ <p>At 2.25 km they tie. The nearer driver wins. The later mobile app uses a different radius for each tier.</p>
+ <div class="refs"><a href="https://github.com/radalzubi/wasel-prototype/blob/0d898e624a41c7b5b1f937bb109d9bd7ae286b27/backend/src/dispatch_engine/scoring.ts">Original formula</a><a href="https://github.com/radalzubi/wasel-prototype/blob/0d898e624a41c7b5b1f937bb109d9bd7ae286b27/backend/tests/scoring.test.js">Tests</a><a href="../wasel/index.html#ranking">Current MVP</a></div>
+ </div>
+ <div class="panel">
+ <div class="controls" hidden><label for="distance">Platinum distance <span id="km" aria-hidden="true">1.00 km</span><input type="range" id="distance" aria-valuetext="1 kilometre" min="0" max="5.25" step=".25" value="1"></label></div>
+ <div class="row"><b>Silver • at pickup</b><span>0.680</span></div><div class="track"><div style="width:68%"></div></div>
+ <div class="row"><b>Platinum</b><span id="score">0.780</span></div><div class="track"><div id="bar" style="width:78%"></div></div>
+ <p class="result" id="winner" aria-live="polite">Platinum goes first</p>
+ <small>Original 5 km search radius · Activity score 0.8</small>
+ </div></section>
+ <section id="forecasts"><div><span class="label">03 &nbsp; / &nbsp; Personal Quant</span><h2>Which forecast missed by less?</h2>
+ <p>I replayed 27 first estimates of monthly U.S. inflation. The model was closer in 14 months and a three-release median was closer in 13. Mean absolute error was 0.166 versus 0.215 percentage points.</p>
+ <p>Compare July 2026 with December 2025. After a gap in the data, the model fell back to a simpler estimate and the median was exactly right.</p>
+ <small>Retrospective study · Seasonally adjusted CPI-U</small>
+ <div class="refs"><a href="https://github.com/radalzubi/personal-quant/blob/ec40c6f4ae8390b623c6b3064b67fa550401ffb4/quant/public_replay.py">Replay code</a><a href="https://github.com/radalzubi/personal-quant/blob/ec40c6f4ae8390b623c6b3064b67fa550401ffb4/examples/cpi-replay.json">27 estimates</a></div></div>
+ <div class="panel"><div class="controls" hidden><label>Month measured<select id="period"></select></label></div>
+ <div aria-live="polite" aria-atomic="true">
+ <div class="row"><b>First release</b><span id="actual">0.1%</span></div>
+ <div class="row"><b>Model</b><span id="model">0.136%</span></div>
+ <div class="row"><b>Median</b><span id="median">0.5%</span></div>
+ <p class="result" id="closer">Model closer by 0.364 pp</p></div>
+ <a id="release" href="https://github.com/radalzubi/personal-quant/blob/ec40c6f4ae8390b623c6b3064b67fa550401ffb4/evidence/USDL-26-1378.source.json">July 2026 source record ↗</a>
+ <p class="fine">pp = percentage points. The model uses ridge regression with a fallback after gaps.</p>
+ </div></section>
+ <section id="erp"><div><span class="label">04 &nbsp; / &nbsp; Purdue Group 4 ERP</span><h2>One day late, or 80 units late?</h2>
+ <p>The senior manager sees an average delay of one day. The supply manager needs the exact late shipment and the open route alert. Both views query the same database.</p>
+ <p>I led our six-person team and built the initial PHP interface, shared database configuration and CI checks. The team developed the queries and dashboards together.</p>
+ <div class="refs"><a href="https://github.com/radalzubi/332-Group-4/blob/cd816f80679f0333b3a401a2cd0096d1a62dd80c/demo/schema.sql#L107-L126">MySQL records</a><a href="https://github.com/radalzubi/332-Group-4/blob/cd816f80679f0333b3a401a2cd0096d1a62dd80c/demo/check.sh">Dashboard checks</a><a href="https://github.com/radalzubi/332-Group-4#team">Team</a></div></div>
+ <div class="panel"><small>Demo Transit · Synthetic fixture</small>
+ <table><caption>Delivery log</caption><thead><tr><th>Shipment</th><th>Units</th><th>Delay</th></tr></thead><tbody>
+ <tr><th>101</th><td>120</td><td>On time</td></tr><tr><th>102</th><td>80</td><td>2 days</td></tr></tbody></table>
+ <p class="result">40% of units arrived late</p>
+ <p class="fine">The average weights both shipments equally. Unit share counts 80 of 200 units. Alert 401 is open. Its timing alone cannot establish what caused the delay.</p></div></section> <section id="cash"><div><span class="label">05 &nbsp; / &nbsp; Wasel Simulation</span><h2>Monthly profit starts in month 24. Cash runs out in month 27.</h2>
+ <p>In the base case, the company begins month 27 with 15,713 JOD and earns another 3,233 JOD. A 100,000 JOD annual license payment takes the balance to <b>−81,054 JOD</b>.</p>
+ <small>Simplified balance · Modeled costs and demand</small>
+ <div class="refs"><a href="https://github.com/radalzubi/wasel-sim/blob/20f54dba523c0a9bf3e9af6dc533ecf13f6efa92/simulation_code/wasel_sim/outputs/final_summary.md">Four scenarios</a><a href="https://github.com/radalzubi/wasel-sim/blob/20f54dba523c0a9bf3e9af6dc533ecf13f6efa92/simulation_code/wasel_sim/src/simulation/engine.py">Simulation</a></div></div>
+ <a class="shot" href="cash.png"><img src="cash.png?v=6fbb784f65714e5dd6ca" loading="lazy" alt="Simulated cash balance drops below zero after license payments in months 27 and 39">Open the full chart ↗</a></section>
+ <section id="property"><div><span class="label">06 &nbsp; / &nbsp; Gulf Property Alpha</span><h2>A 20% deposit can mean 70% due before handover.</h2>
+ <p>This Dubai listing asks for 20% at booking and another 50% during construction. I separate those amounts so buyers can compare the cash they need on day one and the cash due before getting the keys.</p>
+ <small>Sample listing · Local payment schedule</small>
+ <div class="refs"><a href="https://github.com/radalzubi/gulf-property-alpha/blob/156ca3c3b3bc0aa7ed266f3d07c9f768698ed1d5/tests/finance.test.ts">Rounding tests</a><a href="https://github.com/radalzubi/gulf-property-alpha/blob/156ca3c3b3bc0aa7ed266f3d07c9f768698ed1d5/examples/payment-plan.ts">Run a second schedule</a></div></div>
+ <a class="shot" href="property.jpg"><img src="property.jpg?v=9c41b8b97c15cc9d09d5" alt="A booking deposit followed by construction and handover payments in the local analyzer" loading="lazy">Open the payment timeline ↗</a></section>
+ <section id="news"><div><span class="label">07 &nbsp; / &nbsp; Nasdaq News Dashboard</span><h2>When is a five-session result complete?</h2>
+ <p>In this sample, the dashboard uses 60 trading days to initialize its indicators. The first signal appears at the close of day 61. At day 65, only four sessions have passed. Day 66 gives us the first complete result.</p>
+ <p>I kept the feed status visible and used exchange holidays and early closes for the clock. The sample headlines and scores are illustrative.</p>
+ <div class="refs"><a href="https://github.com/radalzubi/nasdaq-news-dashboard/blob/9c50d9bea27762cc917204d5c9bb5ed628d71082/src/lib/market-clock.ts">Exchange clock</a><a href="https://github.com/radalzubi/nasdaq-news-dashboard/blob/9c50d9bea27762cc917204d5c9bb5ed628d71082/src/lib/analysis-engine/tests/backtest.test.ts">Boundary tests</a></div></div>
+ <a class="shot" href="news.jpg"><img src="news.jpg?v=28dc44043c281b2920bc" alt="Offline Nasdaq dashboard showing the sample data banner and holiday market closure" loading="lazy">Open the sample dashboard ↗</a></section>
+</main><footer><a href="./">Watch the other nine projects</a><a href="https://github.com/radalzubi">GitHub</a><a href="https://www.linkedin.com/in/rad-alzubi/">LinkedIn</a></footer>
+</body></html>

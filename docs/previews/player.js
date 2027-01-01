@@ -1,7 +1,7 @@
 'use strict';
 const list = document.getElementById('walkthroughs');
 const items = Array.from(list.querySelectorAll('article'));
-const links = Array.from(document.querySelectorAll('.playlist a'));
+const links = Array.from(document.querySelectorAll('.playlist a[data-clip]'));
 const key = new URL(location.href).searchParams.get('project');
 const current = items.find(el => el.id === key) || items[0];
 for (const item of items) {

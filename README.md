@@ -54,6 +54,8 @@ I built [controls for instructors](TALLAM.md#what-i-built) to decide which pages
 <details>
 <summary>Earlier work and tools</summary>
 
+[Explore seven worked examples](https://radalzubi.github.io/radalzubi/previews/examples.html) · Change the driver ranking, replay an inflation forecast or change a purchasing policy.
+
 - [Personal Quant](https://github.com/radalzubi/personal-quant) · forecast replay
 - [Wasel prototype](https://github.com/radalzubi/wasel-prototype)
 - [Supply chain ERP](https://github.com/radalzubi/332-Group-4) · I led software development on a six-person Purdue team.

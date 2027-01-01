@@ -18,6 +18,8 @@ Run each command from the linked repository with Node 20+ or Python 3.10+. Put I
 
 For the other walkthroughs, [join ZAAD’s purchasing groups with a shared budget](https://radalzubi.github.io/radalzubi/zaad/index.html#coupling), [race two Wasel dispatch workers](https://github.com/radalzubi/Wasel-MVP#reproduce-the-dispatch-checks), [retry an approved Workspace Signal job](https://github.com/radalzubi/workspace-signal#what-happens-if-the-publish-job-runs-twice) or [find the 320 lb tomato shortfall in Agri-AI](https://github.com/radalzubi/Agri-AI#try-an-eight-week-produce-plan).
 
+[Seven more examples](https://radalzubi.github.io/radalzubi/previews/examples.html) include 64 precomputed purchasing settings, 27 archived forecasts and a recreation of the first Wasel ranking formula. [The data file](docs/previews/evidence.js) identifies the source revisions. Run `node --test docs/previews/examples.test.cjs` to check every order against its cost curve, recompute forecast errors and test driver eligibility at the search boundary.
+
 ## Metropolis · when does the recommendation change?
 
 Start at [Bedford Avenue](docs/metropolis/trip.html). The departure table uses the same time-stamped queue records as the rider clock. The clock shows the state after events at that second. Each departure counts the people ready just before boarding. Timeouts span the interval after the previous departure through this one, starting at noon. A passenger can board exactly at the deadline. The 90-minute case gives 470 timeouts and the 30-minute case gives 552, with 1,141 modeled trips in each.

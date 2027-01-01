@@ -39,20 +39,23 @@ if (window === window.top) {
 
 def bounds(page):
     # Detect browser chrome on the empty display BEFORE navigating to an app.
-    page.set_content('<style>html {background:#ff00fe}</style>')
-    page.wait_for_timeout(500)
+    page.bring_to_front()
+    page.set_content('<!doctype html><body style="margin:0;height:100vh;background:#ff00ff"></body>')
+    page.wait_for_timeout(2000)
     x, y = SCREEN
     rgb = subprocess.check_output([
         'ffmpeg', '-v', 'error', '-f', 'x11grab', '-draw_mouse', '0',
         '-video_size', f'{x}x{y}', '-i', os.environ['DISPLAY'], '-frames:v',
         '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
-    marker = b'\xff\x00\xfe' * 24
-    top = rgb.index(marker) // (3*x)
-    bottom = rgb.rindex(marker) // (3*x) + 1
-    mid = (bottom + top) // 2
-    row = rgb[mid*x*3:(mid+1)*x*3]
-    left = row.index(marker)//3
-    right = row.rindex(marker)//3 + 24
+    def probe(points):
+        return [p for p,offset in enumerate(points)
+                if rgb[offset]>190 and rgb[offset+1]<60 and rgb[offset+2]>190]
+    rows = probe(range(3*(x//2), len(rgb), x*3))
+    cols = probe(range(3*x*(y//2), 3*x*(y//2+1), 3))
+    center = 3*(x*y//2+x//2)
+    print("Display center", rgb[center:center+3].hex(), "rows", len(rows), "cols",len(cols), flush=True)
+    top, bottom = min(rows), max(rows)+1
+    left, right = min(cols), max(cols)+1
     width, height = (right-left)//2*2, (bottom-top)//2*2
     print("Viewport", width, height, left, top, flush=True)
     assert width >= 1440 and abs(width/height - 16/9) < .015
@@ -257,7 +260,7 @@ def prepare(p):
 def run(pw):
     browser = pw.chromium.launch(
         executable_path=shutil.which("google-chrome"), headless=False,
-        args=["--window-position=0,0", "--force-device-scale-factor=1.25", "--disable-dev-shm-usage"])
+        args=["--window-position=0,0", "--disable-gpu", "--force-color-profile=srgb", "--force-device-scale-factor=1.25", "--disable-dev-shm-usage"])
     settings = {}
     if DEMO == "workspace":
         settings['http_credentials'] = {

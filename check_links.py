@@ -80,3 +80,13 @@ sections = re.findall(r'<section id="([a-z]+)">', examples)
 assert len(set(sections)) == 7
 assert re.findall(r'<a href="#([a-z]+)">', examples) == sections
 assert 'href="examples.html"' in gallery
+
+# GitHub and the deployed site must offer the same three direct contact links.
+profile = Path("README.md").read_text()
+home = Path("docs/index.html").read_text()
+contact_pattern = r'(?:mailto|tel):[^"\s)<>]+'
+contacts = set(re.findall(contact_pattern, home))
+assert contacts == set(re.findall(contact_pattern, profile))
+assert len([url for url in contacts if url.startswith('mailto:')]) == 2
+assert len([url for url in contacts if url.startswith('tel:+1')]) == 1
+assert 'href="#contact"' in home and 'id="contact"' in home

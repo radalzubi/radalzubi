@@ -1,12 +1,14 @@
 # Rad AlZubi
 
-**Software engineer · Purdue Industrial Engineering · Open to software and forward deployed engineering roles in NYC**
+**Software engineer · Purdue Industrial Engineering · Open to software and forward deployed engineering roles in New York City**
 
-[LinkedIn](https://www.linkedin.com/in/rad-alzubi/) · [Project videos](https://radalzubi.github.io/radalzubi/previews/) · [Interactive portfolio](https://radalzubi.github.io/radalzubi/) · Python, TypeScript and SQL
+[Portfolio](https://radalzubi.github.io/radalzubi/) · [Nine project videos](https://radalzubi.github.io/radalzubi/previews/) · [Seven worked examples](https://radalzubi.github.io/radalzubi/previews/examples.html) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/)
+
+**Contact** &nbsp; [rad.alzubi2005@gmail.com](mailto:rad.alzubi2005@gmail.com) · [alzubi@purdue.edu](mailto:alzubi@purdue.edu) · [(312) 900-2705](tel:+13129002705)
 
 > “Can you walk me through the last time this went wrong?”
 
-I ask buyers and professors that question before I write code. The answer usually tells me which failure to test first.
+I ask buyers and professors that question before I write code. Their answers give me my first test case. I work in Python, TypeScript and SQL.
 
 <p align="center">
   <a href="https://github.com/radalzubi/harvestmind"><img src="showcase/zaad-network.jpg" width="64%" alt="ZAAD maps a supplier bottleneck through a port, distribution center and branches"></a>
@@ -20,7 +22,8 @@ I ask buyers and professors that question before I write code. The answer usuall
 
 ## What I’ve built
 
-**[ZAAD](https://github.com/radalzubi/harvestmind) · Purchasing software for three distributors**  
+**[ZAAD](https://github.com/radalzubi/harvestmind) · Purchasing software for three distributors** · [Product](https://zaadsupply.com/)
+
 I built the ERP imports, order planner and buyer workspace. Splitting independent parts of the planning problem cut a [50-product benchmark](https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48) from **784 to 158 seconds** with the same orders. [Give the products one shared budget](https://radalzubi.github.io/radalzubi/zaad/index.html#coupling) to see why that advantage disappears.
 
 **[Wasel](https://github.com/radalzubi/Wasel-MVP) · Ride-hailing MVP for Jordan**  

@@ -101,3 +101,12 @@ h1{font-size:21px}h1:before{height:16px;width:7px;margin-right:7px}
 @media(max-width:840px){.feature h2{font-size:clamp(31px,9.45vw,56px)}}
 @media(min-width:841px) and (max-width:975px){.feature h2{font-size:4.25vw}}
 @media (max-width:430px){header nav{justify-content:end}header div{min-width:118px}.intro .watch{margin-right:10px}}
+
+#contact{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:56px 0;border-top:1px solid var(--rule)}
+#contact h2{font-size:clamp(32px,4vw,50px);margin:0}
+#contact p{max-width:38ch;margin:14px 0 0}
+#contact address{font-style:normal;display:grid;grid-template-columns:minmax(0,1fr)}
+#contact address a{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere;padding:11px 0;border-bottom:1px solid var(--rule)}
+#contact address span{color:#45556a;font-size:14px;font-weight:500}
+@media(max-width:840px){#contact{padding:38px 0;grid-template-columns:minmax(0,1fr)}header nav a[href*="linkedin"]{display:none}}
+@media(max-width:420px){#contact address a{align-items:start;flex-direction:column;gap:3px}}

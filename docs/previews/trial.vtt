@@ -1,43 +1,46 @@
 WEBVTT
 
-00:00:00.450 --> 00:00:04.111
-Two eight-hundred-dollar invoices. One
-delivery of
+00:00:00.450 --> 00:00:02.911
+Two eight-hundred-dollar invoices.
 
-00:00:04.111 --> 00:00:07.700
-thirty-two cartons. Which bill can you
-safely pay?
+00:00:02.911 --> 00:00:07.700
+One delivery of thirty-two cartons.
+Which bill can you safely pay?
 
-00:00:08.000 --> 00:00:11.022
+00:00:08.000 --> 00:00:11.006
 Let invoice B claim the delivery first.
 
-00:00:11.022 --> 00:00:14.800
-Then stop the worker before it can
-report success.
+00:00:11.006 --> 00:00:14.800
+Then stop the worker
+before it can report success.
 
-00:00:15.100 --> 00:00:19.300
-Retry the same request. The reservation
-is still there.
+00:00:15.100 --> 00:00:19.294
+Retry the same request.
+The reservation is still there.
 
-00:00:19.300 --> 00:00:21.700
+00:00:19.294 --> 00:00:21.700
 The second attempt adds nothing.
 
-00:00:22.000 --> 00:00:28.700
+00:00:22.000 --> 00:00:25.391
 Now another thirty-two cartons arrive.
+
+00:00:25.391 --> 00:00:28.700
 Both invoices have stock behind them.
 
-00:00:29.000 --> 00:00:32.414
-The harder question is whether the same
-policy works
+00:00:29.000 --> 00:00:32.226
+The harder question is whether
+the same policy works
 
-00:00:32.414 --> 00:00:35.700
-for a different customer. Compare North
-with South.
+00:00:32.226 --> 00:00:33.963
+for a different customer.
 
-00:00:36.000 --> 00:00:38.807
-When the new rule disagrees with past
-decisions,
+00:00:33.963 --> 00:00:35.700
+Compare North with South.
 
-00:00:38.807 --> 00:00:41.500
-trace the first mismatch before
-switching back.
+00:00:36.000 --> 00:00:38.777
+When the new rule disagrees
+with past decisions,
+
+00:00:38.777 --> 00:00:41.500
+trace the first mismatch
+before switching back.

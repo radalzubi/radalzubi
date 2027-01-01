@@ -20,7 +20,7 @@ case "$DEMO" in
   agri)
     python -m src.main --data-dir examples/demo --output-dir output --as-of 2026-05-25
     python -m streamlit run dashboard.py --server.address=127.0.0.1 --server.port=8501 \
-      --server.headless=true --browser.gatherUsageStats=false --client.toolbarMode=minimal >"$d/dashboard.log" 2>&1 &
+      --server.headless=true --theme.base=dark --browser.gatherUsageStats=false --client.toolbarMode=minimal >"$d/dashboard.log" 2>&1 &
     wait_http http://127.0.0.1:8501/_stcore/health ;;
   workspace)
     export DATABASE_URL="sqlite:///$d/sample.db" MEDIA_ROOT="$d/media"
@@ -32,6 +32,20 @@ case "$DEMO" in
     export API_INTERNAL_URL=http://127.0.0.1:8499
     export NEXT_PUBLIC_API_URL="$API_INTERNAL_URL" PUBLIC_API_URL="$API_INTERNAL_URL"
     python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8499 >"$d/dashboard.log" 2>&1 &
+    wait_http http://127.0.0.1:8499/docs
+    python - <<'WARM'
+import json, os, urllib.request
+for view in ("settings", "overview", "deals", "system-health", "opportunities"):
+    request = urllib.request.Request(os.environ["API_INTERNAL_URL"]+"/api/v1/"+view,
+                                     headers={"Authorization":"Bearer "+os.environ["ADMIN_API_KEY"]})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        values = json.load(response)
+        print(view, "loaded", len(values))
+        if view == 'overview':
+            print("Sample profit", values["days_30"]["gross_profit"])
+        if view in ('deals', 'opportunities'):
+            assert len(values) > 0
+WARM
     npm run build:web
     node_modules/.bin/next start apps/web --hostname 127.0.0.1 --port 3499 >"$d/web.log" 2>&1 &
     wait_http http://127.0.0.1:3499/ ;;
@@ -50,4 +64,7 @@ case "$DEMO" in
   *) exit 2 ;;
 esac
 cd "$root"
-xvfb-run --auto-servernum --server-args="-screen 0 2400x1450x24 -nolisten tcp" python qa/dashboard/capture.py
+if ! xvfb-run --auto-servernum --server-args="-screen 0 2400x1450x24 -nolisten tcp" python qa/dashboard/capture.py; then
+  grep -Eoh '(API /[a-z-]+ returned [0-9]+|[A-Za-z.]+(Error|Exception)|ECONNREFUSED|demo_bootstrap_failed)' "$d/"*.log | sort -u |head -10 || true
+  exit 1
+fi

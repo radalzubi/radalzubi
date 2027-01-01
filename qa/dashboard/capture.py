@@ -1,4 +1,5 @@
 """Timed smoke tests of synthetic examples on a dedicated CI display."""
+import base64
 import math
 import os
 import re
@@ -234,7 +235,9 @@ def zaad(w):
 
 def prepare(p):
     if DEMO == "workspace":
-        p.goto(BASE+'/overview')
+        response = p.goto(BASE+'/overview')
+        print("Overview status", response.status, flush=True)
+        assert response.ok
         p.locator('.funnel-profit').wait_for()
         expect(p.locator('.sidebar-foot')).to_contain_text("Demo mode")
     elif DEMO == "agri":
@@ -263,13 +266,13 @@ def run(pw):
         args=["--window-position=0,0", "--disable-gpu", "--force-color-profile=srgb", "--force-device-scale-factor=1.25", "--disable-dev-shm-usage"])
     settings = {}
     if DEMO == "workspace":
-        settings['http_credentials'] = {
-            "username": os.environ["DASHBOARD_USER"],
-            "password": os.environ["DASHBOARD_PASSWORD"], "origin": BASE}
+        login = os.environ["DASHBOARD_USER"] + ":" + os.environ["DASHBOARD_PASSWORD"]
+        settings['extra_http_headers'] = {"Authorization":"Basic "+base64.b64encode(login.encode()).decode()}
     context = browser.new_context(viewport={"width":W,"height":H}, device_scale_factor=1.25,
                                   locale="en-US", timezone_id="UTC", **settings)
     context.route("**/*", lambda route: route.continue_() if
-                  urlsplit(route.request.url).hostname=="127.0.0.1" else route.abort())
+                  urlsplit(route.request.url).hostname=="127.0.0.1" and
+                  (DEMO != "workspace" or route.request.url.startswith(BASE+"/")) else route.abort())
     context.add_init_script(POINTER)
     p = context.new_page()
     p.set_default_timeout(11500)

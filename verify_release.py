@@ -45,7 +45,8 @@ def fetch(path, *, start=None, opener=urlopen, attempt=0):
 
 def targets():
     for path in ("", "engineering.html", "previews/index.html", "lab.html",
-                 "folio.css", "notes.css", "previews/player.js", "previews/examples.html"):
+                 "folio.css", "notes.css", "previews/player.js", "previews/examples.html",
+                 "cut/index.html", "cut/cut.css", "cut/cut.mjs", "cut/captions.mjs", "cut/wave.mjs"):
         yield path, None
     for folder in ("wasel", "tallam", "zaad", "metropolis", "hindsight", "imprint", "trial"):
         yield folder + "/index.html", None

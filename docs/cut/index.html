@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Edit subtitles against the audio waveform. Open a local video and plain-text VTT or SRT file in your browser, then download the edited captions.">
+<title>Caption desk · Rad AlZubi</title>
+<link rel="icon" href="../icon.svg?v=0be351cb6994bf9c1ed1">
+<link rel="stylesheet" href="cut.css?v=be8b9bbd4135ce0ed56a">
+<script type="module" src="cut.mjs?v=3e3fa0da1f2b2f6b2fdd"></script>
+</head>
+<body>
+<header><div class="brand"><a href="../index.html">Rad AlZubi</a><span>/</span><h1>Caption desk</h1></div>
+<div class="bar">
+<button id="open">Open files</button><input id="files" type="file" accept="video/*,.vtt,.srt" multiple hidden>
+<select id="format" aria-label="Download format"><option value="vtt">VTT</option><option value="srt">SRT</option></select>
+<button id="export" class="primary" disabled>Export captions ↓</button></div></header>
+<main>
+<div class="strip"><div class="bar"><label for="sample">Video</label><select id="sample" disabled></select></div>
+<p>Local files stay on this device. <button id="help">How to edit</button></p></div>
+<noscript>This editor needs JavaScript. <a href="../previews/tallam.vtt">Read the original captions.</a></noscript>
+<div id="error" role="alert" hidden></div>
+<div class="desk">
+<section class="viewer" aria-label="Video">
+<div class="frame"><video playsinline preload="metadata" id="media" aria-label="Video preview with edited captions"></video>
+<div id="subtitle" dir="auto"></div>
+<button id="start" aria-label="Play video"><svg width="23" height="25" viewBox="0 0 26 28" aria-hidden="true"><path d="M3 1v26l22-13Z" fill="currentColor"/></svg></button>
+</div>
+<div class="transport"><button id="play" disabled>Play</button><output id="current" aria-live="off">0:00.000</output><input type="range" min="0" max="1" value="0" step="1" id="scrub" aria-label="Video position" disabled><span id="length">0:00</span><button id="loop" aria-pressed="false" disabled>Loop cue</button></div>
+</section>
+<section class="editor" aria-labelledby="cueTitle">
+<div class="tools"><h2 id="cueTitle">Captions <span id="count"></span></h2><div class="bar"><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button></div></div>
+<div id="list" aria-label="Caption list" role="group"></div>
+<fieldset id="fields" disabled>
+<div class="times"><label>Start <input id="in" type="number" min="0" step="0.001" aria-label="Start seconds"></label><label>End <input id="out" type="number" min="0" step="0.001" aria-label="End seconds"></label><span id="seconds">sec</span></div>
+<textarea rows="2" id="words" aria-label="Caption text" dir="auto"></textarea>
+<div class="edits"><button id="split" title="Split at the playhead and text cursor">Split</button><button id="join">Join next</button><button id="add">Add at playhead</button><button id="remove">Delete</button></div>
+</fieldset>
+</section>
+</div>
+<section class="audio" aria-label="Timing">
+<div class="tools"><h2 id="waveTitle">Timeline</h2><span id="duration"></span><div class="bar"><span>Shift all</span><button id="earlier" disabled>−0.1 s</button><button id="later" disabled>+0.1 s</button></div></div>
+<canvas id="wave" aria-label="Drag a cue edge to trim. Start and end fields also control timing."></canvas>
+</section>
+<footer><p id="status" role="status">Loading the example…</p><a href="https://github.com/radalzubi/radalzubi/tree/main/docs/cut">Source &amp; tests ↗</a></footer>
+</main>
+<dialog id="instructions"><form method="dialog"><button>Close</button></form><h2>Editing captions</h2>
+<p>Play the sample or open a local video. Select the video and its subtitle file together, or open subtitles separately for the current video. Opening a new project replaces this session. Export first to keep your work.</p>
+<p>Choose a line to seek to its start. Drag an edge on the waveform or edit the start and end in seconds. Loop the line to hear the timing. In a gap, use Add at playhead.</p>
+<p>To split, pause inside a line and place the cursor between words. Join next combines two captions. Captions must be at least 0.1 seconds long and cannot overlap.</p>
+<p>Use Space to play or pause outside a control. Use Ctrl or ⌘ with Z to undo, Shift with Z to redo, or S to export. The editor exports plain text and timing in VTT or SRT. Formatting, positions, cue IDs and metadata are not preserved.</p>
+<p>Everything runs in this tab. Local media never leaves your device. The nine sample films load from this portfolio.</p></dialog>
+</body></html>

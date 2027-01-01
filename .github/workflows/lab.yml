@@ -11,6 +11,7 @@ jobs:
           persist-credentials: false
       - run: python3 check_links.py
       - run: python3 -B -m unittest test_release
+      - run: node --test docs/cut/*.test.mjs
       - run: node docs/metropolis/test.cjs
       - run: node docs/metropolis/geometry.test.cjs
       - run: node docs/metropolis/decision.test.cjs
@@ -57,6 +58,7 @@ jobs:
           python3 serve.py 8235 &
           trap 'kill "$!"' EXIT
           curl --retry 5 --retry-connrefused --fail -sS -o /dev/null http://127.0.0.1:8235/
+          "$RUNNER_TEMP/browser/bin/python" verify_captions.py
           "$RUNNER_TEMP/browser/bin/python" verify_lab.py
           "$RUNNER_TEMP/browser/bin/python" docs/tallam/check_student.py
           "$RUNNER_TEMP/browser/bin/python" docs/zaad/check_exhibits.py

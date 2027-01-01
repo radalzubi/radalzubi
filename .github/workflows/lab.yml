@@ -20,6 +20,24 @@ jobs:
       - run: node docs/zaad/planner.test.js
       - run: node --test docs/previews/examples.test.cjs
       - run: node --test docs/atlas/dispatch.test.cjs
+  dispatch:
+    name: Reproduce dispatch in PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: radalzubi/Wasel-MVP
+          ref: 9b7bef52d95d3bd0faebb24cf6b8280aecb9b43b
+          path: Wasel-MVP
+          persist-credentials: false
+          sparse-checkout: |
+            backend/tests
+            backend/supabase/migrations
+      - run: python3 record_dispatch.py Wasel-MVP --write
   interaction:
     runs-on: ubuntu-latest
     timeout-minutes: 12

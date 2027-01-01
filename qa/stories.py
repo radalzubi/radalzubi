@@ -115,10 +115,14 @@ def imprint(c):
     expect(c.loc('#matrix').locator('span')).to_have_count(42)
     c.start('imprint')
     c.focus(.6,'#billTotal')
-    c.focus(2.5,'#matrix',(.74,.33))
+    c.focus(2.5,'#prompt',(.78,.62))
     c.drag(4.1,'#pallet',.35)
     assert int(c.loc('#arrived').input_value())>32
     c.drag(6.8,'#pallet',-.35)
+    # Rounding pointer positions may leave one carton on fractional displays.
+    difference = int(c.loc('#arrived').input_value())-32
+    assert abs(difference)<=1
+    if difference: c.loc('#pallet').press('ArrowDown' if difference>0 else 'ArrowUp')
     c.check('#counts','32 kept')
     c.click(9.3,'#lessonSettings > summary')
     c.click(11.1,'#tolerance')

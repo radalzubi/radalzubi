@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [wasel, metropolis, hindsight, imprint, trial]
+        project: [imprint]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

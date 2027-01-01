@@ -11,18 +11,24 @@
 <article>
 <p class="eyeline">Wasel · Ride hailing in Jordan</p>
 <h1>Two workers, one ride request</h1>
-<p class="lead">A rider has booked. A driver has 15 seconds to answer. If the server restarts halfway through, an <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L258-L270">in-memory timer disappears</a>. The rider could wait indefinitely.</p>
+<p class="lead">A driver gets 15 seconds to accept a ride. When two workers try to replace an expired offer, only one should be able to issue the next one.</p>
 <p>I started with a <a href="https://github.com/radalzubi/wasel-prototype/blob/a88ea6cb08d0b9f978ff3ba144c87e166632b56d/README.md#L5-L9">React and Capacitor prototype</a>. I built separate Arabic and English rider and driver experiences in two Expo React Native apps, with TypeScript dispatch and Supabase updates. The <a href="https://github.com/radalzubi/Wasel-MVP">mobile MVP</a> records the deadline in the database so another process can resume the search.</p>
 <p class="note">Public implementation for Jordan. The drivers and times below are illustrative. No operating fleet or pickup performance is assumed.</p>
+<section class="trace" id="transaction">
+<b>How the current backend handles the race</b>
+<p>Both workers can rank drivers at once. Each has to <a href="https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/supabase/migrations/016_dispatch.sql#L17-L59">lock the same trip row</a> before committing an offer. The first saves the assignment and the offer together. The other sees a pending offer and stops. The next attempt after five expired offers cancels the trip.</p>
+<p><a href="https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/tests/dispatch.sh">Two-worker test</a> · <a href="https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/tests/dispatch.sql">Database assertions</a> · <a href="https://github.com/radalzubi/Wasel-MVP/actions/runs/53168725946">PostgreSQL CI</a> · <a href="../previews/?project=wasel">Watch the apps</a></p>
+<p>Migration 016 is required before deploying this version. The examples below reconstruct the earlier algorithm at revision <code>f46dff1</code> to show why it needed a transaction.</p>
+</section>
 <nav class="contents"><a href="#race">Two workers</a><a href="#fifth">Fifth expiry</a><a href="#ranking">Driver ranking</a><a href="#restart">Restart</a></nav>
 <section class="essay" id="race">
 <p class="eyeline">01 / TypeScript · Hypothetical interleaving</p>
-<h2>Both workers can win</h2>
+<h2>Before the fix, both workers could win</h2>
 <p>One worker expires an offer. Before it can send the next one, another process scans for stranded trips. Assume valid coordinates, a 40-second-old trip still dispatching, one expired offer, no pending offer and the same eligible winner for both workers.</p>
 <ol class="steps">
 <li><b>A and B read.</b> A continues after expiry. B sees zero pending offers. Both read the <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L61-L66">same driver history</a> before either inserts. Both <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L102-L105">exclude the previous driver</a>.</li>
 <li><b>A updates, then B updates.</b> The first write leaves the trip dispatching. The second write still matches that status. Both receive a trip ID.</li>
-<li><b>A inserts, then B inserts.</b> With both requests successful, the trip has two pending offers, even for the same driver. This is a possible execution of the public MVP, not an observed incident.</li></ol>
+<li><b>A inserts, then B inserts.</b> With both requests successful, the trip has two pending offers, even for the same driver. This is a possible execution of the earlier MVP, not an observed incident.</li></ol>
 <figure class="listing"><figcaption>engine.ts <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L146-L152">Source · 146–152</a></figcaption><pre data-start="146" data-hot="147 151"><code>const { data: updatedTrips, error: tripUpdateErr } = await supabase.from(&#x27;trips&#x27;).update({
   status:    &#x27;dispatching&#x27;,
   driver_id: winner.driverId,
@@ -48,8 +54,8 @@ if (offerInsertErr) {
   return null;
 }</code></pre></figure>
 <h3>Why a unique index alone falls short</h3>
-<p>Imagine a new constraint allowing only one pending offer per trip. B’s insert would fail. The existing error handler resets the trip by ID alone. A’s offer could remain pending while its trip goes back to requested with no driver.</p>
-<div class="trace"><b>Proposed change · not shipped</b><p>Lock the trip row in one database transaction. Recheck status, outstanding offers and the round limit under the lock. Insert the offer and assign its driver together. Keep the unique pending-offer index as a backstop. A failed transaction rolls back only its own writes.</p></div>
+<p>Imagine a new constraint allowing only one pending offer per trip. B’s insert would fail. The original error handler reset the trip by ID alone. A’s offer could remain pending while its trip goes back to requested with no driver.</p>
+<div class="trace"><b>The fix in migration 016</b><p>Lock the trip row in one database transaction. Recheck status, outstanding offers and the round limit under the lock. Insert the offer and assign its driver together. Keep the unique pending-offer index as a backstop. A failed transaction rolls back only its own writes.</p></div>
 </section>
 <h2>From quote to pickup</h2>
 <ol>
@@ -71,7 +77,7 @@ if (offerInsertErr) {
 </tbody><tfoot><tr><th>Total score</th><td>0.685</td><td>0.725</td></tr></tfoot></table>
 <p>Silver retains 80% of the proximity points and Gold retains 70%. Gold’s subscription advantage of 0.075 outweighs a proximity loss of 0.035. The offer goes to a driver 1.6 km farther away. That can cost the rider time. The formula doesn’t estimate travel time through traffic.</p>
 <p class="note">Idle time reaches full weight at 30 minutes. Ratings of 1 to 5 map to 0 to 1. <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/scoring.ts#L22-L52">Scoring function</a> · <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L61-L140">Eligibility and ranking</a></p>
-<h2 id="restart">An unanswered offer</h2>
+<h2 id="restart">An unanswered offer in the original worker</h2>
 <dl>
 <div><dt>+0 s</dt><dd>The server <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L164-L177">writes a pending offer</a> for Gold with an expiry 15 seconds away.</dd></div>
 <div><dt>+8 s</dt><dd>The process stops. The offer and its deadline persist.</dd></div>
@@ -94,7 +100,7 @@ if (!updatedRows?.length) continue;</code></pre>
 <p class="note">Expiry and redispatch are separate writes. A crash between them can still delay a request. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L325-L370">recovery scan</a> looks for dispatching trips with no pending offer. The five-offer check is specific to expiry, not a global guarantee across every decline or race.</p>
 <section class="essay" id="fifth">
 <p class="eyeline">02 / Failure boundary</p>
-<h2>Five expiries, then a sixth offer?</h2>
+<h2>How the old worker could send a sixth offer</h2>
 <p>The normal path checks that the trip is still dispatching and counts <em>all</em> its offers, including declines. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L376-L430">expiry and cancellation writes</a> are separate.</p>
 <figure class="listing"><figcaption>engine.ts <a href="https://github.com/radalzubi/Wasel-MVP/blob/f46dff19a3e70957ac2f4c295f235e0d2c174d9c/backend/src/dispatch/engine.ts#L396-L405">Source · 396–405</a></figcaption><pre data-start="396" data-hot="401 404"><code>const { count: offerCount } = await supabase
   .from(&#x27;trip_offers&#x27;)

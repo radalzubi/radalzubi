@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project walkthroughs · Rad AlZubi</title>
+<meta name="description" content="Nine short, captioned software walkthroughs by Rad AlZubi. Watch a purchasing model, ride dispatch and invoice recovery, then inspect the source.">
+<link rel="icon" href="../icon.svg?v=8edf49f51be47cd8ff2b"><link rel="stylesheet" href="player.css?v=83f225b29e68eb5220fa"><script defer src="player.js?v=60199be6f5365a3ab69a"></script>
+</head><body>
+<header><a class="name" href="../index.html">Rad AlZubi</a><a href="#projects">All videos ↓</a></header>
+<main><div id="walkthroughs">
+<article id="zaad" data-poster="zaad.jpg">
+<div class="heading"><span class="label">ZAAD &nbsp; / &nbsp; 18 SEC</span><small>SYNTHETIC DISTRIBUTOR</small></div>
+<h1>When one budget connects three orders</h1>
+<video controls playsinline preload="none" aria-label="ZAAD walkthrough, silent with on-screen text" aria-describedby="text-zaad"></video>
+<noscript><img width="320" style="max-width:100%" src="zaad.jpg?v=6427e2034eccc213e729" alt="ZAAD preview"><p><a href="zaad.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../zaad/index.html#coupling">Try the demo ↗</a><a href="https://github.com/radalzubi/harvestmind">Source code</a><a href="zaad.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-zaad">
+<li data-start="0"><time>0:00</time><div><b>Supply network · Trace a delay</b><p>A supplier serves two branches through a port. Which orders can the buyer plan separately?</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>Independent orders · 48 checks</b><p>Three groups, each with four choices per variable. Each group needs 16 checks.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>One cash limit · 4,096 checks</b><p>Give all three products the same $825 budget. Now each purchase competes for cash. Only ten plans fit.</p></div></li>
+</ol></article>
+<article id="wasel" data-poster="wasel.jpg">
+<div class="heading"><span class="label">WASEL &nbsp; / &nbsp; 18 SEC</span><small>SEPARATE TEST RIDES</small></div>
+<h1>Who gets the first ride offer?</h1>
+<video controls playsinline preload="none" aria-label="Wasel walkthrough, silent with on-screen text" aria-describedby="text-wasel"></video>
+<noscript><img width="320" style="max-width:100%" src="wasel.jpg?v=218ea0d6f4e3ff662ac7" alt="Wasel preview"><p><a href="wasel.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../wasel/index.html#ranking">Read the algorithm ↗</a><a href="https://github.com/radalzubi/Wasel-MVP">Source code</a><a href="wasel.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-wasel">
+<li data-start="0"><time>0:00</time><div><b>Rider app · Find a driver</b><p>The server filters for drivers on duty, checks their search radius and ranks eligible drivers.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>Driver app · 15 seconds</b><p>The winner sees a timed offer. Subscription tier can outweigh distance, so the nearest driver can lose.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>Pickup tracking · One trip</b><p>The rider follows the assigned driver. A database constraint protects each trip against two pending offers.</p></div></li>
+</ol></article>
+<article id="tallam" data-poster="tallam.jpg">
+<div class="heading"><span class="label">TALLAM &nbsp; / &nbsp; 18 SEC</span><small>SYNTHETIC CLASSROOM</small></div>
+<h1>When a tutor can reveal the answer</h1>
+<video controls playsinline preload="none" aria-label="Tallam walkthrough, silent with on-screen text" aria-describedby="text-tallam"></video>
+<noscript><img width="320" style="max-width:100%" src="tallam.jpg?v=ac45b4d84106fb662e26" alt="Tallam preview"><p><a href="tallam.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../tallam/index.html#student">Try the demo ↗</a><a href="https://github.com/radalzubi/tutor-evals">Source code</a><a href="tallam.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-tallam">
+<li data-start="0"><time>0:00</time><div><b>First answer · 42 cartons</b><p>The student wants the answer. Practice requires two different wrong answers, so the tutor gives a hint.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>Same answer · 42 again</b><p>The duplicate counts once. The student still sees a hint and the approved excerpt from page 4.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>Different answer · 48 cartons</b><p>The second distinct attempt unlocks the worked solution. The tutor can now cite page 5.</p></div></li>
+</ol></article>
+<article id="trial" data-poster="trial.jpg">
+<div class="heading"><span class="label">TRIAL &nbsp; / &nbsp; 30 SEC</span><small>FICTIONAL INVOICES</small></div>
+<h1>Two invoices, one delivery</h1>
+<video controls playsinline preload="none" aria-label="Trial walkthrough, silent with on-screen text" aria-describedby="text-trial"></video>
+<noscript><img width="320" style="max-width:100%" src="trial.jpg?v=47c6229dd9da3a1c79fe" alt="Trial preview"><p><a href="trial.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../trial/index.html#reserveLedger">Try the demo ↗</a><a href="https://github.com/radalzubi/trial">Source code</a><a href="trial.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-trial">
+<li data-start="0"><time>0:00</time><div><b>One delivery · $800 at stake</b><p>Two invoices each claim all 32 cartons. Each would pass a check on its own.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>Worker failure · A crashes</b><p>A saves its claim and stops before replying. The second invoice has to wait.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>Replay · $0 added</b><p>Retrying A returns its original reservation. The receipt balance stays at zero available.</p></div></li>
+<li data-start="18"><time>0:18</time><div><b>Second delivery · 32 more</b><p>The warehouse receives a new pallet. B can now ask for the new stock.</p></div></li>
+<li data-start="24"><time>0:24</time><div><b>Reconciliation · $1,600 held</b><p>Both claims are now covered by 64 cartons. No payment was sent.</p></div></li>
+</ol></article>
+<article id="metropolis" data-poster="metropolis.jpg">
+<div class="heading"><span class="label">METROPOLIS &nbsp; / &nbsp; 18 SEC</span><small>SIMULATED RIDERS</small></div>
+<h1>An earlier train at a cost</h1>
+<video controls playsinline preload="none" aria-label="Metropolis walkthrough, silent with on-screen text" aria-describedby="text-metropolis"></video>
+<noscript><img width="320" style="max-width:100%" src="metropolis.jpg?v=b0965215aaf562349d56" alt="Metropolis preview"><p><a href="metropolis.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../metropolis/trip.html">Try the demo ↗</a><a href="https://github.com/radalzubi/metropolis">Source code</a><a href="metropolis.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-metropolis">
+<li data-start="0"><time>0:00</time><div><b>90-minute limit · 100th in line</b><p>At the first departure 121 riders compete for 14 seats. Rider 854 reaches work at 12:47.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>30-minute limit · 18th in line</b><p>People ahead leave sooner. The same rider gets to work at 12:17:30 with no extra service.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>Network impact · 82 more exits</b><p>Total timeouts rise from 470 to 552. An earlier arrival for one person hides a loss for the rest of the queue.</p></div></li>
+</ol></article>
+<article id="hindsight" data-poster="hindsight.jpg">
+<div class="heading"><span class="label">HINDSIGHT &nbsp; / &nbsp; 18 SEC</span><small>BLS DATA   /   EXERCISE</small></div>
+<h1>A hiring decision changes twice</h1>
+<video controls playsinline preload="none" aria-label="Hindsight walkthrough, silent with on-screen text" aria-describedby="text-hindsight"></video>
+<noscript><img width="320" style="max-width:100%" src="hindsight.jpg?v=33e4a665f21f3dd1e7cd" alt="Hindsight preview"><p><a href="hindsight.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../hindsight/index.html?replay=1">Try the demo ↗</a><a href="https://github.com/radalzubi/hindsight">Source code</a><a href="hindsight.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-hindsight">
+<li data-start="0"><time>0:00</time><div><b>August 2, 2024 · +114,000</b><p>The July estimate clears a hiring threshold of 100,000 jobs. Lock a decision to expand.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>September 6 · +89,000</b><p>The same month falls below the threshold. Hold for now. The original vote stays on record.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>October 4 · +144,000</b><p>The rule favors expansion again. The replay preserves what was knowable on each date.</p></div></li>
+</ol></article>
+<article id="imprint" data-poster="imprint.jpg">
+<div class="heading"><span class="label">IMPRINT &nbsp; / &nbsp; 18 SEC</span><small>FICTIONAL SHIPMENTS</small></div>
+<h1>One missing carton rules out 41 policies</h1>
+<video controls playsinline preload="none" aria-label="Imprint walkthrough, silent with on-screen text" aria-describedby="text-imprint"></video>
+<noscript><img width="320" style="max-width:100%" src="imprint.jpg?v=1c6d45bebe738075d20a" alt="Imprint preview"><p><a href="imprint.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="../imprint/index.html#experiment">Try the demo ↗</a><a href="https://github.com/radalzubi/imprint">Source code</a><a href="imprint.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-imprint">
+<li data-start="0"><time>0:00</time><div><b>First decision · Pay $800</b><p>The supplier delivered 32 cartons and billed for 32. All 42 candidate rules approve that invoice.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>One carton short · 95 of 96</b><p>Now the supplier bills for 96. Only one candidate would hold this bill. The disputed carton costs $25.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>Second decision · 1 rule left</b><p>Choose Hold. The only rule left checks both the order and net delivery with zero allowance.</p></div></li>
+</ol></article>
+<article id="workspace" data-poster="workspace.jpg">
+<div class="heading"><span class="label">WORKSPACE SIGNAL &nbsp; / &nbsp; 18 SEC</span><small>SEEDED DASHBOARD</small></div>
+<h1>From clicks to gross profit</h1>
+<video controls playsinline preload="none" aria-label="Workspace Signal walkthrough, silent with on-screen text" aria-describedby="text-workspace"></video>
+<noscript><img width="320" style="max-width:100%" src="workspace.jpg?v=995021c189739f5e8143" alt="Workspace Signal preview"><p><a href="workspace.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="https://github.com/radalzubi/workspace-signal#run-the-dashboard-locally">Set up the demo ↗</a><a href="https://github.com/radalzubi/workspace-signal">Source code</a><a href="workspace.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-workspace">
+<li data-start="0"><time>0:00</time><div><b>Local demo · 3,610 views</b><p>This seeded dashboard follows product impressions through clicks, purchases and costs.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>Traffic · 97 clicks</b><p>The demo records three purchases. The funnel lets an editor distinguish attention from sales.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>After costs · $9.96 gross</b><p>The demo attributes $11.94 in revenue to three purchases and subtracts $1.98 in tracked costs.</p></div></li>
+</ol></article>
+<article id="agri" data-poster="agri.jpg">
+<div class="heading"><span class="label">AGRI-AI &nbsp; / &nbsp; 18 SEC</span><small>SYNTHETIC ORDERS</small></div>
+<h1>What seasonal coverage hides</h1>
+<video controls playsinline preload="none" aria-label="Agri-AI walkthrough, silent with on-screen text" aria-describedby="text-agri"></video>
+<noscript><img width="320" style="max-width:100%" src="agri.jpg?v=30532158a1ef8e4f6b7d" alt="Agri-AI preview"><p><a href="agri.mp4">Watch the video</a></p></noscript>
+<div class="links"><a href="https://github.com/radalzubi/Agri-AI">Set up the demo ↗</a><a href="https://github.com/radalzubi/Agri-AI">Source code</a><a href="agri.mp4" download>MP4 ↓</a></div>
+<h2>Walkthrough</h2><ol class="notes" id="text-agri">
+<li data-start="0"><time>0:00</time><div><b>Across the season · 97.5% covered</b><p>This sample covers five crops over eight weeks. The total hides individual weeks that fall short.</p></div></li>
+<li data-start="6"><time>0:06</time><div><b>Check each week · 10 of 40</b><p>Ten crop-weeks fall below the coverage threshold. The dashboard flags 1,730 pounds of demand at risk.</p></div></li>
+<li data-start="12"><time>0:12</time><div><b>Week 24 · 320 lb short</b><p>For tomatoes, supply covers 480 of 800 pounds ordered. A planner can call the grower before committing the rest.</p></div></li>
+</ol></article>
+</div><nav id="projects" class="playlist" aria-label="Project videos"><div class="listhead"><h2>Project videos</h2><small>09</small></div>
+<a href="?project=zaad" data-clip="zaad"><small>01</small><div><b>ZAAD</b><span>Purchase planning</span></div><span class="duration">0:18</span></a>
+<a href="?project=wasel" data-clip="wasel"><small>02</small><div><b>Wasel</b><span>Ride dispatch</span></div><span class="duration">0:18</span></a>
+<a href="?project=tallam" data-clip="tallam"><small>03</small><div><b>Tallam</b><span>Instructor controls</span></div><span class="duration">0:18</span></a>
+<a href="?project=trial" data-clip="trial"><small>04</small><div><b>Trial</b><span>Invoice recovery</span></div><span class="duration">0:30</span></a>
+<a href="?project=metropolis" data-clip="metropolis"><small>05</small><div><b>Metropolis</b><span>Bedford Avenue</span></div><span class="duration">0:18</span></a>
+<a href="?project=hindsight" data-clip="hindsight"><small>06</small><div><b>Hindsight</b><span>Payroll revisions</span></div><span class="duration">0:18</span></a>
+<a href="?project=imprint" data-clip="imprint"><small>07</small><div><b>Imprint</b><span>Rule inference</span></div><span class="duration">0:18</span></a>
+<a href="?project=workspace" data-clip="workspace"><small>08</small><div><b>Workspace Signal</b><span>DealForge</span></div><span class="duration">0:18</span></a>
+<a href="?project=agri" data-clip="agri"><small>09</small><div><b>Agri-AI</b><span>Weekly supply</span></div><span class="duration">0:18</span></a>
+</nav></main>
+<footer><span>Edited screen captures with on-screen explanations. All videos are silent.</span><a href="https://www.linkedin.com/in/rad-alzubi/">Contact Rad on LinkedIn</a></footer>
+</body></html>

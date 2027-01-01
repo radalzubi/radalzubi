@@ -2,11 +2,11 @@
 
 **Software engineer · Purdue Industrial Engineering · Open to software and forward deployed engineering roles in NYC**
 
-[LinkedIn](https://www.linkedin.com/in/rad-alzubi/) · [Interactive portfolio](https://radalzubi.github.io/radalzubi/) · Python, TypeScript and SQL
+[LinkedIn](https://www.linkedin.com/in/rad-alzubi/) · [Project videos](https://radalzubi.github.io/radalzubi/previews/) · [Interactive portfolio](https://radalzubi.github.io/radalzubi/) · Python, TypeScript and SQL
 
 > “Can you walk me through the last time this went wrong?”
 
-I start there with buyers and professors, then build the software they’ll use the next time it happens.
+I ask buyers and professors that question before I write code. The answer usually tells me which failure to test first.
 
 <p align="center">
   <a href="https://github.com/radalzubi/harvestmind"><img src="showcase/zaad-network.jpg" width="64%" alt="ZAAD maps a supplier bottleneck through a port, distribution center and branches"></a>
@@ -16,16 +16,18 @@ I start there with buyers and professors, then build the software they’ll use 
 
 *ZAAD’s supplier network with synthetic orders and Wasel’s driver and rider apps on test rides.*
 
+[Watch ZAAD](https://radalzubi.github.io/radalzubi/previews/?project=zaad) · [Watch Wasel](https://radalzubi.github.io/radalzubi/previews/?project=wasel) · [Watch Tallam](https://radalzubi.github.io/radalzubi/previews/?project=tallam) · [All nine videos](https://radalzubi.github.io/radalzubi/previews/)
+
 ## What I’ve built
 
 **[ZAAD](https://github.com/radalzubi/harvestmind) · Purchasing software for three distributors**  
 I built the ERP imports, order planner and buyer workspace. Splitting independent parts of the planning problem cut a [50-product benchmark](https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48) from **784 to 158 seconds** with the same orders. [Give the products one shared budget](https://radalzubi.github.io/radalzubi/zaad/index.html#coupling) to see why that advantage disappears.
 
 **[Wasel](https://github.com/radalzubi/Wasel-MVP) · Ride-hailing MVP for Jordan**  
-I built the Arabic and English rider and driver apps and the [TypeScript dispatch engine](https://radalzubi.github.io/radalzubi/wasel/index.html#dispatch-code). [See why a driver 3 km away beats one 1.4 km away](https://radalzubi.github.io/radalzubi/wasel/index.html#ranking), then [follow an unanswered offer through a restart](https://radalzubi.github.io/radalzubi/wasel/index.html#restart).
+I built the Arabic and English rider and driver apps and the [TypeScript dispatch engine](https://radalzubi.github.io/radalzubi/wasel/index.html#dispatch-code). [See why a driver 3 km away beats one 1.4 km away](https://radalzubi.github.io/radalzubi/wasel/index.html#ranking), then [see how a PostgreSQL transaction prevents competing offers](https://radalzubi.github.io/radalzubi/wasel/index.html#transaction).
 
 **[Tallam](https://tallamlms.com/) · Teaching tools for professors**  
-I built [controls for instructors](TALLAM.md#what-i-built) to decide which pages a tutor can cite and when it can reveal a solution. [Submit the same attempt twice](https://radalzubi.github.io/radalzubi/tallam/index.html) or [compare two evaluation traces](https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2) where the same correct answer gets different verdicts.
+I built [controls for instructors](TALLAM.md#what-i-built) to decide which pages a tutor can cite and when it can reveal a solution. [Submit the same attempt twice](https://radalzubi.github.io/radalzubi/tallam/index.html#student) or [compare two evaluation traces](https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2) where the same correct answer gets different verdicts.
 
 ## More engineering work
 
@@ -55,7 +57,8 @@ I built [controls for instructors](TALLAM.md#what-i-built) to decide which pages
 - [Personal Quant](https://github.com/radalzubi/personal-quant) · forecast replay
 - [Wasel prototype](https://github.com/radalzubi/wasel-prototype)
 - [Supply chain ERP](https://github.com/radalzubi/332-Group-4) · I led software development on a six-person Purdue team.
-- [Gulf Property Alpha](https://github.com/radalzubi/gulf-property-alpha) · [Nasdaq News Dashboard](https://github.com/radalzubi/nasdaq-news-dashboard) · [Agri-AI](https://github.com/radalzubi/Agri-AI)
+- [Gulf Property Alpha](https://github.com/radalzubi/gulf-property-alpha) · [Nasdaq News Dashboard](https://github.com/radalzubi/nasdaq-news-dashboard)
+- [Agri-AI](https://github.com/radalzubi/Agri-AI) · [Watch the crop planner](https://radalzubi.github.io/radalzubi/previews/?project=agri)
 
 I use AI tools when I code and take responsibility for design, implementation and testing.
 

@@ -28,6 +28,16 @@ with sync_playwright() as pw:
             assert not errors, errors
             if name:
                 assert page.locator('a[href="../index.html"]').count()
+        visit("previews")
+        assert page.locator(".playlist a").count() == 9
+        assert page.locator("video").count() == 1
+        page.locator('[data-clip="trial"]').press("Enter")
+        expect(page.locator("h1")).to_have_text("Two invoices, one delivery")
+        assert page.locator(".notes button").count() == 5
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        visit("tallam")
+        assert page.locator(".audit pre").first.evaluate(
+            "el => getComputedStyle(el).backgroundColor") == "rgb(16, 28, 49)"
         visit("")
         assert page.inner_text("h1")=="Rad AlZubi"
         assert page.locator("canvas, #conveyor").count()==0

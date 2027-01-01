@@ -13,10 +13,10 @@
 <meta name="twitter:image" content="https://radalzubi.github.io/radalzubi/rad-alzubi-c479346b5d8265c2.png">
 <meta name="twitter:image:alt" content="Rad AlZubi, software engineer. Three product groups linked by one shared cash limit in ZAAD’s synthetic example.">
 <link rel="icon" href="icon.svg?v=8edf49f51be47cd8ff2b">
-<link rel="stylesheet" href="paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="lab.css?v=a4cf94b24fafe88e8b10"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script></head>
+<link rel="stylesheet" href="paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="lab.css?v=ada5f1c59dca786ce6a4"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script></head>
 <body>
 <header><div><h1>Rad AlZubi</h1><span>Software engineer</span></div>
-<nav aria-label="Contact and featured study"><a href="#built">Work</a><a href="https://www.linkedin.com/in/rad-alzubi/">LinkedIn</a><a href="https://github.com/radalzubi">GitHub</a><a href="metropolis/trip.html">Bedford queue</a></nav>
+<nav aria-label="Contact and featured study"><a href="#built">Work</a><a href="previews/">Videos</a><a href="https://www.linkedin.com/in/rad-alzubi/">LinkedIn</a><a href="https://github.com/radalzubi">GitHub</a><a href="metropolis/trip.html">Bedford queue</a></nav>
 </header>
 <main>
 <section class="feature">
@@ -27,7 +27,7 @@
 <p>I built purchasing models and the buyer review screen for ZAAD. Three products can be planned separately until a buyer gives them one cash limit.</p>
 <p class="result">In a 50-product benchmark, solving independent groups cut runtime from <b>783.7 to 157.7 seconds</b> with the same orders. The original report mistook two timeouts for limits on supply.</p>
 <a class="go" href="zaad/index.html#partition">Read the algorithm</a>
-<a class="minor" href="zaad/index.html#timing">Benchmark</a>
+<a class="watch" href="previews/?project=zaad">Watch 18 seconds ▶</a> <a class="minor" href="zaad/index.html#timing">Benchmark</a>
 </div>
 <figure id="network">
 <figcaption>Constraint graph <small>Synthetic · 3 products</small></figcaption>
@@ -53,7 +53,7 @@
 <p>I turned a ride-hailing prototype for Jordan into two bilingual mobile apps. I built the driver matching algorithm and TypeScript dispatch service.</p>
 <nav><a href="https://github.com/radalzubi/Wasel-MVP">Mobile MVP</a> <a href="https://github.com/radalzubi/wasel-sim">Simulation</a> <a href="wasel/index.html#dispatch-code">Dispatch code</a></nav></article>
 <aside><blockquote>“Can you walk me through the last time this went wrong?”</blockquote>
-<p>Two dispatch workers both see an unanswered trip. <a href="wasel/index.html#restart">Restart trace</a> · <a href="wasel/index.html#race">Can both send an offer?</a></p></aside>
+<p>Two workers tried to dispatch the same ride in a concurrency test. <a href="wasel/index.html#transaction">See how one transaction prevents a second offer.</a></p></aside>
 </section>
 <section class="projects"><h2>Engineering studies</h2>
 <article><div class="mini"><b>121 ready</b><div class="bar"></div>14 boarded · 107 left</div><h3><span>01</span><a href="metropolis/trip.html">Metropolis</a></h3>

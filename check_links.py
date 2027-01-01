@@ -56,3 +56,19 @@ for filename in (name, 'lab-preview.png'):
 
 from assets import version_assets
 version_assets(check=True)
+
+# The playlist, its transcripts, and the files linked in the READMEs must agree.
+page = Path("docs/previews/index.html")
+gallery = page.read_text()
+Links().feed(gallery)
+keys = re.findall(r'<article id="([a-z]+)" data-poster="\1.jpg">', gallery)
+assert len(keys) == len(set(keys)) == 9
+assert re.findall(r'href="\?project=([a-z]+)" data-clip="\1"', gallery) == keys
+for key in keys:
+    poster = page.parent / (key + ".jpg")
+    assert poster.read_bytes()[:3] == b"\xff\xd8\xff"
+    video = page.parent / (key + ".mp4")
+    body = video.read_bytes()
+    assert body[4:8] == b"ftyp" and 0 < body.find(b"moov") < body.find(b"mdat")
+    assert len(body) < 1_000_000, video
+    assert f'href="{key}.mp4" download' in gallery

@@ -147,6 +147,16 @@ with sync_playwright() as pw:
         page.wait_for_url("**/wasel/index.html", wait_until="load")
         assert "if (!updatedRows?.length) continue;" in page.inner_text("#dispatch-code + pre")
         expect(page.locator("tfoot")).to_contain_text("0.725")
+        for trace, who, statuses in [
+            ("rollback","Silver","1 pending"), ("expire","Silver","1 expired · 1 pending"),
+            ("fifth","Ride cancelled","4 declined · 1 expired · 0 pending"), ("commit","Gold","1 pending")
+        ]:
+            button = page.locator(f'#replay [data-trace="{trace}"]')
+            button.press("Enter") if width >= 1024 else button.tap()
+            expect(page.locator("#owner")).to_contain_text(who)
+            expect(page.locator("#rows")).to_have_text(statuses)
+            expect(button).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         # Recompute contributions independently with decimal inputs.
         from decimal import Decimal as D
         for col,distance,radius,tier in [(2,"1.4",7,"0.4"),(3,"3",10,"0.7")]:

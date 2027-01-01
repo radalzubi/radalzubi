@@ -88,7 +88,18 @@ Adding transfers increased the terminal miss by about 454 entries. The first res
 
 ### [Wasel](docs/wasel/index.html) · ride dispatch
 
-[The current transaction](docs/wasel/index.html#transaction) locks the trip before a worker creates an offer. [Migration 016](https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/supabase/migrations/016_dispatch.sql) must run before deployment. The browser replay reconstructs the earlier race at `f46dff1`. It sends no ride requests or notifications.
+[The current transaction](docs/wasel/index.html#transaction) locks the trip before a worker creates an offer. [Migration 016](https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/supabase/migrations/016_dispatch.sql) must run before deployment. [Replay the lock](docs/wasel/index.html#replay). A and B name two workers trying different eligible drivers. They are inputs to the transaction, independent of the driver ranking exercise. No ride request leaves the browser. The older race at `f46dff1` is a hypothetical interleaving.
+
+To reproduce the results, install PostgreSQL server and client tools and run `python3 record_dispatch.py ../Wasel-MVP` from this repository. Use [Wasel-MVP at 9b7bef5](https://github.com/radalzubi/Wasel-MVP/tree/9b7bef52d95d3bd0faebb24cf6b8280aecb9b43b). The recorder checks both SQL file hashes, creates a temporary Unix-socket-only cluster and checks the actual blocker with `pg_blocking_pids`. A separate query sees zero pending offers while A holds the lock.
+
+| Worker A | Worker B returns | Committed offer rows |
+| --- | --- | --- |
+| Commits immediately | busy | Gold pending |
+| Rolls back | offered | Silver pending |
+| Waits past the 15-second deadline, then commits | offered | Gold expired, Silver pending |
+| Does the same after four declines | cancelled | Four declined, Gold expired |
+
+The two deadline tests wait for the database clock. Treat the waiting time as test setup. It does not estimate a driver's response time or a production system's latency. The test compares the complete result with [the shipped recording](docs/wasel/outcomes.js). Use `--write` only when intentionally regenerating the file, then run `python3 assets.py`.
 
 [Compare the scores](docs/wasel/index.html#ranking). The browser uses 0.8 activity, 15 idle minutes and a 4.6 rating. The MVP README uses 0.5, 24 minutes and 5 stars. In both examples those three terms contribute exactly 0.305 to each driver. The difference between Silver at 0.685 and Gold at 0.725 comes entirely from proximity and subscription.
 
@@ -169,7 +180,7 @@ From the profile checkout, serve the bundled site and open [localhost](http://12
 python3 -m http.server 8235 --bind 127.0.0.1 --directory docs
 ```
 
-All seven studies use local assets. Wasel is a static source walkthrough. The other six include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. The [street model](artwork/city.cjs) is a schematic. It uses a fixed seed and an isometric projection. Neither the road lengths nor the buildings represent a measured neighborhood. The two driver distances come from the [worked ranking](docs/wasel/index.html#ranking). Run `node --test docs/atlas/dispatch.test.cjs` to compare the scores and check the two tutor verdicts. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
+All seven studies use local assets. Wasel replays four recorded transactions locally. The other studies include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. The [street model](artwork/city.cjs) is a schematic. It uses a fixed seed and an isometric projection. Neither the road lengths nor the buildings represent a measured neighborhood. The two driver distances come from the [worked ranking](docs/wasel/index.html#ranking). Run `node --test docs/atlas/dispatch.test.cjs` to compare the scores and check the two tutor verdicts. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
 
 ## Build and verify
 

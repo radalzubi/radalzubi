@@ -37,7 +37,7 @@ jobs:
           sparse-checkout: |
             backend/tests
             backend/supabase/migrations
-      - run: python3 record_dispatch.py Wasel-MVP --write
+      - run: python3 record_dispatch.py Wasel-MVP
   interaction:
     runs-on: ubuntu-latest
     timeout-minutes: 12

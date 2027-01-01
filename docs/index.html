@@ -13,7 +13,7 @@
 <meta name="twitter:image" content="https://radalzubi.github.io/radalzubi/rad-alzubi-946ea1764da98687.png">
 <meta name="twitter:image:alt" content="Rad AlZubi, software engineer. Wasel ranks two drivers for one pickup on an illustrated street grid.">
 <link rel="icon" href="icon.svg?v=0be351cb6994bf9c1ed1">
-<link rel="stylesheet" href="lab.css?v=1dc4e8672c7ae9e95fe9"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script><script defer src="tallam/fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="tallam/policy.js?v=4e553c756e817d4dc157"></script><script defer src="atlas/dispatch.js?v=cd475228c7f6a47317e8"></script>
+<link rel="stylesheet" href="lab.css?v=7ff6a6d20f48c1e13773"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script><script defer src="tallam/fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="tallam/policy.js?v=4e553c756e817d4dc157"></script><script defer src="atlas/dispatch.js?v=cd475228c7f6a47317e8"></script>
 </head>
 <body>
 <header class="mast wrap">
@@ -58,7 +58,7 @@
 <p>I built the Arabic and English rider and driver apps for Jordan. Drivers get 15 seconds to accept a ride. When an offer expires, two background workers can race to send the next one.</p>
 <p>I moved the final check and the new offer into one PostgreSQL transaction. Both workers can rank drivers. Only one can issue the next offer.</p>
 <div class="stack">React Native · TypeScript · PostgreSQL</div>
-<nav><a class="dark" href="wasel/index.html#transaction">Trace the race ↗</a><a class="under" href="wasel/index.html#dispatch-code">Original code</a><a class="under" href="https://github.com/radalzubi/Wasel-MVP">GitHub ↗</a></nav>
+<nav><a class="dark" href="wasel/index.html#replay">Race two workers ↗</a><a class="under" href="wasel/index.html#dispatch-code">Original code</a><a class="under" href="https://github.com/radalzubi/Wasel-MVP">GitHub ↗</a></nav>
 </div>
 <figure class="plates"><a href="previews/?project=wasel" aria-label="Watch the Wasel walkthrough">
 <div class="phones"><img src="atlas/offer.jpg?v=cbc8761a690c53479ccd" width="552" height="1200" loading="lazy" alt="The driver receives a timed offer"><img src="atlas/trip.jpg?v=9418709df3d6b2b28a09" width="552" height="1200" loading="lazy" alt="The rider follows pickup progress"></div>
@@ -111,7 +111,7 @@
 </div></div>
 <div class="workhead wrap" id="studies"><div class="eyebrow">02 &nbsp; / &nbsp; Engineering studies</div><h2>Try a failure case</h2><a href="https://github.com/radalzubi/radalzubi/blob/main/LAB.md#reproduce-the-walkthroughs">Reproduce the results ↗</a></div>
 <section aria-label="Engineering studies" class="projects wrap">
-<article><div class="mini queue" aria-hidden="true"><span>121 waiting</span><div></div><b>14 boarded</b><span>107 left behind</span></div><h3><a class="story" href="metropolis/trip.html">Metropolis ↗</a></h3>
+<article><div class="mini queue" aria-hidden="true"><span>121 waiting</span><svg viewBox="0 0 242 66" preserveAspectRatio="none"><defs><pattern id="seats" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="8.5" height="8.5" rx="1.6" fill="#38556a"/></pattern><pattern id="boarded" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="8.5" height="8.5" rx="1.6" fill="#df431a"/></pattern></defs><path fill="url(#seats)" d="M154 0H242V55H121V66H0V11H154Z"/><path fill="url(#boarded)" d="M0 0H154V11H0Z"/></svg><b>14 boarded</b><span>107 left behind</span></div><h3><a class="story" href="metropolis/trip.html">Metropolis ↗</a></h3>
 <p>A shorter wait gets one rider to work 29½ minutes earlier. Eighty-two other riders lose their trip. Find them in the queue.</p>
 <nav><a class="riverAction" href="metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&amp;hour=8&amp;plan=1&amp;district=302">Close the Brooklyn Bridge ↗</a><a href="https://github.com/radalzubi/metropolis">Code</a></nav></article>
 <article><div class="mini payroll" aria-hidden="true"><span>July estimates</span><svg viewBox="0 0 250 68"><path d="M0 48H250" stroke="#95acae" stroke-dasharray="3 5"/><path d="M8 32L125 59 242 7" fill="none" stroke="currentColor" stroke-width="4"/><g fill="currentColor"><circle cx="8" cy="32" r="6"/><circle cx="125" cy="59" r="6"/><circle cx="242" cy="7" r="6"/></g></svg><b>114k</b><b>89k</b><b>144k</b></div>
@@ -119,7 +119,7 @@
 <nav><a href="hindsight/index.html?replay=1">Replay the revisions ↗</a><a href="https://github.com/radalzubi/hindsight">Code</a></nav></article>
 <article><div class="mini cartons" aria-hidden="true"><span>One carton short</span><div></div><b>95 / 96 received</b></div>
 <h3><a href="imprint/index.html">Imprint ↗</a></h3>
-<p>A buyer holds a bill for 96 cartons because only 95 arrived. One of 42 possible policies explains the decision.</p>
+<p>A buyer holds a bill for 96 cartons because only 95 arrived. Change the delivery to narrow down 42 possible rules.</p>
 <nav><a href="imprint/index.html#experiment">Change the delivery ↗</a><a href="https://github.com/radalzubi/imprint">Code</a></nav></article>
 <article><div class="mini receipt" aria-hidden="true"><span>One delivery</span><b>$800</b><div>Retry &nbsp; +$0</div></div>
 <h3><a href="trial/index.html">Trial ↗</a></h3>

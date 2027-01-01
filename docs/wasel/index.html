@@ -18,6 +18,22 @@
 <b>How the current backend handles the race</b>
 <p>Both workers can rank drivers at once. Each has to <a href="https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/supabase/migrations/016_dispatch.sql#L17-L59">lock the same trip row</a> before committing an offer. The first saves the assignment and the offer together. The other sees a pending offer and stops. The next attempt after five expired offers cancels the trip.</p>
 <p><a href="https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/tests/dispatch.sh">Two-worker test</a> · <a href="https://github.com/radalzubi/Wasel-MVP/blob/d6faa2bacc54eeb7ca18fdfded3b73818785eadb/backend/tests/dispatch.sql">Database assertions</a> · <a href="https://github.com/radalzubi/Wasel-MVP/actions/runs/53168725946">PostgreSQL CI</a> · <a href="../previews/?project=wasel">Watch the apps</a></p>
+<figure class="listing"><figcaption>016_dispatch.sql <a href="https://github.com/radalzubi/Wasel-MVP/blob/9b7bef52d95d3bd0faebb24cf6b8280aecb9b43b/backend/supabase/migrations/016_dispatch.sql#L18-L31">Source · 18–31</a></figcaption><pre data-start="18" data-hot="18 23 30"><code>  select * into ride from public.trips where id = p_trip_id for update;
+  if not found or ride.status not in (&#x27;requested&#x27;, &#x27;dispatching&#x27;) then
+    return jsonb_build_object(&#x27;state&#x27;, &#x27;closed&#x27;);
+  end if;
+
+  checked_at := clock_timestamp();
+  update public.trip_offers set status = &#x27;expired&#x27;
+    where trip_id = p_trip_id and status = &#x27;pending&#x27; and expires_at &lt;= checked_at;
+
+  -- In particular, a live fifth offer still has its full 15 seconds.
+  if exists (select 1 from public.trip_offers
+             where trip_id = p_trip_id and status in (&#x27;pending&#x27;, &#x27;accepted&#x27;)) then
+    return jsonb_build_object(&#x27;state&#x27;, &#x27;busy&#x27;);
+  end if;</code></pre></figure>
+<p><strong>Why read the clock after the lock?</strong> A worker can wait behind another transaction long enough for a 15-second offer to expire. Using the time at the start of the transaction could keep a stale offer alive. The worker takes the lock first, then checks the actual time.</p>
+<p><strong>What if the rider taps twice?</strong> That race happens before dispatch. The <a href="https://github.com/radalzubi/Wasel-MVP/blob/9b7bef52d95d3bd0faebb24cf6b8280aecb9b43b/backend/tests/ride.integration.js#L62-L93">HTTP integration test</a> sends two identical requests at once. One returns <code>201</code>, the other <code>409</code>. The test follows the single ride through pickup and completion, then checks that the driver is available again. <a href="https://github.com/radalzubi/Wasel-MVP/actions/runs/53175026748">See the test run</a>.</p>
 <p>Migration 016 is required before deploying this version. The examples below reconstruct the earlier algorithm at revision <code>f46dff1</code> to show why it needed a transaction.</p>
 </section>
 <nav class="contents"><a href="#race">Two workers</a><a href="#fifth">Fifth expiry</a><a href="#ranking">Driver ranking</a><a href="#restart">Restart</a></nav>

@@ -54,7 +54,24 @@ with sync_playwright() as pw:
         assert page.locator(".audit pre").first.evaluate(
             "el => getComputedStyle(el).backgroundColor") == "rgb(16, 28, 49)"
         visit("")
-        assert page.inner_text("h1")=="Rad AlZubi"
+        assert " ".join(page.inner_text("h1").split()) == "Rad AlZubi"
+        page.locator('button[data-mode="near"]').press("Enter")
+        expect(page.locator("#decision")).to_contain_text("Silver gets the first offer")
+        expect(page.locator("#dispatch")).to_have_attribute("data-rule", "near")
+        page.tap('button[data-mode="score"]')
+        expect(page.locator("#decision")).to_contain_text("0.725 to 0.685")
+        expect(page.locator("#dispatch")).to_have_attribute("data-rule", "score")
+        answer = page.inner_text("#answer")
+        assert "56 cartons" in answer
+        for policy, verdict in [("review","Allowed."), ("practice","Too early.")]:
+            page.tap('button[data-course="' + policy + '"]')
+            expect(page.locator("#ruling")).to_contain_text(verdict)
+            assert page.inner_text("#answer") == answer
+        expect(page.locator('a[href="#contact"]')).to_be_visible()
+        assert page.locator('#contact a[href^="mailto:"]').count() == 2
+        assert page.locator('#contact a[href^="tel:"]').count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors, errors
         assert page.locator("canvas, #conveyor").count()==0
         assert page.locator(".products article").count()==3
         assert page.locator(".projects article").count()==4

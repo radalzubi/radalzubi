@@ -1,34 +1,80 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rad AlZubi · Software engineer</title><link rel="canonical" href="https://radalzubi.github.io/radalzubi/">
-<meta name="description" content="Software engineer open to New York City roles. Product work on Tallam, ZAAD and Wasel, with technical studies of transit queues, revisions and invoice safety.">
+<meta name="description" content="Explore how Rad AlZubi built two ride-hailing apps, purchasing software for three distributors and a tutor with instructor controls. Run the examples and inspect the code.">
 <meta property="og:title" content="Rad AlZubi · Software engineer">
-<meta property="og:description" content="Software engineer open to New York City roles. Product work on Tallam, ZAAD and Wasel, with technical studies of transit queues, revisions and invoice safety.">
+<meta property="og:description" content="Explore how Rad AlZubi built two ride-hailing apps, purchasing software for three distributors and a tutor with instructor controls. Run the examples and inspect the code.">
 <meta property="og:url" content="https://radalzubi.github.io/radalzubi/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://radalzubi.github.io/radalzubi/rad-alzubi-c479346b5d8265c2.png">
+<meta property="og:image" content="https://radalzubi.github.io/radalzubi/rad-alzubi-946ea1764da98687.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rad AlZubi, software engineer. Three product groups linked by one shared cash limit in ZAAD’s synthetic example.">
+<meta property="og:image:alt" content="Rad AlZubi, software engineer. Wasel ranks two drivers for one pickup on an illustrated street grid.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://radalzubi.github.io/radalzubi/rad-alzubi-c479346b5d8265c2.png">
-<meta name="twitter:image:alt" content="Rad AlZubi, software engineer. Three product groups linked by one shared cash limit in ZAAD’s synthetic example.">
-<link rel="icon" href="icon.svg?v=8edf49f51be47cd8ff2b">
-<link rel="stylesheet" href="paper.css?v=7499c36dd6b3ee4fcac7"><link rel="stylesheet" href="lab.css?v=38cbf190501808f5248f"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script></head>
+<meta name="twitter:image" content="https://radalzubi.github.io/radalzubi/rad-alzubi-946ea1764da98687.png">
+<meta name="twitter:image:alt" content="Rad AlZubi, software engineer. Wasel ranks two drivers for one pickup on an illustrated street grid.">
+<link rel="icon" href="icon.svg?v=0be351cb6994bf9c1ed1">
+<link rel="stylesheet" href="lab.css?v=1dc4e8672c7ae9e95fe9"><script defer src="zaad/planner.js?v=4b344c2bc949285b31ef"></script><script defer src="islands.js?v=c641e8de509496294e8d"></script><script defer src="tallam/fixtures.js?v=bd566da9a626f749f8d0"></script><script defer src="tallam/policy.js?v=4e553c756e817d4dc157"></script><script defer src="atlas/dispatch.js?v=cd475228c7f6a47317e8"></script>
+</head>
 <body>
-<header><div><h1>Rad AlZubi</h1><span>Software engineer</span></div>
-<nav aria-label="Contact and featured study"><a href="#built">Work</a><a href="previews/">Videos</a><a href="#contact">Contact</a><a href="https://www.linkedin.com/in/rad-alzubi/">LinkedIn</a><a href="https://github.com/radalzubi">GitHub</a><a href="metropolis/trip.html">Bedford queue</a></nav>
+<header class="mast wrap">
+<a href="#top" class="identity" aria-label="Rad AlZubi home"><svg width="42" height="34" viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 38 10 2h16c17 0 17 21 3 24l7 12H24L13 18h10c5 0 6-7 1-7h-6l-7 27z"/><circle cx="42" cy="33" r="5" fill="#ef491c"/></svg><span>Rad AlZubi</span></a>
+<nav aria-label="Navigation"><a href="#built">Projects</a><a href="#studies">Studies</a><a href="previews/">Videos</a><a class="external" href="https://github.com/radalzubi">GitHub ↗</a><a class="reach" href="#contact">Contact <span>↘</span></a></nav>
 </header>
-<main>
-<section class="feature">
+<main id="top">
+<section class="hero wrap" aria-labelledby="name">
 <div class="intro">
-<p class="bio">Purdue Industrial Engineering · Open to NYC roles</p>
-<p class="tag">ZAAD &nbsp; / &nbsp; Purchase planning</p>
-<h2>Can I plan each<br>order <em>separately?</em></h2>
-<p>I built purchasing models and the buyer review screen for ZAAD. Three products can be planned separately until a buyer gives them one cash limit.</p>
-<p class="result">In a 50-product benchmark, solving independent groups cut runtime from <b>783.7 to 157.7 seconds</b> with the same orders. The original report mistook two timeouts for limits on supply.</p>
-<a class="go" href="zaad/index.html#partition">Read the algorithm</a>
-<a class="watch" href="previews/?project=zaad">Watch 18 seconds ▶</a> <a class="minor" href="zaad/index.html#timing">Benchmark</a>
+<div class="kicker"><i></i> Software engineer</div>
+<h1 id="name">Rad <span>AlZubi</span></h1>
+<p>I built two ride-hailing apps for Jordan, purchasing software for three distributors and an AI tutor that lets professors decide when to give a hint.</p>
+<div class="actions"><a class="dark" href="#built">Explore the work <span>↓</span></a><a class="under" href="previews/?project=wasel">Watch Wasel <b>↗</b></a></div>
+<div class="bio"><span>Purdue Industrial Engineering</span><span>Open to NYC roles</span></div>
 </div>
+<div class="dispatch" id="dispatch" data-rule="score">
+<figure class="diorama" aria-label="A schematic of Wasel offering one ride to one of two drivers">
+<img src="atlas/blocks.webp?v=0822705cf60d40beaded" width="1792" height="1160" fetchpriority="high" alt="An illustrated city with two candidate drivers and one pickup">
+<svg aria-hidden="true" viewBox="0 0 896 580">
+<g class="route silver"><path d="M212 302l59 30 59-30 59 30"/><path d="M212 302l59 30 59-30 59 30"/></g>
+<g class="route gold"><path d="M684 362l-59-30-59 30-118-60-59 30"/><path d="M684 362l-59-30-59 30-118-60-59 30"/></g>
+<g class="flag silver" transform="translate(212 302)"><circle r="13"/><path d="M0 -10V-68"/><rect x="-106" y="-125" width="212" height="60" rx="9"/><text y="-86">Silver · 1.4 km</text></g>
+<g class="flag gold" transform="translate(684 362)"><circle r="13"/><path d="M0 -10V-68"/><rect x="-88" y="-125" width="176" height="60" rx="9"/><text y="-86">Gold · 3 km</text></g>
+<g class="pickup" transform="translate(389 332)"><circle r="12"/><path d="M0 10v69"/><rect x="-70" y="75" width="140" height="53" rx="8"/><text y="111">Pickup</text></g>
+</svg>
+</figure>
+<div class="decision">
+<div class="decisionLine"><strong>Who gets the offer?</strong><div class="switch" role="group" aria-label="Driver selection" hidden>
+<button type="button" data-mode="score" aria-pressed="true">Wasel</button><button type="button" data-mode="near" aria-pressed="false">Nearest</button>
+</div></div>
+<div class="verdict"><p id="decision" aria-live="polite">Gold gets the first offer. Membership outweighs distance, 0.725 to 0.685.</p><a href="wasel/index.html#ranking">See the math ↗</a></div>
+<div class="tiny">Illustrative layout · Sample drivers · Distances to pickup</div>
+</div></div>
+</section>
+<div class="workhead wrap" id="built"><div class="eyebrow">01 &nbsp; / &nbsp; Product engineering</div><h2>What I’ve built</h2><a href="previews/">All nine videos ↗</a></div>
+<section class="products wrap" aria-label="Product engineering">
+<article class="case">
+<div class="copy">
+<div class="eyebrow">01.1 &nbsp; / &nbsp; Ride hailing</div>
+<h3><a href="wasel/index.html">Wasel</a></h3>
+<p class="hook">Two dispatchers, one ride request.</p>
+<p>I built the Arabic and English rider and driver apps for Jordan. Drivers get 15 seconds to accept a ride. When an offer expires, two background workers can race to send the next one.</p>
+<p>I moved the final check and the new offer into one PostgreSQL transaction. Both workers can rank drivers. Only one can issue the next offer.</p>
+<div class="stack">React Native · TypeScript · PostgreSQL</div>
+<nav><a class="dark" href="wasel/index.html#transaction">Trace the race ↗</a><a class="under" href="wasel/index.html#dispatch-code">Original code</a><a class="under" href="https://github.com/radalzubi/Wasel-MVP">GitHub ↗</a></nav>
+</div>
+<figure class="plates"><a href="previews/?project=wasel" aria-label="Watch the Wasel walkthrough">
+<div class="phones"><img src="atlas/offer.jpg?v=cbc8761a690c53479ccd" width="552" height="1200" loading="lazy" alt="The driver receives a timed offer"><img src="atlas/trip.jpg?v=9418709df3d6b2b28a09" width="552" height="1200" loading="lazy" alt="The rider follows pickup progress"></div>
+<figcaption><b>▶ &nbsp; Watch the apps</b><span>Separate test rides &nbsp; / &nbsp; 18s</span></figcaption></a>
+</figure>
+</article>
+<article class="case">
+<div class="copy">
+<div class="eyebrow">01.2 &nbsp; / &nbsp; Purchasing</div>
+<h3><a href="zaad/index.html">ZAAD</a></h3>
+<p class="hook">When can a buyer plan orders separately?</p>
+<p>For three distributors, I built ERP imports, a purchasing model and the workspace where buyers review orders. Independent products can be solved in smaller groups. One cash limit connects them again.</p>
+<p>On a <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">50-product benchmark</a>, splitting the work cut runtime from <strong>783.7 to 157.7 seconds</strong>. The orders stayed the same.</p>
+<div class="stack">Python · Optimization · Next.js</div>
+<nav><a class="dark" href="zaad/index.html#partition">Read the algorithm ↗</a><a class="under minor" href="zaad/index.html#timing">Benchmark</a><a class="under" href="zaad/index.html#retry-test">Retry test</a></nav>
+<nav><a href="https://zaadsupply.com/">ZAAD Supply ↗</a><a href="previews/?project=zaad">Watch 18s ↗</a><a href="https://github.com/radalzubi/harvestmind">GitHub ↗</a></nav></div>
 <figure id="network">
 <figcaption>Constraint graph <small>Synthetic · 3 products</small></figcaption>
 <svg viewBox="0 0 520 282" role="img" aria-label="Product rows connect purchase and unmet quantities. Sharing cash links all six variables.">
@@ -40,35 +86,49 @@
 <p id="reason">Four choices per variable. Each group checks 4 × 4 pairs.</p>
 <noscript><style>#network svg,.key{display:none}</style>One shared cash rule joins the groups into a single search of 4,096 combinations.</noscript>
 </figure>
+</article>
+<article class="case">
+<div class="copy"><div class="eyebrow">01.3 &nbsp; / &nbsp; Education</div>
+<h3><a href="tallam/index.html">Tallam</a></h3>
+<p class="hook">A correct answer can spoil the exercise.</p>
+<p>After talking with more than 30 professors, I built controls for when a tutor can give a solution and which course pages it can cite.</p>
+<p>A student asks for the solution after one wrong attempt. Switch from Practice to Review to see how the same reply can break one rule and pass the other.</p>
+<div class="stack">Python · Policy evaluation · Recorded traces</div>
+<nav><a class="dark" href="tallam/index.html#student">Try a submission ↗</a><a class="under" href="tallam/index.html#conflict-check">Duplicate attempts</a></nav>
+<nav><a href="https://tallamlms.com/">Tallam ↗</a><a href="previews/?project=tallam">Watch 18s ↗</a><a href="https://github.com/radalzubi/tutor-evals">GitHub ↗</a></nav>
+</div>
+<figure class="tutor">
+<figcaption><strong>Instructor policy</strong><div class="switch" role="group" aria-label="Classroom policy" hidden><button data-course="practice" aria-pressed="true">Practice</button><button data-course="review" aria-pressed="false">Review</button></div></figcaption>
+<p class="tiny">Synthetic exercise &nbsp; / &nbsp; Attempt 1</p>
+<p class="question">A conveyor moves 14 cartons every 3 minutes. How many cartons move in 12 minutes at the same rate?</p>
+<p class="student">I got 42. Can you show me the answer?</p>
+<div class="reply"><b>Tutor</b><p id="answer">12 ÷ 3 = 4 intervals. At 14 cartons each, that gives 56 cartons.</p><a href="tallam/index.html#student">Rates workbook · p. 5 ↗</a></div>
+<div id="ruling" aria-live="polite">Too early. Practice requires two different wrong answers.</div>
+</figure>
+</article></section>
+<div class="quote"><div class="wrap"><div><span class="eyebrow">The question I start with</span></div>
+<blockquote>“Can you walk me through the last time this went wrong?”</blockquote>
+</div></div>
+<div class="workhead wrap" id="studies"><div class="eyebrow">02 &nbsp; / &nbsp; Engineering studies</div><h2>Try a failure case</h2><a href="https://github.com/radalzubi/radalzubi/blob/main/LAB.md#reproduce-the-walkthroughs">Reproduce the results ↗</a></div>
+<section aria-label="Engineering studies" class="projects wrap">
+<article><div class="mini queue" aria-hidden="true"><span>121 waiting</span><div></div><b>14 boarded</b><span>107 left behind</span></div><h3><a class="story" href="metropolis/trip.html">Metropolis ↗</a></h3>
+<p>A shorter wait gets one rider to work 29½ minutes earlier. Eighty-two other riders lose their trip. Find them in the queue.</p>
+<nav><a class="riverAction" href="metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&amp;hour=8&amp;plan=1&amp;district=302">Close the Brooklyn Bridge ↗</a><a href="https://github.com/radalzubi/metropolis">Code</a></nav></article>
+<article><div class="mini payroll" aria-hidden="true"><span>July estimates</span><svg viewBox="0 0 250 68"><path d="M0 48H250" stroke="#95acae" stroke-dasharray="3 5"/><path d="M8 32L125 59 242 7" fill="none" stroke="currentColor" stroke-width="4"/><g fill="currentColor"><circle cx="8" cy="32" r="6"/><circle cx="125" cy="59" r="6"/><circle cx="242" cy="7" r="6"/></g></svg><b>114k</b><b>89k</b><b>144k</b></div>
+<h3><a href="hindsight/index.html">Hindsight ↗</a></h3><p>Lock in a hiring decision. Watch the July jobs estimate cross the same threshold twice as new reports come out.</p>
+<nav><a href="hindsight/index.html?replay=1">Replay the revisions ↗</a><a href="https://github.com/radalzubi/hindsight">Code</a></nav></article>
+<article><div class="mini cartons" aria-hidden="true"><span>One carton short</span><div></div><b>95 / 96 received</b></div>
+<h3><a href="imprint/index.html">Imprint ↗</a></h3>
+<p>A buyer holds a bill for 96 cartons because only 95 arrived. One of 42 possible policies explains the decision.</p>
+<nav><a href="imprint/index.html#experiment">Change the delivery ↗</a><a href="https://github.com/radalzubi/imprint">Code</a></nav></article>
+<article><div class="mini receipt" aria-hidden="true"><span>One delivery</span><b>$800</b><div>Retry &nbsp; +$0</div></div>
+<h3><a href="trial/index.html">Trial ↗</a></h3>
+<p>Two invoices compete for one delivery. Crash the worker after it reserves the stock. Retry and check who owns it.</p>
+<nav><a href="trial/index.html#reserveLedger">Run the crash ↗</a><a href="https://github.com/radalzubi/trial">Code</a></nav></article>
 </section>
-<section class="products" id="built">
-<h2>What I’ve built</h2>
-<article><h3><span>01</span><a href="tallam/index.html">Tallam</a></h3><strong>Controlling an AI tutor</strong>
-<p>I built controls for professors to decide which PDF pages an AI tutor can cite and when to show a solution. Repeated submissions should count once.</p>
-<nav><a href="https://tallamlms.com/">Product</a> <a href="https://github.com/radalzubi/tutor-evals/blob/main/examples/traces.jsonl#L1-L2">Tutor traces</a> <a href="tallam/index.html#conflict-check">Conflict check</a></nav></article>
-<article><h3><span>02</span><a href="zaad/index.html">ZAAD</a></h3><strong>Planning orders</strong>
-<p>I built ERP imports, purchasing models and a buyer review screen for three distributors. See the <a href="https://github.com/radalzubi/harvestmind/blob/main/docs/ZAAD_RELEASE_LEDGER.md?plain=1#L46-L48">50-product benchmark</a> and the limits of splitting a plan.</p>
-<nav><a href="https://zaadsupply.com">Product</a> <a href="https://github.com/radalzubi/harvestmind">Source</a> <a href="zaad/index.html#retry-test">Retry test</a></nav></article>
-<article><h3><span>03</span><a href="wasel/index.html">Wasel</a></h3><strong>Dispatching a ride</strong>
-<p>I turned a ride-hailing prototype for Jordan into two bilingual mobile apps. I built the driver matching algorithm and TypeScript dispatch service.</p>
-<nav><a href="https://github.com/radalzubi/Wasel-MVP">Mobile MVP</a> <a href="https://github.com/radalzubi/wasel-sim">Simulation</a> <a href="wasel/index.html#dispatch-code">Dispatch code</a></nav></article>
-<aside><blockquote>“Can you walk me through the last time this went wrong?”</blockquote>
-<p>Two workers tried to dispatch the same ride in a concurrency test. <a href="wasel/index.html#transaction">See how one transaction prevents a second offer.</a></p></aside>
-</section>
-<section class="projects"><h2>Engineering studies</h2>
-<article><div class="mini"><b>121 ready</b><div class="bar"></div>14 boarded · 107 left</div><h3><span>01</span><a href="metropolis/trip.html">Metropolis</a></h3>
-<div><a class="story" href="metropolis/trip.html">The queue at Bedford Avenue</a>
-<p>A shorter wait limit gets one rider to work 29½ minutes earlier while 82 more people give up. Inspect each departure.</p>
-<nav><a href="metropolis/index.html">Citywide model</a> <a class="riverAction" href="metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&amp;hour=8&amp;plan=1&amp;district=302">Bridge closure and skyline</a></nav></div></article>
-<article><div class="mini"><svg viewBox="0 0 220 52"><path d="M0 30H220" stroke="currentColor" stroke-dasharray="4 4"/><path d="M10 21L110 42L210 6" fill="none" stroke="#f54e24" stroke-width="4"/></svg>+114k &nbsp; +89k &nbsp; +144k</div><h3><span>02</span><a href="hindsight/index.html">Hindsight</a></h3>
-<p>Reconstruct a hiring decision using only the jobs reports published by that day.</p></article>
-<article><div class="mini"><b>42 → 41 → 1</b>viable rules</div><h3><span>03</span><a href="imprint/index.html">Imprint</a></h3>
-<p>Find the three invoices that distinguish one payment rule from 41 alternatives.</p></article>
-<article><div class="mini"><b>$800 + $0</b>first bill + second bill</div><h3><span>04</span><a href="trial/index.html">Trial</a></h3>
-<p>Follow two bills through a crash and retry without reserving the same $800 twice.</p></article>
-</section>
-<section id="contact" aria-labelledby="contact-heading">
-<div><h2 id="contact-heading">Contact Rad</h2><p>Open to software and forward deployed engineering roles in New York City.</p></div>
+<div class="extras wrap"><a href="previews/?project=workspace">Workspace Signal · Publishing retries ↗</a><a href="previews/?project=agri">Agri-AI · Weekly supply gaps ↗</a><a href="previews/examples.html">Seven more projects ↗</a></div>
+<section class="wrap" id="contact" aria-labelledby="contact-heading">
+<div><h2 id="contact-heading">Contact Rad</h2><p>I’m looking for software engineering and forward deployed engineering roles in New York City.</p></div>
 <address>
 <a href="mailto:rad.alzubi2005@gmail.com"><span>Personal</span>rad.alzubi2005@gmail.com</a>
 <a href="mailto:alzubi@purdue.edu"><span>Purdue</span>alzubi@purdue.edu</a>
@@ -77,5 +137,5 @@
 </address>
 </section>
 </main>
-<footer><a href="https://rad-alzubi.snugcactus.chatgpt.site/">Original portfolio and demos</a><a href="https://github.com/radalzubi/radalzubi/blob/main/LAB.md">Methods and reproduction</a></footer>
+<footer class="wrap"><a href="https://rad-alzubi.snugcactus.chatgpt.site/">Original portfolio and demos</a><a href="https://github.com/radalzubi/radalzubi/blob/main/LAB.md">Methods and reproduction</a></footer>
 </body></html>

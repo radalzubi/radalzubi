@@ -169,11 +169,20 @@ From the profile checkout, serve the bundled site and open [localhost](http://12
 python3 -m http.server 8235 --bind 127.0.0.1 --directory docs
 ```
 
-All seven studies use local assets. Wasel is a static source walkthrough. The other six include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. Run `python3 preview.py` to render the local graph and refresh both image tags using the PNG content hash. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
+All seven studies use local assets. Wasel is a static source walkthrough. The other six include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. The [street model](artwork/city.cjs) is a schematic. It uses a fixed seed and an isometric projection. Neither the road lengths nor the buildings represent a measured neighborhood. The two driver distances come from the [worked ranking](docs/wasel/index.html#ranking). Run `node --test docs/atlas/dispatch.test.cjs` to compare the scores and check the two tutor verdicts. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
 
 ## Build and verify
 
-[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam, ZAAD and Wasel live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. With Python Playwright and Chromium installed, run `python3 preview.py` from the profile root to capture the home. Review the diff before publishing.
+[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam, ZAAD and Wasel live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. The illustrations are already included. To rebuild them, use Node 22+, npm and Python from the profile root. This renders the city and combines its original geometry with the homepage route overlay for the link preview. The image filename includes the first 16 hexadecimal digits of its SHA-256 digest. Font rendering can vary by platform.
+
+```sh
+artwork_tools=$(mktemp -d)
+npm install --prefix "$artwork_tools" sharp@0.35.5
+NODE_PATH="$artwork_tools/node_modules" node artwork/city.cjs
+NODE_PATH="$artwork_tools/node_modules" python3 preview.py
+python3 assets.py
+python3 check_links.py
+```
 
 ### Returning visitors and cached scripts
 

@@ -19,6 +19,7 @@ jobs:
       - run: node docs/tallam/policy.test.js
       - run: node docs/zaad/planner.test.js
       - run: node --test docs/previews/examples.test.cjs
+      - run: node --test docs/atlas/dispatch.test.cjs
   interaction:
     runs-on: ubuntu-latest
     timeout-minutes: 12

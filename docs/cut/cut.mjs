@@ -236,7 +236,14 @@ async function openProject(key,videoFile,captionFile) {
   status('Opening video…');
   try {
     if (captionFile?.size>2*1024*1024) throw new Error('Choose a caption file under 2 MB.');
-    const source=key?'../previews/'+key+'.mp4':videoFile?(pendingURL=URL.createObjectURL(videoFile)):media.src;
+    // One immutable media blob supplies playback, metadata and the waveform.
+    // A later seek cannot cause a network request for a discarded sample.
+    if(key) {
+      const res=await fetch('../previews/'+key+'.mp4',{signal:AbortSignal.timeout(45000)});
+      if(!res.ok) throw new Error('Cannot open this film. Try a local video.');
+      videoFile=await res.blob();
+    }
+    const source=videoFile?(pendingURL=URL.createObjectURL(videoFile)):media.src;
     if(!source) throw new Error('Choose a video first.');
     const nextDuration=await metadata(source);
     let next;
@@ -278,7 +285,7 @@ async function openProject(key,videoFile,captionFile) {
     status('Select a line, then drag its edges or edit the times.');
     if(key||videoFile){
       $('waveTitle').textContent='Timeline';
-      wave.load(videoFile||source).then(ok=>{
+      wave.load(videoFile).then(ok=>{
         if(turn===version) $('waveTitle').textContent=ok?'Waveform':'Timeline';
       });
     }

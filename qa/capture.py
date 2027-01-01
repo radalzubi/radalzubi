@@ -32,12 +32,20 @@ class Camera:
 
     def frame(self):
         # Calibrate the exact content rectangle before loading the demo; never capture OS chrome.
-        self.page.evaluate("document.body.style.background='rgb(27,211,173)'")
-        sleep(.32)
-        pix=sp.check_output(['ffmpeg','-loglevel','error','-f','x11grab','-video_size','2520x1600','-i',os.environ['DISPLAY'],'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'])
-        key=bytes([27,211,173])*90
-        rows=[pix[y*2520*3:(y+1)*2520*3] for y in range(1600)]
-        active=[y for y,row in enumerate(rows) if key in row]
+        self.page.bring_to_front()
+        self.page.evaluate("document.documentElement.style.background=document.body.style.background='rgb(27,211,173)'")
+        for attempt in range(5):
+            sleep(.52)
+            pix=sp.check_output(['ffmpeg','-loglevel','error','-f','x11grab','-video_size','2520x1600','-i',os.environ['DISPLAY'],'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'])
+            rows=[pix[y*2520*3:(y+1)*2520*3] for y in range(1600)]
+            color=rows[490][3000:3003]
+            print('Calibrating frame',attempt,tuple(color))
+            if any(abs(a-b)>8 for a,b in zip(color,[27,211,173])):continue
+            key=color*90
+            active=[y for y,row in enumerate(rows) if key in row]
+            if len(active)>810:break
+        else:
+            raise RuntimeError('No clean content viewport')
         top=active[0]
         mid=rows[active[len(active)//2]]
         left=mid.index(key)//3
@@ -56,6 +64,7 @@ class Camera:
         self.page.goto(self.base+path,wait_until='load')
         self.page.evaluate("document.fonts.ready")
         self.page.mouse.move(*self.pos)
+        assert self.page.evaluate("document.visibilityState") == "visible"
 
     def start(self,project):
         self.project=project
@@ -69,6 +78,7 @@ class Camera:
             stdout=sp.PIPE,text=True)
         line=self.ff.stdout.readline()
         assert line.startswith('frame='),line
+        Thread(target=self.ff.stdout.read,daemon=True).start()
         self.start_time=monotonic()
         self.mark('First frame')
 

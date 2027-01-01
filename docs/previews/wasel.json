@@ -1,0 +1,32 @@
+[
+  {
+    "start": 2.85,
+    "end": 9.9,
+    "text": "The closest driver is 1.4 km away. Why does the driver 3 km away win?"
+  },
+  {
+    "start": 10,
+    "end": 15.99,
+    "text": "Membership changes the score. Two workers now try to send an offer."
+  },
+  {
+    "start": 16,
+    "end": 22.99,
+    "text": "Roll back the first offer. Silver gets the request instead."
+  },
+  {
+    "start": 23,
+    "end": 29.29,
+    "text": "Let the first offer expire. Only one offer can stay open."
+  },
+  {
+    "start": 29.3,
+    "end": 35.29,
+    "text": "Four declines and a timeout cancel the ride. No sixth offer."
+  },
+  {
+    "start": 35.3,
+    "end": 41.9,
+    "text": "The worker locks the trip before it reads the clock."
+  }
+]

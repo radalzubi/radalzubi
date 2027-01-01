@@ -57,8 +57,8 @@ def skyline(page):
     assert page.locator("[data-sky] canvas").first.is_visible()
 
 
-def open_case(page, home):
-    page.goto(home)
+def open_case(page, home, *, entry=""):
+    page.goto(home + entry)
     if page.locator("[data-sky]").count(): skyline(page)
     assert page.get_attribute(".riverAction", "href") == TARGET
     page.click(".riverAction")
@@ -108,7 +108,7 @@ def run(server, page):
 
     server.revision = "working"
     errors.clear()
-    open_case(page, home)
+    open_case(page, home, entry="lab.html")
     check_bridge(page, home)
     assert any(rev == "working" and path.startswith(city+"?v=") for rev, path in server.hits)
     page.reload()

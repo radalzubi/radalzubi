@@ -1,0 +1,27 @@
+[
+  {
+    "start": 0.45,
+    "end": 8.6,
+    "text": "A buyer orders ninety-six cartons. Thirty-two arrive. The supplier bills for those thirty-two. Would you pay eight hundred dollars?"
+  },
+  {
+    "start": 9,
+    "end": 15,
+    "text": "Move a pallet. Allow four cartons of error. Now you can test what the buyer means by close enough."
+  },
+  {
+    "start": 15.4,
+    "end": 23.6,
+    "text": "Pay the first bill. Hold the next. Just two decisions narrow the field from forty-two possible rules to five."
+  },
+  {
+    "start": 24,
+    "end": 31,
+    "text": "Now give the same evidence the opposite answer. Every remaining rule fails."
+  },
+  {
+    "start": 31.4,
+    "end": 41.35,
+    "text": "Undo that last vote. You can inspect the five survivors, see where they disagree, and choose the next delivery that would tell them apart."
+  }
+]

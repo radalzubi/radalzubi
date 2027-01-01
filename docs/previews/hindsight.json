@@ -1,0 +1,27 @@
+[
+  {
+    "start": 0.5,
+    "end": 8,
+    "text": "It's August, twenty twenty-four. The first estimate says the economy added a hundred and fourteen thousand jobs in July."
+  },
+  {
+    "start": 8.4,
+    "end": 15.3,
+    "text": "Your hiring threshold is a hundred thousand. You vote to expand. Then the next report lands."
+  },
+  {
+    "start": 15.6,
+    "end": 23,
+    "text": "July drops to eighty-nine thousand. You hold off. One month later, July changes again."
+  },
+  {
+    "start": 23.4,
+    "end": 31,
+    "text": "A hundred and forty-four thousand. Same month, three estimates. Your first vote is still attached to the first report."
+  },
+  {
+    "start": 31.4,
+    "end": 41.3,
+    "text": "Compare the release dates. If you tested the rule using only today's numbers, you'd erase the moment when it told you to stop hiring."
+  }
+]

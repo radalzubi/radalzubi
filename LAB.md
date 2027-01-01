@@ -4,7 +4,14 @@
 
 ## Reproduce the walkthroughs
 
-[Choose a video](https://radalzubi.github.io/radalzubi/previews/) for the screen, captions and source. Each clip uses edited screenshots. The two Wasel apps show separate test rides. Hindsight uses published payroll estimates. The customer, invoice and classroom examples use sample data.
+[Choose a video](https://radalzubi.github.io/radalzubi/previews/) for the screen, captions and source. These films show working interfaces. Eight have narration, and Wasel explains the replay with timed on-screen text. Each has an original score, English captions, a transcript with seek controls and a direct download. The player fetches video only on request.
+
+| Recording | What the camera shows |
+| --- | --- |
+| [Tallam](https://radalzubi.github.io/radalzubi/?project=tallam) | The first 42 seconds follow a saved question in a signed-in fictional course. At 0:42 the film moves to the separate, scripted public classroom example. |
+| [ZAAD](https://radalzubi.github.io/radalzubi/?project=zaad), [Workspace Signal](https://radalzubi.github.io/radalzubi/?project=workspace), [Agri-AI](https://radalzubi.github.io/radalzubi/?project=agri) | Running dashboards with sample data. No real customer records or commercial orders. |
+| [Wasel](https://radalzubi.github.io/radalzubi/?project=wasel) | Driver ranking and recorded PostgreSQL transactions in the browser replay. The rider and driver screenshots show separate test trips. |
+| Metropolis, Hindsight, Imprint and Trial | The interactive studies. New York trips are modeled, payroll releases are historical and invoices are synthetic. |
 
 Run each command from the linked repository with Node 20+ or Python 3.10+. Put Imprint and Trial next to each other. These checks work offline after checkout.
 
@@ -180,16 +187,17 @@ From the profile checkout, serve the bundled site and open [localhost](http://12
 python3 -m http.server 8235 --bind 127.0.0.1 --directory docs
 ```
 
-All seven studies use local assets. Wasel replays four recorded transactions locally. The other studies include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. The [street model](artwork/city.cjs) is a schematic. It uses a fixed seed and an isometric projection. Neither the road lengths nor the buildings represent a measured neighborhood. The two driver distances come from the [worked ranking](docs/wasel/index.html#ranking). Run `node --test docs/atlas/dispatch.test.cjs` to compare the scores and check the two tutor verdicts. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
+All seven studies use local assets. Wasel replays four recorded transactions locally. The other studies include interactive experiments. External links, including the [former portfolio](https://rad-alzubi.snugcactus.chatgpt.site/), require connectivity. GitHub Pages serves `main` from `/docs`. The home includes canonical and Open Graph metadata and a 1200 × 630 share image. The [interactive demos](docs/lab.html) include a [street model](artwork/city.cjs). It uses a fixed seed and an isometric projection. Neither the road lengths nor the buildings represent a measured neighborhood. The two driver distances come from the [worked ranking](docs/wasel/index.html#ranking). Run `node --test docs/atlas/dispatch.test.cjs` to compare the scores and check the two tutor verdicts. Keep the [original preview](https://radalzubi.github.io/radalzubi/lab-preview.png) and previously published images available.
 
 ## Build and verify
 
-[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam, ZAAD and Wasel live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. The illustrations are already included. To rebuild them, use Node 22+, npm and Python from the profile root. This renders the city and combines its original geometry with the homepage route overlay for the link preview. The image filename includes the first 16 hexadecimal digits of its SHA-256 digest. Font rendering can vary by platform.
+[Source revisions](docs/revisions.json) records the four product commits. The home, Tallam, ZAAD and Wasel live in this repository. To rebuild the product copies, check out the four public repositories as siblings at the recorded commits. Run `python3 assemble.py` from the profile root. The [assembler](assemble.py) reads each committed `lab/` tree and adjusts navigation. To regenerate the portable shuttle file, run `python3 -B portable.py > ../radalzubi/docs/metropolis/shift.html` from the Metropolis root. The illustrations are already included. To rebuild them, use Node 22+, npm and Python from the profile root. The city drawing belongs to the dispatch demo. The nine film covers use the vector drawings in `artwork/prints.cjs`. The share image uses the Tallam plate and local type. Run `python3 catalogue.py` to update both entry points after editing a description, film, image or transcript. The image filename includes the first 16 hexadecimal digits of its SHA-256 digest. Font rendering can vary by platform.
 
 ```sh
 artwork_tools=$(mktemp -d)
-npm install --prefix "$artwork_tools" sharp@0.35.5
+npm install --prefix "$artwork_tools" sharp@0.35.5 fontkit@2.0.4
 NODE_PATH="$artwork_tools/node_modules" node artwork/city.cjs
+NODE_PATH="$artwork_tools/node_modules" node artwork/prints.cjs
 NODE_PATH="$artwork_tools/node_modules" python3 preview.py
 python3 assets.py
 python3 check_links.py

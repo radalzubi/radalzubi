@@ -1,0 +1,27 @@
+[
+  {
+    "start": 0.45,
+    "end": 9.6,
+    "text": "Follow a shipment from a supplier, through a port, to the branches that need it. One delay can affect several buyers."
+  },
+  {
+    "start": 10,
+    "end": 17.7,
+    "text": "Select a bottleneck. The network shows which parts of the business depend on that route."
+  },
+  {
+    "start": 18,
+    "end": 24.7,
+    "text": "Open Insights to compare what customers ordered with what the warehouse actually shipped."
+  },
+  {
+    "start": 25,
+    "end": 32.8,
+    "text": "Look at demand over time. A quiet week in shipments can hide orders the business couldn't fill."
+  },
+  {
+    "start": 33,
+    "end": 41.4,
+    "text": "Now check inventory and inbound stock. The buyer needs to know what will be available when the next order is due."
+  }
+]

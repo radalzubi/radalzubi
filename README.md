@@ -2,7 +2,7 @@
 
 **Software engineer · Purdue Industrial Engineering · Open to software and forward deployed engineering roles in New York City**
 
-[Portfolio](https://radalzubi.github.io/radalzubi/) · [Nine project videos](https://radalzubi.github.io/radalzubi/previews/) · [Seven worked examples](https://radalzubi.github.io/radalzubi/previews/examples.html) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/)
+[Portfolio](https://radalzubi.github.io/radalzubi/) · [Watch the nine films](https://radalzubi.github.io/radalzubi/previews/) · [Seven worked examples](https://radalzubi.github.io/radalzubi/previews/examples.html) · [LinkedIn](https://www.linkedin.com/in/rad-alzubi/)
 
 **Contact** &nbsp; [rad.alzubi2005@gmail.com](mailto:rad.alzubi2005@gmail.com) · [alzubi@purdue.edu](mailto:alzubi@purdue.edu) · [(312) 900-2705](tel:+13129002705)
 
@@ -18,7 +18,7 @@ I ask buyers and professors that question before I write code. Their answers giv
 
 *ZAAD’s supplier network with synthetic orders and Wasel’s driver and rider apps on test rides.*
 
-[Watch ZAAD](https://radalzubi.github.io/radalzubi/previews/?project=zaad) · [Watch Wasel](https://radalzubi.github.io/radalzubi/previews/?project=wasel) · [Watch Tallam](https://radalzubi.github.io/radalzubi/previews/?project=tallam) · [All nine videos](https://radalzubi.github.io/radalzubi/previews/) · [Reproduce the results](https://github.com/radalzubi/radalzubi/blob/main/LAB.md#reproduce-the-walkthroughs)
+[ZAAD · 0:42](https://radalzubi.github.io/radalzubi/previews/?project=zaad) · [Wasel dispatch · 0:42](https://radalzubi.github.io/radalzubi/previews/?project=wasel) · [Tallam · 1:24](https://radalzubi.github.io/radalzubi/previews/?project=tallam) · [All nine videos](https://radalzubi.github.io/radalzubi/previews/) · [Reproduce the results](https://github.com/radalzubi/radalzubi/blob/main/LAB.md#reproduce-the-walkthroughs)
 
 ## What I’ve built
 

@@ -1,0 +1,27 @@
+[
+  {
+    "start": 0.5,
+    "end": 8,
+    "text": "Close the Brooklyn Bridge at eight in the morning. For six hours, riders have to find another way across."
+  },
+  {
+    "start": 8.4,
+    "end": 16,
+    "text": "A bus lane helps in one scenario. Shut down the L train too, and the value of that lane changes."
+  },
+  {
+    "start": 16.4,
+    "end": 23.4,
+    "text": "Now zoom in on Bedford Avenue. Watch what a shorter wait limit does to one line of riders."
+  },
+  {
+    "start": 24,
+    "end": 30.6,
+    "text": "A hundred and twenty-one are waiting. Fourteen board. A hundred and seven stay behind."
+  },
+  {
+    "start": 31,
+    "end": 39.2,
+    "text": "Cut the limit from ninety minutes to thirty. One rider arrives nearly half an hour earlier. But eighty-two more people give up."
+  }
+]

@@ -2,19 +2,107 @@
 import json
 import os
 from playwright.sync_api import expect, sync_playwright
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
+
+
+def check_player(page, key):
+    """A project switch must update the player, transcript and download together."""
+    expect(page.locator("h1")).to_have_text("Rad AlZubi")
+    title = page.locator("h2#title")
+    expect(title).to_be_visible()
+    if key in ("tallam", "trial"):
+        expect(title).to_have_text(key.title())
+    assert title.inner_text().strip()
+    assert page.locator("nav.playlist a[data-clip]").count() == 9
+    current = page.locator("nav.playlist [aria-current=true]")
+    expect(current).to_have_attribute("data-clip", key)
+    assert current.locator("strong").text_content() == title.text_content(), key
+    assert page.locator("video").count() == 1
+    assert page.locator("#screen video[controls]").count() == 1
+    assert page.locator("details#transcript").count() == 1
+    assert page.locator(".notes button").count() >= 2
+    assert page.locator("a#download").count() == 1
+    download = page.locator("a#download").evaluate("a => a.href")
+    assert urlsplit(download).path.endswith(f"/previews/{key}.mp4"), (key, download)
+    assert page.locator('#contact a[href^="mailto:"]').count() == 2
+    assert page.locator('#contact a[href^="tel:"]').count() == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key
+    return download
+
+
+def check_playback(page, key, download, *, touch=False):
+    """Decode the selected file and its caption cues before exercising a transcript seek."""
+    video = page.locator("#screen video")
+    play = page.locator("#screen #play")
+    expect(play).to_be_visible()
+    play.tap() if touch else play.press("Enter")
+    expect(video).to_be_visible()
+    page.wait_for_function("""() => {
+        const v = document.querySelector('video');
+        return v.error || (!v.paused && v.currentTime > 0.1 && v.readyState >= 2);
+    }""")
+    state = video.evaluate("""v => {
+        v.pause();
+        return {error: v.error?.message, file: v.currentSrc, width: v.videoWidth,
+                height: v.videoHeight, duration: v.duration};
+    }""")
+    assert not state.get("error"), (key, state)
+    # The download can omit the cache-busting query on the streamed file.
+    assert urlsplit(state["file"])[:3] == urlsplit(download)[:3], (key, state, download)
+    assert (state["width"], state["height"]) == (1920, 1080), (key, state)
+    assert 41.95 <= state["duration"] <= 90.05, (key, state)
+
+    # Captions can be off by default. Hidden mode loads cues without changing playback.
+    track = video.locator('track[kind="captions"], track[kind="subtitles"]')
+    expect(track).to_have_count(1)
+    track.evaluate("el => {el.track.mode = 'hidden';}")
+    page.wait_for_function("document.querySelector('video track').readyState >= 2")
+    cues = track.evaluate("el => Array.from(el.track.cues || [], c => [c.startTime, c.endTime, c.text])")
+    assert len(cues) >= 2, (key, cues)
+    assert all(0 <= start < end <= state["duration"] + 0.05 and text.strip()
+               for start, end, text in cues), (key, cues)
+    assert all(a[0] < b[0] for a, b in zip(cues, cues[1:])), (key, cues)
+
+    transcript = page.locator("details#transcript")
+    if not transcript.evaluate("el => el.open"):
+        transcript.locator("summary").press("Enter")
+    jump = page.locator(".notes button").nth(1)
+    cue = json.loads(page.text_content("#catalogue"))[key]["cues"][1]
+    expect(jump).to_contain_text(cue["text"])
+    # Waiting for elapsed time alone would also pass if the button just resumed playback.
+    seek = video.evaluate_handle("""v => {
+        const result = {};
+        v.addEventListener("seeked", () => { result.at = v.currentTime; }, {once:true});
+        return result;
+    }""")
+    jump.tap() if touch else jump.press("Enter")
+    page.wait_for_function("""result => {
+        const v = document.querySelector('video');
+        return result.at > 0.5 && !v.paused && v.readyState >= 2;
+    }""", arg=seek)
+    at = seek.json_value()["at"]
+    assert abs(at - cue["start"]) < 0.75, (key, cue, at)
+    seek.dispose()
+    video.evaluate("v => v.pause()")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key
+    print("Playback, captions and timeline", key, flush=True)
+
 
 base = os.getenv("URL", "http://127.0.0.1:8235/")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
     # A reader without scripts should still get a concrete worked case.
     reader=browser.new_page(java_script_enabled=False,viewport=dict(width=320,height=850))
-    for path,term in [("","What I’ve built"),("metropolis/","13,030"),("metropolis/trip.html","12:02:30"),
+    for path,term in [("", "Rad AlZubi"), ("previews/", "Rad AlZubi"), ("lab.html","What I’ve built"),
+                      ("metropolis/","13,030"),("metropolis/trip.html","12:02:30"),
                       ("hindsight/","114"),("imprint/","41"),("trial/","$800"),
                       ("tallam/","16"),("zaad/","4,096"),("wasel/","0.725"),
                       ("previews/examples.html","Order 7 cases")]:
         reader.goto(urljoin(base,path if path.endswith(".html") else path+"index.html"))
-        assert term in reader.inner_text("body"), path
+        assert term in " ".join(reader.inner_text("body").split()), path
+        if path in ("", "previews/"):
+            assert reader.locator('noscript a[href$=".mp4"]').count() == 9
+            assert reader.locator('noscript a[href$=".vtt"]').count() == 9
         assert reader.evaluate("document.documentElement.scrollWidth<=innerWidth"),path
     reader.close()
     for width in (320, 390, 1024, 1440):
@@ -24,19 +112,28 @@ with sync_playwright() as pw:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         def visit(name):
-            page.goto(urljoin(base,name+"/index.html" if name else "index.html"))
+            path = name if name.endswith(".html") else name + "/index.html" if name else "index.html"
+            page.goto(urljoin(base, path))
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),name
             assert not errors, errors
-            if name:
+            if name and not name.endswith(".html"):
                 assert page.locator('a[href="../index.html"]').count()
+        visit("")
+        check_player(page, "tallam")
+        if width == 1440:
+            # Exercise the public query links used in the project READMEs.
+            keys = page.locator(".playlist a[data-clip]").evaluate_all("links => links.map(a => a.dataset.clip)")
+            for key in keys:
+                page.goto(urljoin(base, f"?project={key}#screen"))
+                check_playback(page, key, check_player(page, key))
+                assert not errors, (key, errors)
         visit("previews")
-        assert page.locator(".playlist a").count() == 9
-        assert page.locator("video").count() == 1
+        check_player(page, "tallam")
         page.locator('[data-clip="trial"]').press("Enter")
-        expect(page.locator("h1")).to_have_text("Two invoices, one delivery")
-        assert page.locator(".notes button").count() == 5
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.locator("aside > a.additional").press("Enter")
+        trial = check_player(page, "trial")
+        if width == 320:
+            check_playback(page, "trial", trial, touch=True)
+        page.locator("a.additional").press("Enter")
         expect(page.locator("h1")).to_have_text("Seven engineering examples")
         assert page.locator("main section").count() == 7
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -53,7 +150,7 @@ with sync_playwright() as pw:
         visit("tallam")
         assert page.locator(".audit pre").first.evaluate(
             "el => getComputedStyle(el).backgroundColor") == "rgb(16, 28, 49)"
-        visit("")
+        visit("lab.html")
         assert " ".join(page.inner_text("h1").split()) == "Rad AlZubi"
         page.locator('button[data-mode="near"]').press("Enter")
         expect(page.locator("#decision")).to_contain_text("Silver gets the first offer")
@@ -94,7 +191,7 @@ with sync_playwright() as pw:
             expect(target).to_contain_text("783.7")
             assert not page.locator("#math").evaluate("e=>e.open")
             assert page.locator("#timing").count() == 1
-        visit("")
+        visit("lab.html")
         page.locator('.story').press("Enter")
         expect(page.locator("#departures tr:first-child")).to_contain_text("#100")
         assert page.locator("#departures tr:first-child td").all_inner_texts()[:5]==["121","14","14","107","4"]
@@ -103,7 +200,9 @@ with sync_playwright() as pw:
         page.tap("#reset")
         expect(page.locator("#location")).to_contain_text("#104")
         page.tap(".byline a")
-        page.wait_for_url("**/index.html")
+        page.wait_for_url(urljoin(base, "index.html"))
+        check_player(page, "tallam")
+        visit("lab.html")
         page.tap(".riverAction")
         page.wait_for_url("**/metropolis/index.html#**")
         expect(page.locator("#riverImpact")).to_contain_text("25,305")
@@ -140,7 +239,7 @@ with sync_playwright() as pw:
         expect(page.locator("#outcome")).to_contain_text("12:53:30")
         page.tap("#back")
         expect(page.locator("#riverTime")).to_have_value("14")
-        visit("")
+        visit("lab.html")
         for case, anchor in (("wasel","dispatch-code"), ("zaad","retry-test"), ("tallam","conflict-check")):
             expect(page.locator(f'a[href="{case}/index.html#{anchor}"]')).to_be_visible()
         page.tap('a[href="wasel/index.html"]')
